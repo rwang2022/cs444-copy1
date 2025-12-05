@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>CS 444:  Midterm  Variant  A</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-article>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>CS 444:  Midterm  Variant  A</h1><p><strong>Date</strong>: Oct 21 <br>
+<strong>Max Points</strong>: 100 <br>
+<strong>Time</strong>: 90 minutes <br>
+Open-book, open-notes, <strong>no electronic devices</strong>.
+</p><p>Please write <strong>Variant A</strong> on the cover of your blue book.
+</p><p><strong>Important Reminder</strong> As per the course Academic Honesty
+Policy, cheating of any kind will minimally result in your
+letter grade for the entire course being lowered by one level.
+</p><p><strong>Please justify all answers</strong>.
+</p><p><strong>There are a total of 6 questions</strong>. 
+</p><ol class="questions"><li><p>A weather application needs to display the maximum temperature for
+    a particular city for a specific date. The application can fetch
+    the numeric temperature for a specific day <code>date</code> and hour <code>h</code> for
+    a city <code>cityId</code> by making a call to an external service using an
+    <code>async</code> function <code>fetchTemp(cityId, date, h)</code> for <code>h</code> \(\in \{0,
+    \ldots 23\}\).
+</p><ol><li><p>Use the <code>fetchTemp()</code> function to write a function
+        <code>maxTemp(cityId, date)</code> which returns the maximum temperature
+        for city <code>cityId</code> on day <code>date</code> by returning the maximum
+        temperature in city <code>cityId</code> over all the hours in <code>date</code>.
+</p><p>    	Your solution should be set up to maximize performance. <em>10-points</em>
+</p></li><li><p>Critique the problem specification, assuming that the external
+        service is under control of the implementer. <em>5-points</em>
+</p></li></ol></li><li><p>The type <code class="hljs language-javascript">Point</code> is represented as JavaScript object having
+    properties <code class="hljs language-javascript">x</code>, and <code class="hljs language-javascript">y</code>. Given that <code class="hljs language-javascript">points</code> is a list
+    containing at least two <code class="hljs language-javascript">Point</code> objects, provide a <strong>single</strong>
+    <code class="hljs language-javascript">const</code> declaration which declares <code class="hljs language-javascript">x0</code> initialized to
+    <code class="hljs language-javascript">points[0].x</code>, and <code class="hljs language-javascript">y1</code> initialized to <code class="hljs language-javascript">points[1].y</code>. Your
+    declaration should not contain any occurrences of the
+    sub-expressions <code class="hljs language-javascript">points[0]</code> or <code class="hljs language-javascript">points[1]</code>. <em>10-points</em>
+</p></li><li><p>Given the following <strong>script</strong>:
+</p><pre class="hljs language-javascript">    var1 = 41;
+    var2 = 48;
+
+    const value1 = {
+      var1: 25,
+      var2: 34,
+      func1() { return this?.var1; },
+      func2() { 'use strict'; return this?.var2; },
+    };
+
+    const value2 = {
+      var1: 75,
+      var2: 85,
+      func3() { return this?.var1; },
+      func4() { 'use strict'; return this?.var2; },
+    };
+
+    const globFunc1 = value1.func1;
+    const globFunc2 = value1.func2;
+    const globFunc3 = value2.func4;
+    const globFunc4 = globFunc2.bind(value2);
+</pre><p>    Explain precisely why
+</p><ol><li><p><code class="hljs language-javascript">globFunc1()</code> evaluates to <code class="hljs language-javascript">41</code>.
+</p></li><li><p><code class="hljs language-javascript">value2.func3()</code> evaluates to <code class="hljs language-javascript">75</code>.
+</p></li><li><p><code class="hljs language-javascript">globFunc3.call(value1)</code> evaluates to <code class="hljs language-javascript">34</code>.
+</p></li><li><p><code class="hljs language-javascript">globFunc2()</code> evaluates to <code class="hljs language-javascript">undefined</code>.
+</p></li><li><p><code class="hljs language-javascript">globFunc4.apply(value1)</code> evaluates to <code class="hljs language-javascript">85</code>. <em>25-points</em>
+</p></li></ol></li><li><p>Write a JavaScript function <code class="hljs language-javascript">hexIntegersProd(text)</code> which returns
+    the product of all the words in <code>string text</code> which are
+    hexadecimal number literals. A hexadecimal number literal starts
+    with a <code>0x</code> or <code>0X</code> prefix, followed by one-or-more hexadecimal
+    characters <code>'0'</code> to <code>'9'</code>, <code>'a'</code> to <code>'f'</code> or <code>'A'</code> to <code>'F'</code>.
+</p><p>    A word is defined to be a maximal sequence of <code>\w</code> word characters.
+</p><p>    Examples:
+</p><pre class="hljs language-javascript">    > hexIntegersProd('The prod of 0x3 and 0Xa and 0x2.')
+    60
+    > hexIntegersProd('0xA boys, 0x1 girl and 0X10 women')
+    160
+    > hexIntegersProd('0x10boys, 0X1girl and x82 women')
+    1
+    > hexIntegersProd('   ')
+    1
+    > hexIntegersProd('')
+    1
+</pre><p>    Your code is not allowed to make any use of mutation, iteration or
+    recursion; i.e. your code is subject to the same restrictions as
+    the programming exercises in Homework 1.
+</p><p>    <strong>Using mutation of any kind will result in a penalty of 10 points.</strong>
+</p><p>    <strong>Hint</strong>: If <code>str</code> is a string representing a hex number literal,
+    then <code>Number(n)</code> returns the numeric value of the hex literal. For
+    example, <code>Number('0x0A2') == 162</code>. <em>15-points</em>
+</p></li><li><p>A decimal number consists of an integer part, a decimal
+    point and a fractional part, where the integer part and fractional
+    part consist of a sequence of digits.  The integer part or
+    the fractional part (but not both) can be empty.
+</p><ol><li><p>Give a regular expression which describes decimal numbers.
+</p></li><li><p>Given a multi-line string <code>text</code> how would you write a
+        function to count the number of lines in <code>text</code> which start
+        with a decimal number.  Your answer should contain a brief
+        description of your method followed by rough code.
+        <em>15-points</em>
+</p></li></ol></li><li><p><strong>Discuss</strong> the validity of the following statements. 
+</p><ol><li><p>If a variable <code>v</code> is <strong>nullish</strong>, then <code>!v</code> is <code class="hljs language-javascript">true</code>.
+</p></li><li><p>The JavaScript operator <code>...</code> is used solely to collect the <strong>rest</strong>
+        of the parameters to a function into an array.
+</p></li><li><p>Regular expressions are defined using regex literals enclosed
+        with <code>/.../</code>. Hence it is impossible to construct a regex
+        dynamically at runtime.
+</p></li><li><p>IIFE's can be used to implement modules.
+</p></li><li><p>The spread operator can be used to convert the <code>arguments</code>
+        pseudo-array into a real array.
+</p></li></ol><p>    You will loose 3 points for each part without an explanation.
+    <em>20-points</em>
+</p></li></ol></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

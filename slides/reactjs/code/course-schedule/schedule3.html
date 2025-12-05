@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Course Schedule</title>
+    <link href="../../../../assets/styles/projects.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+    
+  </head>
+
+  <h1>Course Schedule</h1>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+
+      function App({schedule}) {
+	return <SearchableSchedule schedule={schedule}/>
+      }
+
+      function SearchableSchedule({schedule}) {
+        // could use <> </> JSX fragment instead of [ key...], but Babel
+	return [
+           <SearchForm schedule={schedule} key="search-form"/>,
+           <Schedule schedule={schedule} key="schedule"/>
+	];
+      }
+      
+      function SearchForm({schedule, dept='', descr=''}) {
+	const depts = [ ...new Set(schedule.map(r => r.dept)) ];
+	const deptOptions = depts.map(d => <option key={`${d}`}>{d}</option>);
+	return (
+	  <form className="grid-form">
+	    <label htmlFor="dept">Department</label>
+            <select id="dept">
+  	      <option value="">All</option>
+	      {deptOptions}
+            </select>
+	    <label htmlFor="descr">Description</label>
+            <input type="text" id="descr"/>
+	  </form>  
+	);
+      }
+
+      function Schedule({schedule, dept, descr}) {
+	const deptFilter = dept ? (r => r.dept === dept) : (r => true);
+	const descrFilter =
+	  descr
+          ? (r => r.descr.match(new RegExp(descr, 'i'))) 
+          : ( r => true);
+	const rows = schedule
+          .filter(deptFilter)
+          .filter(descrFilter)
+	  //each component in array of components must have unique key
+          .map(r => <CourseSchedule key={`${r.dept}-${r.num}`} courseInfo={r}/>);
+	return (
+	  <table className="striped-table">
+            <tbody>
+	      <tr>
+	        <th>Department</th>
+	        <th>Number</th>
+	        <th>Description</th>
+	        <th>Days</th>
+	        <th>Start</th>
+	        <th>End</th>
+	      </tr>
+	      {rows}
+            </tbody>
+	  </table>
+	);
+      }
+
+      function CourseSchedule({courseInfo}) {
+	const { dept, num, descr, days, start, end } = courseInfo;
+	return (
+	  <tr>
+	    <td>{dept}</td>
+	    <td>{num}</td>
+	    <td>{descr}</td>
+	    <td>{days}</td>
+	    <td>{start}</td>
+	    <td>{end}</td>
+	  </tr>
+        );
+      }
+	
+      const SCHEDULE = [
+	{ dept: 'CS', num: '310', descr: 'Data Structures and Algorithms',
+	  days: 'MWF', start: '9:40 AM', end: '10:40 AM',
+	},
+	{ dept: 'CS', num: '444', descr: 'Programming for the Web',
+	  days: 'MWF', start: '4:40 PM', end: '6:05 PM',
+	},
+	{ dept: 'CS', num: '471', descr: 'Programming Languages',
+	  days: 'MWF', start: '1:10 PM', end: '2:10 PM',
+	},
+	{ dept: 'CS', num: '544', descr: 'Programming for the Web',
+	  days: 'TTR', start: '11:30 AM', end: '2:00 PM',
+	},
+	
+	{ dept: 'MATH', num: '147', descr: 'Elementary Statistics',
+	  days: 'MWF', start: '1:10 PM', end: '2:10 PM',
+	},
+	{ dept: 'MATH', num: '223', descr: 'Introduction to Calculus',
+	  days: 'MWF', start: '8:00 AM', end: '9:30 AM',
+	},
+	{ dept: 'MATH', num: '224', descr: 'Differential Calculus',
+	  days: 'MWF', start: '11:20 AM', end: '12:50 PM',
+	},
+	{ dept: 'MATH', num: '225', descr: 'Integral Calculus',
+	  days: 'MWF', start: '08:00 AM', end: '9:30 AM',
+	},
+	
+      ];
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+        .render(<App schedule={SCHEDULE}/>);
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+
+iCOURSE=i444
+
+# cwd == /autograder
+SRC=/autograder/source
+
+# copy student submission to student submit directory
+cp -p -r submission/* /home/student/$iCOURSE/submit
+
+PRJ_DIR=/home/student/$iCOURSE/submit/prj1-sol
+
+# copy over (possibly overwriting) test files into student submission
+cp -r $SRC/project-files/unchanged-tst-chat.ts $PRJ_DIR/src/test
+
+chown -R student:student $PRJ_DIR
+
+# login as student and setup student home directory
+su --login --command=$SRC/run-student.sh student
+
+mv $PRJ_DIR/../results.json results
+
+

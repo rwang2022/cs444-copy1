@@ -1,0 +1,62 @@
+We set up a `student` user on the gradescope VM to do most of the testing.
+
+The `source` directory contains the following:
+
+  : `setup.sh` :
+    Run by gradescope to set up the VM.  This first does
+    system installs and then creates the `student` user.
+    It then runs `student-setup.sh` as the `student` user.
+
+  : `student-setup.sh` :
+    This is used to set up the `student` home directory;
+    basically we install home packages and copy over any files which
+    are independent of a student submission.  It also compiles
+    the `grading-lib` into `~student/grading-lib`.
+
+  : `run_autograder` :
+    Run by gradescope when a student submits an assignment.  It
+    copies over the unzipped student submission to ~student/iCOURSE/submit`
+    (thus mirroring the student development environment).  It then
+    runs `run-student.sh` as the `student` user.  It assumes
+    that the testing results are left in ~student/iCOURSE/submit/result.json`,
+    which is then moved over to the `/gradescope/results` directory.
+
+  : `run-student.sh` :
+    Since this is run as a non-interactive shell, it needs to take
+    special actions to ensure that the packages installed in
+    `~student` are accessible.  It then transfers control over
+    to the `grading-lib` which does the actual grading.
+
+  : `grading-lib` :
+    This TS library depends on a `gradescope-lib` installed from
+    github.  It is copied over and compiled by `student-setup.sh`.
+    The top-level `dist/index.js` executable is invoked with
+    all the tests specified by `dist/grading/*.js`.  The results
+    of the test are left in `../results.json` (which is subsequently
+    picked up by `run-autograder`).
+
+  : `project-files` :
+    This directory contains files and directories which are copied
+    into the `student` directory (possibly into the project directory too).
+
+  : `make-zip.sh` :
+    Used for creating a zip file of the `source` directory within
+    the `source` directory.  Clumsy, but see below.
+    
+The setup is a bit clumsy because the format of the zip file required
+by gradescope does not map nicely into the VM's directory structure.
+
+The submitted zip must have the `setup.sh` and `run_autograder`
+scripts at its root, but the scripts appear in the VM in
+`/gradescope/source`.  To ensure that the path mapping is reasonable,
+we create the zip file within the `source` directory.
+
+Gradescope makes copies of
+/autograder/source/{setup.sh,run_autograder} into /autograder. This
+repo does not have a `/autograder` directory but this directory serves
+as the local analog of gradescope's /autograder directory.
+
+When debugging, it is possible to run the scripts locally though
+the `student` user may need to be manually created and removed.
+
+

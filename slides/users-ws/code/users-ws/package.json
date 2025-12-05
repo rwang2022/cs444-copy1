@@ -1,0 +1,48 @@
+{
+  "name": "users-ws",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.mjs",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "clean": "shx rm -rf dist",
+    "dist-clean": "shx rm -rf dist node_modules package-lock.json",
+    "build": "tsc",
+    "postbuild": "shx chmod a+x dist/index.js",
+    "watch": "tsc --watch",
+    "pretest": "npm run build",
+    "test": "mocha --reporter-options maxDiffSize=128000 dist/test",
+    "predebug-test": "npm run build",
+    "debug-test": "mocha --inspect-brk dist/test"
+  },
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/chai": "^5.2.2",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.7.2",
+    "@types/semver": "^7.7.1",
+    "@types/supertest": "^6.0.3",
+    "chai": "^6.2.0",
+    "mocha": "^11.7.4",
+    "mongodb-memory-server": "^10.2.3",
+    "shx": "^0.4.0",
+    "supertest": "^7.1.4",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "cs444-js-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs444/lib/cs444-js-utils-0.0.2.tgz",
+    "express": "^5.1.0",
+    "http-status": "^2.1.0",
+    "users-auth": "file:../../../users-auth/code/users-auth"
+  }
+}

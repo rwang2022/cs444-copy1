@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Code Injection Example</title></head>
+  <body>
+    <h1>Code Injection Example</h1>
+
+    <p id="greet"></p>
+
+    <form onSubmit="return greetInnerHTML(this);">
+      <label>
+	<strong>Your name:</strong>
+	<input name="name" size="50">
+	<button type="submit">Submit with InnerHTML</button>
+    </form>
+
+    <form onSubmit="return greetTextContent(this);">
+      <label>
+	<strong>Your name:</strong>
+	<input name="name" size="50">
+	<button type="submit">Submit with TextContent</button>
+    </form>
+
+    <script type="text/javascript">
+      function greetInnerHTML(form) {
+        //crack using input: john <img src="x" onerror="alert('cracked');">
+        const name = form.getElementsByTagName('input')[0].value;
+        document.getElementById('greet').innerHTML = `hello ${name}`;
+        return false;
+      }
+
+      function greetTextContent(form) {
+        //crack using input: john <img src="x" onerror="alert('cracked');">
+        const name = form.getElementsByTagName('input')[0].value;
+        document.getElementById('greet').textContent = `hello ${name}`;
+        return false;
+      }
+      
+    </script>
+  </body>
+</html>

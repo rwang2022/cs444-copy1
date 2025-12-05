@@ -1,0 +1,299 @@
+        C S  4 4 4 :  M i d t e r m   V a r i a n t   B   S o l u t i o n
+
+*Date*: Oct 21 .;
+*Max Points*: 100 .;
+*Time*: 90 minutes .;
+Open-book, open-notes, *no electronic devices*.
+
+Please write *Variant B* on the cover of your blue book.
+
+*Important Reminder* As per the course Academic Honesty
+Policy, cheating of any kind will minimally result in your
+letter grade for the entire course being lowered by one level.
+
+*Please justify all answers*.
+
+*There are a total of 6 questions*. 
+
+  .!questions!
+
+  # The type .~Employee~ is represented as JavaScript object having
+    properties .~id~ and .~name~. Given that .~employees~ is a list
+    containing at least two .~Employee~ objects, provide a *single*
+    .~const~ declaration which declares .~id0~ initialized to
+    .~employees[0].id~, and .~name1~ initialized to
+    .~employees[1].name~. Your declaration should not contain any
+    occurrences of the sub-expressions .~employees[0]~ or
+    .~employees[1]~. "10-points"
+
+
+
+    Use destructuring.
+    
+    ~~~~~
+    const [ { id: id0 }, { name: name1 } ] = employees;
+    ~~~~~
+    
+    We are using the destructuring feature which allows declaring a
+    variable having name different from the property name.
+    
+  # A MAC address consists of six groups of two hexadecimal digits.
+    The groups are separated by either `-` or by `:`, not by both.
+
+      # Give a regular expression which describes MAC addresses.
+
+      # Given a multi-line string `text` how would you write a
+        function to count the number of lines in `text` which start
+        with a MAC address.  Your answer should contain a brief
+        description of your method followed by rough code.
+
+    *Hint*: Use the `{`"n"`}` regex quantifier. "15-points"
+
+      # A suitable regex would be 
+
+        ```
+        /[a-f\d]{2}(\-[a-f\d]{2}){5}|[a-f\d]{2}(\:[a-f\d]{2}){5}/i
+	```
+
+        Note the use of the `/i` to have the regex allow both lowercase
+	and uppercase hexets.  Alternately, the regex `[a-fA-F\d]` could
+	be used to represent a hexet.
+
+      # There are two approaches to this function:
+
+        + Use `split()`, to split the text into lines:
+
+          ~~~
+	  const MAC_REGEX =
+            /^([a-f\d]{2}(\-[a-f\d]{2}){5}|[a-f\d]{2}(\:[a-f\d]{2}){5})/i;
+
+          function countMacLines(text) {
+            return text.split('\n').
+              filter(line => line.match(MAC_REGEX)).
+              length;
+          }
+          ~~~
+
+          Note the use of the `^` beginning-of- .- *string* regex
+          anchor, along with the parentheses to anchor the regex
+	  to only match at the start of a string.
+
+        + Instead of splitting into lines, use the `m` flag to
+          set up `^` as a beginning-of- .- *line* regex anchor
+	  and use the `g` flag to grab all the matches in
+	  `text`:
+
+          ~~~
+	  const MAC_REGEX =
+            /^([a-f\d]{2}(\-[a-f\d]{2}){5}|[a-f\d]{2}(\:[a-f\d]{2}){5})/i;
+
+          function countMacLines(text) {
+            return [...text.matchAll(MAC_REGEX)].length;
+          }
+          ~~~
+
+  # A grading application needs to display the maximum grade obtained
+    by a set of students for a particular assignment. The application
+    can fetch the numeric grade obtained by a specific student
+    `studentId` for an assignment `assignId` by making a call to an
+    external service using an `async` function `fetchGrade(assignId,
+    studentId)`.
+
+      # Use the `fetchGrade()` function to write a function
+        `maxGrade(assignId, studentIds)` which returns the maximum
+        grade for assignment `assignId` among all the students
+        identified by the IDs in the non-empty array `studentIds`.
+
+    	Your solution should be set up to maximize performance. "10-points"
+
+      # Critique the problem specification, assuming that the external
+        service is under control of the implementer. "5-points"
+
+
+    The answers follow:
+
+      # The key to maximizing performance is to note that the requests
+        made to the external service are independent of each other and
+        hence they can be made in parallel. So we use `Promise.all()`
+        to ensure that the `async` calls to the external service can
+        be made in parallel.  This leads to the following code:
+
+    	~~~~~
+    	async function maxGrade(assignId, studentIds) {
+           const promises =
+             studentIds.map(id => fetchGrade(assignId, id));
+           return (await Promise.all(promises))
+             .reduce((max, grade) => max > grade ? max : grade);
+        }
+    	~~~~~
+
+        A solution which *spreads* the result of `await Promise.all()`
+	into `Math.max()` is also acceptable.
+
+      # A problem with the specification is that the granularity of
+        information transferred from the external service is way too
+        small.  Making an external asynchronous call to obtain a
+        single number is way too expensive, when that number is
+        probably just obtained using a database lookup. It would be
+        preferable to simply have a `maxGrade` service.
+
+	This very fine granularity of web services is symptomatic of
+	a web services API being automatically generated from code
+	by some tool.  It illustrates the pitfalls of using tools
+	blindly without understanding the context within which the
+	artifacts generated by the tools will be used.
+	
+  # Write a JavaScript function .~binaryIntegersSum(text)~ which
+    returns the sum of all the words in `string text` which are binary
+    number literals. A binary number literal starts with a `0b` or
+    `0B` prefix, followed by one-or-more bits `0` or `1`.
+
+    A word is defined to be a maximal sequence of `\w` word characters.
+
+    Examples:
+
+    ~~~~~
+    > binaryIntegersSum('The sum of 0b11 and 0B100 is 0b0111.')
+    14
+    > binaryIntegersSum('0b10 boys, 0B1 girl and 0B111 women')
+    10
+    > binaryIntegersSum('0b10boys, 0B1girl and 111 women')
+    0
+    > binaryIntegersSum('   ')
+    0
+    > binaryIntegersSum('')
+    0
+    ~~~~~
+
+    Your code is not allowed to make any use of mutation, iteration or
+    recursion; i.e. your code is subject to the same restrictions as
+    the programming exercises in Homework 1.
+
+    *Using mutation of any kind will result in a penalty of 10 points.*
+
+    *Hint*: If `str` is a string representing a binary number literal, then
+    `Number(n)` returns the numeric value of the binary literal. For
+    example, `Number('0b0101') == 5`. "15-points"
+
+
+    Split the string into an array of words, filter out words which are not
+    the required number literals and then reduce. This results in the code:
+
+    ~~~~~
+    function binaryIntegersSum(str) {
+      return str.split(/\W+/)
+        .filter(w => /^0[bB][01]+$/.test(w))
+        .map(w => Number(w))
+        .reduce((sum, i) => sum + i, 0);
+    }
+    ~~~~~
+
+  # Given the following *script*:
+
+    ~~~~~
+    a = 25;
+    b = 29;
+
+    const object1 = {
+      a: 10,
+      b: 41,
+      func1() { return this?.a; },
+      func2() { 'use strict'; return this?.b; },
+    };
+
+    const object2 = {
+      a: 75,
+      b: 3,
+      func3() { return this?.a; },
+      func4() { 'use strict'; return this?.b; },
+    };
+
+    const globFunc1 = object1.func1;
+    const globFunc2 = object1.func2;
+    const globFunc3 = object2.func4;
+    const globFunc4 = globFunc2.bind(object2);
+    ~~~~~
+
+    Explain precisely why
+
+      # .~globFunc2()~ evaluates to .~undefined~.
+
+      # .~object2.func3()~ evaluates to .~75~.
+
+      # .~globFunc1()~ evaluates to .~25~.
+
+      # .~globFunc3.call(object1)~ evaluates to .~41~.
+
+      # .~globFunc4.apply(object1)~ evaluates to .~3~. "25-points"
+
+
+    The answers follow:
+
+      # .~globFunc2~ refers to .~object.func2~ which is .~strict~. Hence
+        .~this~ is .~undefined~ and the function will return .~undefined~.
+
+      # Since .~func3~ is invoked through .~object2~, .~this~ is set to
+        .~object2~ and .~this.a~ is .~75~.
+
+      # Since we have a *script* which is not .~strict~, .~this~
+        within .~globFunc1~ refers to the global object; hence
+        .~this.a~ will pick up the global .~a~ with value .~25~.
+
+      # The .~call~ is setting .~this~ to .~object1~ in the body of
+        .~object2.func4~. Hence the returned value will be
+        .~object1.b~, namely .~41~.
+
+      # When .~globFunc4~ is defined, .~this~ is fixed to
+        .~object2~. Hence the first argument to .~apply()~ is ignored
+        and the value returned will be .~object2.b~, namely .~3~.
+
+
+  # *Discuss* the validity of the following statements. 
+
+      # It is possible to dynamically import a module whose name is not
+        known until runtime by using a statement like
+
+    	~~~~~
+    	import module from MODULE;
+    	~~~~~
+
+    	where .~MODULE~ is a variable containing the name of the module to
+    	be imported.
+
+      # The regex `aaa*` matches 2-or-more `a`'s.
+
+      # If a variable `v` is *nullish*, then `!v` is .~true~.
+
+      # It is possible to define two top-level JavaScript functions
+        having the same name but different number of arguments as
+        JavaScript uses overloading on the number of function
+        parameters to decide on the function to be called.
+
+      # All JavaScript array literals specifying an array of
+        integers are also JSON array literals.
+
+    You will loose 3 points for each part without an explanation.
+    "20-points"
+
+      # It is not possible to do this using an .~import~ *statement*,
+        like that above: the specification of the module must be
+        specified statically. Hence the statement is *false*. Note
+        that dynamic imports can be done using the .~import()~
+        *function*.
+
+      # `aaa*` matches two `a`'s followed by *zero*-or-more `a`'s; i.e. it
+        matches 2-or-more `a`'s and the statement is *true*.
+
+      # If `v` is nullish, then its value must be either .~undefined~ or
+        .~null~. Since both these values are regarded as falsy within
+        boolean contexts, `!v` must be .~true~ and the statement is *true*.
+
+      # When calling a function with a given name, the number of
+        arguments is not used at all in determining which function
+        should be called; in fact, the number of actual parameters can
+        be less-than, equal-to or greater-than the number of formal
+        parameters. Hence the statement is *false*.
+
+      # JavaScript array literals allow a trailing comma, whereas
+        JSON array literals do not.  Hence the statement is *false*.
+

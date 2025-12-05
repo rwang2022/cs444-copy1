@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>HTTP   Headers</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>HTTP   Headers</h1><section data-level="h2"><h2>HTTP Headers</h2><p>Both HTTP requests and responses have <em>Name</em><code>:</code> <em>Value</em> header lines
+followed pairs followed by an empty line.  Extensible via <code>X-</code>headers.
+</p><ul><li><p>Cookies.
+</p></li><li><p>Content type and MIME types.
+</p></li><li><p>Content negotiation.
+</p></li><li><p>Host, referer, content-length.
+</p></li><li><p>Keep-alive and persistent connections.
+</p></li><li><p>Caching.
+</p></li></ul></section><section data-level="h2"><h2>Playing with Headers</h2><ul><li><p>This simple  <a href="code/http-echo.rb?lang=ruby">ruby script</a>
+    echoes all HTTP requests (including headers and body) back to the
+    client.
+</p></li><li><p>It is currently set up to run on  <a href="http://zdu.binghamton.edu:2000">&lt;http://zdu.binghamton.edu:2000></a>
+    (accessible only from within the CS network).
+</p></li></ul></section><section data-level="h2"><h2>Content Length Header</h2><p><code>Content-Length:</code>  <em>Length</em>
+</p><ul><li><p><em>Length</em> is the number of bytes in the message body.
+</p></li><li><p>Important to allow receiver to figure out the end of the body.
+</p></li><li><p>Can be difficult to generate for dynamic responses as it requires
+    buffering the entire response until content length can be figured
+    out.
+</p></li></ul></section><section data-level="h2"><h2>Content Type Header</h2><p><code>Content-Type:</code> <em>MIME-type</em> <code></code> <code>; charset=</code> <code></code><em>char-set</em>
+</p><dl><dt> <em>char-set</em></dt><dd><p>     Character encoding used.
+</p></dd><dt> <em>MIME-type</em></dt><dd><p>     Specifies type of content.
+</p></dd></dl><p>Can also have <code>boundary=</code> <code></code><em>Boundary</em> to distinguish parts of
+a multi-part response.  <em>Boundary</em> is a string of <em>robust</em> characters
+starting with <code>--</code> which delimits end of message body.
+</p></section><section data-level="h2"><h2>MIME Type</h2><ul><li><p>MIME stands for <strong>Multimedia Mail Extensions</strong>.
+</p></li><li><p>Consists of <code>type/subtype</code>.
+</p></li><li><p>Examples:
+</p><dl><dt> <code>text/plain</code></dt><dd><p>      	Default text, displayed as is.
+</p></dd><dt> <code>text/css</code></dt><dd><p>        Used for CSS stylesheets.
+</p></dd><dt> <code>text/html</code></dt><dd><p>        Used for HTML.
+</p></dd><dt> <code>image/gif</code>, <code>image/jpeg</code>, <code>image/png</code>, <code>image/svg+xml</code></dt><dd><p>        Image formats.
+</p></dd><dt> <code>multipart/form-data</code> </dt><dd><p>        Can be used for submitting form data.
+</p></dd></dl></li></ul></section><section data-level="h2"><h2>MIME Type</h2><p>Main MIME <code>type</code>'s:
+</p><dl><dt> text </dt><dd><p>        Human readable text.
+</p></dd><dt> image </dt><dd><p>        Any kind of image, not including video.
+</p></dd><dt> audio </dt><dd><p>        Audio file.
+</p></dd><dt> video </dt><dd><p>        Video file.
+</p></dd><dt> application</dt><dd><p>        Binary data.
+</p></dd><dt> multipart</dt><dd><p>        Multipart documents broken into distinct parts possibly with
+	distinct MIME types.
+</p></dd></dl></section><section data-level="h2"><h2>Character Encodings</h2><p>Character encodings map abstract character sequences into a bit
+sequence.  Content character set specified by <code>charset</code> attribute in
+<code>Content-Type</code> header.  Example character encodings:
+</p><dl><dt>ASCII <code>charset=us-ascii</code></dt><dd><p>    7-bit fixed length encoding.  
+</p></dd><dt>ISO 8859-1 <code>charset=iso-8859-1</code></dt><dd><p>    fixed length encoding for 191 characters from the
+    Latin script <em>Latin alphabet no. 1</em>. 
+</p></dd><dt>UTF-8 <code>charset=utf-8</code></dt><dd><p>    Variable length encoding of Unicode character set.  Uses one to four
+    8-bit bytes.  Backward compatible with ASCII.  Default encoding
+    on modern Unix systems and WWW.
+</p></dd><dt>UTF-16 <code>charset=utf-16</code></dt><dd><p>    Variable length encoding of Unicode character set; uses 2 or 4 bytes.
+    Byte order matters; variants <code>utf-16le</code> and <code>utf-16be</code> are more
+    specific.  Used by modern Windows.
+</p></dd></dl></section><section data-level="h2"><h2>Confusable Characters</h2><ul><li><p>Confusable characters often form the basis for incorrect
+    URLs used in phishing attacks; for example, confusing
+    <code>1</code> for <code>l</code> and <code>0</code> for <code>O</code>.
+</p></li><li><p>Since Unicode encodes characters, not glyphs, there are
+    many distinct characters which have similar looking glyphs.
+    For example, Latin <em>B</em> and Greek Beta <em>B</em> look the same
+    but have lowercase Latin <em>b</em> and Greek beta \(\;\beta\).
+</p></li><li><p>Another source of confusion is that some characters have adornments;
+    for example, dotted versus undotted-I in Turkish.
+</p></li></ul></section><section data-level="h2"><h2>Base-64 Encoding of Binary Content</h2><ul><li><p>Encoding of 6 bits with values 0-63 using alphanumeric and <code>'+'</code>
+    and <code>'/'</code> characters: <code>'A'</code> - <code>'Z'</code> for values 0-25, <code>'a'</code> - <code>'z'</code>
+    for values 26-51, <code>'0'</code> -<code>'9'</code> for values 52-61, <code>'+'</code> for 62 and
+    <code>'/'</code> for 63.  
+</p></li><li><p>LCM of 6 and 8 is 24; Hence <code>=</code> used to indicate up to two padding
+    bytes: 3 bytes convert to exactly to 4 base-64 characters; 2 bytes
+    convert to 3 characters plus one padding <code>=</code> character; 1 byte
+    converts to 2 characters plus two padding <code>=</code> characters.
+</p><pre class="hljs language-sh">    $ echo -n 'hello world' | base64
+    aGVsbG8gd29ybGQ=
+    $ echo 'hello world' | base64
+    aGVsbG8gd29ybGQK
+    $
+</pre></li></ul></section><section data-level="h2"><h2>Cookies</h2><ul><li><p>A cookie has a name and a value.  The value is merely some limited
+    size content.
+</p></li><li><p>A cookie is typically created by a server and sent to a client
+    browser.  They are sent from the server to the client via
+    a <code>Set-Cookie</code> header included in a server's response.
+</p></li><li><p>Requests from a client to a server will include all cookies
+    previously set by that server (subject to some conditions).  The
+    cookies are sent via a <code>Cookie</code> header included in the client's
+    request.
+</p></li><li><p>Cookies can be used for session management, user info, shopping carts,
+    personalization, tracking.
+</p></li><li><p>All currently accessible cookies can be read within a browser
+    using <code>document.cookie</code>.  This returns semicolon-separated
+    <em>name</em><code>=</code><em>value</em> pairs.  Can parse easily using a regex but it is
+    usually better to use a library.
+</p></li><li><p>Can create/update a single cookie by assigning to
+    <code>document.cookie</code> a cookie <em>name</em><code>=</code><em>value</em> followed by optional
+    cookie attributes following semicolon.
+</p></li></ul></section><section data-level="h2"><h2>Set-Cookie Header</h2><p><code>Set-Cookie</code> response header contains following semi-colon separated
+fields:
+</p><dl><dt> <em>name=value</em></dt><dd><p>    This is required.  The <em>name</em> is the name of the cookie and
+    <em>value</em> is its value.  Example: <code>cart_id=a23b-c3f4-a83e</code>.
+</p></dd><dt> <code>Domain=</code> <code></code><em>domain</em> </dt><dd><p>    The domain to which the cookie should be sent.  For example,
+    if <em>domain</em> is specified as <code>binghamton.edu</code>, then cookie
+    will be sent to both <code>binghamton.edu</code> and <code>cs.binghamton.edu</code>.
+</p></dd><dt> <code>Path=</code> <code></code><em>path</em> </dt><dd><p>    The path and subpaths for which the cookie should be sent.
+    For example, if <em>path</em> is <code>/cgi-bin</code>, then cookie will
+    be sent for <code>/cgi-bin</code> as well as <code>/cgi-bin/carts</code>.
+</p></dd><dt> <code>Expires=</code> <code></code><em>DateTime</em>  or <code>Max-Age=</code> <code></code><em>relTime</em></dt><dd><p>    The time at which the cookie expires.  If neither specified,
+    or time is in the past, then cookie is a <strong>session cookie</strong>
+    and expires when browser is closed.  <code>Expires</code> is supported
+    across all browsers, <code>Max-Age</code> on modern browsers.
+</p></dd></dl></section><section data-level="h2"><h2>Set-Cookie Header Continued</h2><dl><dt> <code>Secure</code> </dt><dd><p>    If set, then the cookie is sent only on https connections.  Some
+    modern browsers require that only https responses set this cookie.
+</p></dd><dt> <code>HttpOnly</code> </dt><dd><p>    If set, then the cookies cannot be accessed via JavaScript
+    API's within the browser.  Prevents <em>cross-site scripting</em> (XSS)
+    attacks.
+</p></dd><dt> <code>SameSite</code> </dt><dd><p>    Protects against
+     <a href="https://developer.mozilla.org/en-US/docs/Glossary/CSRF">CSRF</a>
+    <em>Cross-Site Request Forgeries</em>.  Values of <code>Strict</code> means cookie
+    sent from origin site pages only, <code>Lax</code> means sent only when
+    navigating to origin site or <code>None</code> sent from all contexts.
+</p></dd></dl></section><section data-level="h2"><h2>Cookie Header</h2><p><code>Cookie:</code> <em>name=value</em> <code></code><code>;</code> <em>name=value</em> ...
+</p><ul><li><p>Sent by client to server.
+</p></li><li><p>Contains previously received <em>name</em> / <em>value</em> pairs for cookies
+    which apply to request URL (domain and path).
+</p></li></ul></section><section data-level="h2"><h2>Uses of Cookies</h2><p>The usual way of maintaining state across independent web requests is
+via cookies:
+</p><dl><dt> Client-Side State </dt><dd><p>    The contents of the cookie represents the state.  Because of cookie
+    size limitations, this is a good alternative for limited size state
+    like user preferences.
+</p></dd><dt> Server-Side State </dt><dd><p>    The contents of the cookie is some kind of ID which serves as a
+    proxy to identify server-side state.
+</p></dd></dl><p>An alternative to using cookies for maintaining state is to use some
+kind of parameters in the URL to represent the state.  This can be clumsy
+as all site links must contain these state parameters in their URL.
+</p></section><section data-level="h2"><h2>Securing Cookies</h2><ul><li><p>If a cookie allows access to sensitive data, then it must be secured.
+</p><ul><li><p><strong>Secure</strong>: Sent only for HTTPS requests.
+</p></li><li><p><strong>HttpOnly</strong>: not accessible via JavaScript.  Should be turned on
+        if at all possible.
+</p></li><li><p><strong>SameSite</strong>: only sent to originating site.  Should be set to
+        <code>Strict</code> if at all possible.
+</p></li></ul></li><li><p><strong>Tamper-Proof</strong>: The cookie should be cryptographically signed to
+    avoid tampering by the user.
+</p><ul><li><p>On the server, hash the cookie payload, a
+         <a href="https://en.wikipedia.org/wiki/Cryptographic_nonce">nonce</a> and
+        a server-side secret using a cryptographically strong hashing
+        algorithm.
+</p></li><li><p>The cookie value sent to the browser will include the payload,
+        nonce and hash but not the secret.
+</p></li><li><p>When returned by browser to server, verify on server by using
+        server-side secret to regenerate hash and compare with the
+        received hash.
+</p></li></ul></li><li><p> <a href="https://en.wikipedia.org/wiki/JSON_Web_Token">JSON Web Tokens</a>
+    is a standard for creating tamper-proof tokens which can be used
+    as cookie values.
+</p></li></ul></section><section data-level="h2"><h2>Content Negotiation</h2><ul><li><p>Obtain different representations of the same resource using
+    <em>content negotiation</em>.
+</p></li><li><p>Client sends headers describing types of content it can accept.
+</p></li><li><p>Server chooses appropriate response type.
+</p></li></ul></section><section data-level="h2"><h2>Content Negotiation Headers</h2><dl><dt> <code>Accept</code></dt><dd><p>    MIME-types accepted. <code>Accept: text/*, image/png, image/gif</code>.
+</p></dd><dt> <code>Accept-Charset</code></dt><dd><p>    Character sets accepted.  <code>Accept-Charset: ISO-8859-1</code>.
+    Abandoned in favor of default UTF-8.
+</p></dd><dt> <code>Accept-Language</code></dt><dd><p>    Accepted human languages. <code>Accept-Language: en, de</code>.
+</p></dd><dt> <code>Accept-Encoding</code></dt><dd><p>     Different encodings. <code>Accept-Encoding: compress, gzip</code>.
+</p></dd><dt> <code>User-Agent</code></dt><dd><p>    Specifies the browser as in <code>Firefox/35.0.1</code>.  Not formally
+    meant for content-negotiation but often used to serve
+    different representations to desktop vs mobile browsers.
+</p></dd></dl></section><section data-level="h2"><h2>Host Header</h2><p><code>Host:</code> <em>DNS-name</em>
+</p><ul><li><p>Mandatory header for HTTP/1.1 requests.  Results in 400 <code>BAD
+    REQUEST</code> status if not sent.
+</p></li><li><p><em>DNS-name</em> is the name of the server host.
+</p></li><li><p>Makes it possible for the same IP address to be used for multiple
+    domains.  This is often referred to as <em>virtual hosts</em>.
+</p></li></ul></section><section data-level="h2"><h2>Referer Header</h2><p><code>Referer:</code> <em>URL</em>
+</p><ul><li><p>Provides <em>URL</em> of resource which made this request.
+</p></li><li><p>Not sent for a HTTP request from a HTTPS resource.
+</p></li><li><p>Can be a privacy problem.
+</p></li></ul></section><section data-level="h2"><h2>Keep-Alive Connections</h2><ul><li><p>HTTP / HTTPS run over network protocol TCP/IP.
+</p></li><li><p>TCP/IP has high overhead of handshakes to set up ( <em>slow-start</em>)
+    and tear down connections.
+</p></li><li><p>HTTP 1.0 and early versions of HTTP 1.1 had keep-alive connections.
+    Request <strong>must</strong> include:
+</p><pre>      Connection: Keep-Alive
+</pre><p>    If honored by server, then response includes same header.
+</p></li><li><p>Prohibited in HTTP/2 and HTTP/3.
+</p></li><li><p>Connections are kept alive only if requested, default is to
+    tear-down after each request-response pair.
+</p></li><li><p>On a keep-alive connection, if must be possible for the receiver
+    to figure out the end of a message body; hence needs something
+    like a <code>Content-Length</code> header.
+</p></li></ul></section><section data-level="h2"><h2>Persistent Connections</h2><ul><li><p>HTTP/1.1 deprecated keep-alive connections in favor of
+   default <strong>persistent connections</strong>.
+</p></li><li><p>In HTTP/1.1, client assumes that connection stays up
+   until it receives a <code>Connection: close</code> header in
+   response.
+</p></li><li><p>When client wants to ensure that connection is closed,
+   it should send <code>Connection: close</code> header with
+   last request.
+</p></li><li><p>Same restriction as keep-alive in necessity of determining
+   end of message bodies.
+</p></li></ul></section><section data-level="h2"><h2>Caching Overview</h2><p>Responses to specific URLs cached in intermediate stores:
+</p><ul><li><p>Motivation: improve performance by reducing response time and
+    network bandwidth.
+</p></li><li><p>Ideally, subsequent request for the <strong>same</strong> URL should be served
+    entirely from cache without server being contacted at all.
+</p></li><li><p>If not possible to serve request from cache, it is better
+    to only have a validation request sent to the server.  A
+    successful validation would allow serving cached response.
+</p></li><li><p>Full request-response transmission between client and server only
+    when resource is not cached, or validation fails.
+</p></li><li><p>Caches consists of a map from method-URL keys to the content (in
+    practice, many caches only cache <code>GET</code>'s and simply use the URL as
+    a key).
+</p></li></ul></section><section data-level="h2"><h2>Cache Interaction Diagram</h2><p>Taken from original version of 
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching##Freshness">MDN Caching Tutorial</a>
+</p><p><img src="figs/cache-interact.png">
+</p></section><section data-level="h2"><h2>Terminology</h2><dl><dt>User Agent</dt><dd><p>    The client which initiates a request.  May be a browser, spider
+    or web-service client.
+</p></dd><dt>Origin Server</dt><dd><p>    The server on which a resource resides.
+</p></dd><dt>Equivalent Responses</dt><dd><p>    Two responses are <em>bitwise equivalent</em> if their bodies (and
+    selected headers) are bitwise identical.  They are <em>semantically
+    equivalent</em> if there is no difference between the responses with 
+    respect to application semantics.
+</p></dd><dt>Expiration Time, Freshness Lifetime</dt><dd><p>    The time for which a response is regarded as valid ( <em>expiration</em>:
+    absolute time, <em>freshness</em>: relative to response generation time).
+</p></dd><dt>Stale</dt><dd><p>    Response is stale if past its expiry time.  Caches should return
+    stale responses only if disconnected from origin server
+    (must include a <code>Warning</code> header).
+</p></dd><dt>Validation</dt><dd><p>    The process used by a cache to check whether a cached entity is
+    still valid.
+</p></dd></dl></section><section data-level="h2"><h2>Types of Caches</h2><dl><dt>Private Cache</dt><dd><p>    A cache dedicated to a single user.
+</p></dd><dt>Shared Cache</dt><dd><p>    A cache which stores responses shared among multiple users.
+</p></dd><dt>User Agent Cache</dt><dd><p>    A <strong>private</strong> cache maintained by the user agent.  AKA <em>browser cache</em>.
+</p></dd><dt>Intermediate Cache</dt><dd><p>    A <strong>shared</strong> cache between the origin server and user agent.  This
+    kind of cache may be operated without any involvement by either
+    the client or server organizations.
+</p></dd><dt>Gateway Cache</dt><dd><p>    A <strong>shared</strong> cache operated by the server organization.  It involves
+    setting up the server DNS so that requests pass through the shared
+    cache.
+</p><p>    <strong>Content Delivery Networks</strong> provide gateway caches which are
+    distributed geographically across the Internet.  Example CDN's
+    include Akamai and Cloudflare.
+</p></dd></dl></section><section data-level="h2"><h2>Cacheable HTTP Methods</h2><ul><li><p>Responses to <code>GET</code> and <code>HEAD</code> requests are cacheable by default.
+</p></li><li><p>To cope with misuse of HTTP methods, responses to <code>GET</code> requests
+    to a URL with query parameters are not cacheable.
+</p></li><li><p>Responses to other methods are not cacheable by default.
+</p></li><li><p>In fact, if a cache notices non-error response being returned for
+    a <code>PUT</code>, <code>POST</code> or <code>DELETE</code> method to a URL which it has cached,
+    then it is required to invalidate that cache entry.  Caches are
+    required to <strong>write-through</strong> any unsafe requests to the origin
+    server.
+</p><p>    No guarantee that some other cache may still have that entry
+    cached.  Absolutely necessary to configure responses so that
+    this cannot happen.
+</p></li></ul></section><section data-level="h2"><h2>Cache-Control Header on Responses</h2><p>Modern way of describing caching policy for a resource. Header
+consists of <code>Cache-Control:</code> label followed by one-or-more comma
+separated cache-control directives:
+</p><dl><dt> <code>max-age</code></dt><dd><p>    The max time (in seconds) after which a response will be
+    considered stale.
+</p></dd><dt> <code>must-revalidate</code></dt><dd><p>    Do not return stale responses without revalidation.
+</p></dd><dt> <code>no-cache</code></dt><dd><p>    Never return cached response without revalidation.
+</p></dd><dt> <code>no-store</code></dt><dd><p>    Never store any part of the request or response.
+    Used for private sensitive data.  Not sufficient
+    to ensure security.
+</p></dd><dt> <code>public</code></dt><dd><p>    May be stored on shared caches.
+</p></dd><dt> <code>private</code></dt><dd><p>    Must not be stored on shared caches.
+</p></dd></dl><p>May also be used in requests, check docs for exact semantics.
+</p></section><section data-level="h2"><h2>Example Cache Control Headers</h2><dl><dt> <code>Cache-Control: no-cache, no-store, must-revalidate</code></dt><dd><p>    Prevent caching.  Example of a
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching#:~:text=Kitchen">kitchen-sink header</a>.
+</p></dd><dt> <code>Cache-Control: public, max-age=86400</code></dt><dd><p>    Cache static assets for 1 day.
+</p></dd><dt> <code>Cache-Control: private, max-age=900</code></dt><dd><p>    Return response from private cache for up to 15 minutes.  No
+    revalidation necessary.
+</p></dd><dt> <code>Cache-Control: private, max-age=86400, no-cache</code></dt><dd><p>    Cache for 1 day only in private caches but revalidate
+    before returning cached responses.
+</p></dd></dl></section><section data-level="h2"><h2>Other Cache Control Methods</h2><dl><dt> <code>Expires</code> Header</dt><dd><p>    Similar to Cache-Control <code>max-age</code> directive, but uses an
+    absolute expiration date-time (must be in UTC).  Still widely
+    used as it will likely be recognized by HTTP/1.0 caches, but
+    Cache-Control has much more flexibility and should be used
+    by newer web sites.
+</p></dd></dl></section><section data-level="h2"><h2>Conditional Get</h2><ul><li><p>A <em>conditional get</em> is simply a <code>GET</code> request with a header which
+    requires the origin server to check a condition.
+</p></li><li><p>If the condition is <strong>true</strong>, then the response will include a body.
+</p></li><li><p>If the condition is <strong>false</strong>, the response will simply consists of
+    headers without a response body.
+</p></li><li><p>Improves performance by not transmitting response body unless
+    absolutely necessary.
+</p></li></ul></section><section data-level="h2"><h2>Validators</h2><p>Validators are simply header values returned along with a response.
+Two kinds of validators:
+</p><dl><dt>Strong Validators</dt><dd><p>    If the resource (entity body or any entity headers) changes in any
+    way, then the value of a strong validator must change.
+</p></dd><dt>Weak Validators</dt><dd><p>    The validator value may not change even if the entity changes.
+</p></dd></dl></section><section data-level="h2"><h2>Example Validator Headers</h2><dl><dt>Last-Modified</dt><dd><p>    Time resource was last modified on origin server.  If static file
+    then time of last file modification; if dynamic resource, then
+    latest time of last modification of any component.
+</p></dd><dt>Etag</dt><dd><p>    An opaque string generated by origin server; string changes iff
+    resource content changes.
+</p></dd></dl></section><section data-level="h2"><h2>Conditional Get Based on Modification Time</h2><ul><li><p>When a response is returned, it contains a <code>Last-Modified</code> header
+    containing the UTC time specifying when the resource was last
+    modified on the origin server.  If the resource is represented by
+    a static file, then the <code>Last-Modified</code> time can be time of last
+    file modification; if the resource is built dynamically, then
+    latest time of last modification of any component.
+</p></li><li><p>When a cache wants to validate a cache entry, it send a request
+    with a <code>If-Modified-Since</code> header containing the value of the
+    cached <code>Last-Modified</code> header.
+</p></li></ul></section><section data-level="h2"><h2>Conditional Get Based on Modification Time Continued</h2><ul><li><p>If the content has not changed since the time in the Last-Modified
+    value, the server responds with a 304 <code>NOT MODIFIED</code> status
+    <strong>without a response body</strong>.
+</p></li><li><p>If the content has changed since the time in the Last-Modified
+    value, the server responds with a 200 status.  The response
+    will have a body containing the representation of the changed
+    resource.
+</p></li><li><p>Not reliable, since granularity of time is 1 second.
+</p></li></ul></section><section data-level="h2"><h2>Conditional Get Based on Entity Tags</h2><ul><li><p>When a response is returned, it contains an <code>ETag</code> header
+    containing an opaque string which serves as an identity
+    for a specific version of a resource.  The identity
+    string should change whenever the resource changes.
+    Can be implemented as a hash over the contents, or
+    simply an integer which is incremented each time the
+    resource changes.
+</p></li><li><p>When a cache wants to validate a cache entry, it send a request
+    with a <code>If-None-Match</code> header containing the value of the
+    cached <code>ETag</code> header.
+</p></li></ul></section><section data-level="h2"><h2>Conditional Get Based on Entity Tags Continued</h2><ul><li><p>If the resource still has the same <code>ETag</code> value, the server
+    responds with a 304 <code>NOT MODIFIED</code> status <strong>without a response
+    body</strong>.
+</p></li><li><p>If the resource has a different <code>ETag</code> value, the server responds
+    with a 200 status.  The response will have a body containing the
+    representation of the changed resource.
+</p></li><li><p>Reliable if any bitwise change in the resource results in a
+    different <code>ETag</code> value.  Can also be used to implement
+    semantic equality rather than bitwise equality.
+</p></li><li><p>Preferred over validation based on <code>Last-Modified</code> header.
+</p></li></ul></section><section data-level="h2"><h2>HEAD Method</h2><ul><li><p><code>HEAD</code> method can be used purely for validation with either
+    <code>Last-Modified</code> or <code>ETag</code> headers.
+</p></li><li><p>Response status for <code>HEAD</code> method will be 304 <code>NOT MODIFIED</code>
+    if resource has not changed.
+</p></li><li><p>If validation fails, response will include all headers which would
+    have been returned for <code>GET</code>, but no body.  An additional <code>GET</code>
+    method is required to get the new version of the resource.
+</p></li></ul></section><section data-level="h2"><h2>Changing URLs with Infinite Cache Time Pattern</h2><ul><li><p>A containing asset like a HTML page will typically contain many
+    static assets like images, stylesheets and scripts.
+</p></li><li><p>Typically. the static assets do not change often.
+</p></li><li><p>Serve HTML page with <code>no-cache</code> or a very short cache time (say 10
+    seconds).  Serve contained assets with an effectively infinite
+    cache expiry time like 1 year.
+</p></li><li><p>If a static asset changes, serve new version under a different URL
+    and update link within HTML page containing asset (can often be
+    done automatically using a <em>content-management system</em>).
+</p></li><li><p>Once the updated HTML page is fetched from the origin server, it
+    will automatically bring in the new version of the static asset
+    even though the old version may still be cached under the old URL.
+</p></li><li><p>Advantage of this pattern is that static assets are often served
+    from the browser cache, but still effectively updated for clients
+    in a timely manner.
+</p></li></ul></section><section data-level="h2"><h2>Caching Decision Diagram</h2><p>From 
+<a href="https://web.dev/articles/http-cache#flowchart">Google Developers HTTP Caching Tutorial</a>
+</p><p><img src="figs/cache-decision.png">
+</p></section><section data-level="h2"><h2>References</h2><ul><li><p><em>llya Grigorik</em>,
+    
+    <a href="https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching">HTTP Caching</a>,  <em>Google
+    Developers</em>.
+</p></li><li><p> <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching">HTTP caching</a>,
+    Mozilla Developer Network.
+</p></li><li><p> <a href="https://tools.ietf.org/html/rfc7234">RFC-7234</a> <em>Hypertext Transfer Protocol
+    (HTTP/1.1): Caching></em>
+</p></li><li><p> <a href="https://tools.ietf.org/html/rfc7232">RFC-7232</a> <em>Hypertext Transfer Protocol    (HTTP/1.1): Conditional Requests</em>
+</p></li><li><p>Brian Totty, Marjorie Sayer, Sailu Reddy, Anshu Aggarwal, David
+    Gourley, <em>HTTP: The Definitive Guide</em>, Safari Books Online,
+    
+    <a href="https://www.safaribooksonline.com/library/view/http-the-definitive/1565925092/ch04s05.html">Persistent Connections</a>
+</p></li><li><p> <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers">HTTP headers</a>,
+    Mozilla Developer Network.
+</p></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

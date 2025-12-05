@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>React useState() Counter</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>React useState() Counter</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      //<https://blog.logrocket.com/guide-to-react-useeffect-hook/>
+      function Counter(props) {
+	const { initValue = 0 } = props;
+	const [count, setCount] = React.useState(initValue);
+	return (
+	  <div>
+	    <strong>Count</strong> {count}; 
+	    <button onClick={()=>setCount(count + 1)}>+</button>
+	    <button onClick={()=>setCount(count - 1)}>-</button>
+	  </div>
+	);
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(<Counter />);
+    
+    </script>
+  </body>
+</html>
+

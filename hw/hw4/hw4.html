@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Homework  4</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-article>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Homework  4</h1><p><strong>Due Date</strong>: Dec 4, by midnight. <br>
+ <strong class="important">No late submissions, no extensions.</strong>
+</p><p>To be turned in as a PDF via the submission link on gradescope.
+</p><p><strong>Important Reminder</strong>: As per the course
+
+<a href="../../misc/academic-honesty/academic-honesty-policy.html">Academic Honesty Statement</a>, cheating of any kind will minimally
+result in your letter grade for the entire course being reduced by one
+level.
+</p><p>Please remember to justify all answers.
+</p><p>You are encouraged to use the web or the library but are required to
+cite <strong>any</strong> external sources used in your answers.
+</p><ol><li><p>John is a non-technical proprietor for a small business.  He hires
+    a consultant to develop a web site where customers can place
+    orders.  The consultant successfully delivers a slick looking web
+    site based on express.js and sets up the express.js server using
+    a web hosting company.  The web site works well and orders
+    are pouring in.
+</p><ol><li><p>Unfortunately, after a few days of successful operation John
+         gets a call from the web hosting company informing him that
+         the memory footprint of the express.js server has increased
+         tremendously.
+</p></li><li><p>John has no idea what that means and places a call to the
+         consultant requesting assistance.
+</p></li><li><p>Before the consultant can get back to him, John receives
+         another call from the web hosting company informing him
+	 that his server crashed and they have restarted it.
+</p></li><li><p>The web site is working well with the server having a small
+         memory footprint.  However, John starts receiving complaints
+	 from customers saying that they have lost the contents of
+	 their shopping carts.
+</p></li></ol><p>    Give a possible reason for this sequence of events. <em>5-points</em>
+</p></li><li><p>The course discussed two approaches for maintaining state
+    across multiple HTTP requests:
+</p><ol><li><p>Include the state as part of the URL for each request,
+        usually as a query parameter.
+</p></li><li><p>Use cookies.
+</p></li></ol><p>    Usually the state maintained in a client is some kind of id
+    which identifies state stored on the server.
+</p><p>    Discuss the tradeoffs between these two approaches. <em>10-points</em>
+</p></li><li><p>Explain precisely why the JavaScript expression <code>'2' * 3 + 4 + '5' + 6</code>
+    results in <code>'1056'</code>. <em>5-points</em>
+</p></li><li><p>Give the following code:
+</p><pre class="hljs language-javascript">    var x = 42;
+
+    function f(a) {
+      let z = x ?? 22;
+      if (a) {
+        var x = '42';
+      }
+      const y = x * a;
+      return z + y + x;
+    }
+</pre><p>    explain precisely why the call <code>f(2)</code> returns the string <code>'10642'</code>.
+    <em>10-points</em>
+</p></li><li><p>How would you use the DOM API to construct an HTML page having the
+    following behavior:
+</p><ul><li><p>The page should display an <code>input</code> widget having an
+        initial <code>value</code> of <code>hello world</code>.
+</p></li><li><p>The value of the <code>input</code> widget is split into words, where a
+        word is a maximal sequence of characters not containing
+        whitespace.
+</p></li><li><p>A separate part of the page should dynamically cycle through
+        the current sequence of words, showing each word by itself for
+        1 second.
+</p></li><li><p>The current sequence of words should be updated as per
+        the <code>input</code> widget's <code>value</code> whenever it looses
+	focus.
+</p></li></ul><p>    Are there any security issues you need to keep in mind?
+</p><p>    You need not show code but your answer should cover at least
+    the following:
+</p><ul><li><p>What will be the active portions of the page?
+</p></li><li><p>What will be the &quot;state<code></code>&quot; of the application?
+</p></li><li><p>What event listeners would be used?
+</p></li><li><p>What would each event listener do?
+</p></li><li><p>How would the program update the page every second.
+</p></li></ul><p>    If you do choose to show code, then include it as non-runnable
+    code within your PDF.
+</p><p>    The styling/layout of the page does not matter at all.
+    <em>20-points</em>
+</p></li><li><p>Repeat the previous question, but using the React API based on
+    React hooks instead of using the DOM API directly.  Your answer
+    should describe:
+</p><ul><li><p>How you maintain the state of your component.
+</p></li><li><p>The hooks used.
+</p></li><li><p>Any fine points like component cleanup or stale closures.
+        <em>20-points</em>
+</p></li></ul></li><li><p>Discuss bugs and inadequacies in the following React component
+    which uses a web service to periodically update the current
+    temperature for a location identified by its zip code which can be
+    updated by the user.
+</p><pre class="hljs language-javascript">    01 function TemperatureDisplay(props) {
+    02   const { wsUrl, refreshSecs=60*10 } = props;
+    03	 const [ t, setTemperature ] = React.useState(65);
+    04   const [ zip, setZip ] = React.useState(13902);
+    05
+    06   const timerFunction = () => {
+    07     t = fetch(`${wsUrl}/${zip}`);
+    08   };
+    09   
+    10   setInterval(timerFunction, refreshSecs);
+    11   
+    12   onChange = ev => setTemperature(ev.target.value);
+    13
+    14   return
+    15      [ Zip:
+    16        &lt;input name=&quot;zip&quot; value=&quot;zip&quot;
+    17               onChange={onChange}>
+    18        Temperature: {t}
+    19     ];
+    20  }
+</pre><p>    Provide code for a fixed version, ignoring errors. <em>15-points</em>
+</p></li><li><p>Discuss the validity of the following statements: <em>15-points</em>
+</p><ol><li><p>If a <code>&lt;div></code> HTML element is empty, then it may be
+        written as <code>&lt;div/></code> in HTML markup.
+</p></li><li><p>If a <code>&lt;div></code> HTML element is empty, then it may be
+        written as <code>&lt;div/></code> in JSX markup.
+</p></li><li><p>The <code>eval()</code> function should never be used by JavaScript
+        programs since it is a security risk.
+</p></li><li><p>JavaScript with JSX syntax extensions allows writing
+        HTML within JavaScript programs.
+</p></li><li><p>The click handler for an HTML element is always called when
+        that element is clicked.
+</p></li></ol></li></ol></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

@@ -1,0 +1,47 @@
+body {
+  color: blue;
+  padding: 5px;
+  max-width: 1200px;
+  box-sizing: border-box;
+  margin: 10px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.form-control {
+  display: grid;
+  grid-template-columns: 8em 10em;
+  padding: 10px;
+}
+label {
+  font-weight: bold;
+}      
+.form-control .hints {
+  font-size: 0.7em;
+}
+.form-control input {
+  color: blue;
+}
+form button {
+  width: 6em;
+  height: 2em;
+  text-align: center;
+  margin: 10px;
+  color: blue;
+  font-weight: bold;
+}
+
+#chat-msgs .chat-name {
+  font-style: italic;
+}
+
+#chat-msgs .chat-name::after {
+  content: ": ";
+}
+
+#errors {
+  color: red;
+  margin-bottom: 20px;
+}

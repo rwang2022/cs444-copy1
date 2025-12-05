@@ -1,0 +1,540 @@
+                   F u n c t i o n s
+
+    
+
+		     Functions
+		     =========
+
+
+  + Traditional way of packaging up parameterized code for subsequent
+    execution.
+
+  + Functions are *first-class*: need not have a name (``."anonymous``."),
+    can be passed as parameters, returned as results, stored
+    in data structure.
+
+  + Functions can be nested within one another.
+
+  + *Closures* preserve the referencing environment of a function.
+
+
+    	       		Current Object Context
+			======================
+
+  + During execution of a function, there is always an implicit
+    object, referred to using `this`.
+
+  + Using the word ."this``." while speaking can cause confusion; hence
+    when speaking, I will usually pronounce `this` as *self*.
+
+  + `this` cannot be assigned to.
+
+  + Usually, `this` depends on how the function was called, it
+    can be different for the same function during different
+    calls.
+
+  + In global contexts (outside any function), `this` refers
+    to the global object.
+
+  + When `strict` mode is not in effect, in a simple function call
+    `fn()` without any receiver, `this` will refer to the global
+    object.
+
+  + When `strict` mode is in effect, in a simple function call `fn()`
+    without any receiver, `this` will refer to the value within the
+    calling context.
+
+
+			Current Object Context Continued
+			================================
+
+  + When called with a receiver using the dot notation, `this`
+    (usually) refers to the receiver.  So when `f()` is called using
+    `o.f()`, the use of `this` within the call will usually refer to `o`.
+
+  + It is possible to set the context dynamically using `apply()`,
+    `call()` and `bind()`.
+
+  + When a function call is preceeded by the `new` operator, the call
+    is treated as a call to a constructor function and `this` refers
+    to the newly created object.
+
+  + `globalThis` provides a standard way to access the ."global``."
+    object across platforms; i.e. it references `window` on
+    a browser platform and `global` on nodejs.
+
+
+       	   	 	 Using `call()` and `apply()`
+			 ============================
+
+  + All functions have `call()` and `apply()` methods which allow invoking
+    the function with an arbitrary value for `this`.
+
+  + The `call()` method specifies the function arguments as separate
+    parameters, whereas the `apply()` method specifies the function
+    arguments in an array.
+
+  + Use `call()` when calling a function with a fixed number of
+    arguments known at program writing time.  Use `apply()` when the
+    number of function arguments is not known at program writing time.
+
+    ~~~
+    let f = function(...) { ... };
+    let o = ...;
+    f.call(o, a1, a2);    //like o.f(a1, a2)
+                          //but o may not contain a f()
+    f.apply(o, [a1, a2]); //similar to above		       
+    ~~~
+
+  + Within function body, `this` will refer to `o`.
+
+  + `call` and `apply` allow changing `this` only for functions
+    defined using `function`, *not for fat-arrow functions*.
+
+  + `apply` equivalent to `call` using spread operator; i.e.
+    `f.apply(o, args)` is the same as `f.call(o, ...args)`.
+
+
+
+    	     	       Example of Using `call` to control `this`
+		       =========================================
+
+~~~
+> obj1 = { 
+    x: 22,
+    f: function(a, b) { return this.x*a + b; }
+  }
+> obj2 = { x: 42 }
+{ x: 42 }
+> obj1.f(2, 1)
+45
+> obj1.f.call(obj1, 2, 1) //obj1 as this.
+45
+> obj1.f.call(obj2, 2, 1) //obj2 as this
+85
+~~~
+
+	VarArgs in Legacy JavaScript: Using `arguments`
+	===============================================
+
+Pseudo-variable `arguments` is not a real array:
+
+~~~
+> function f() { return arguments.map(v => v*2); }
+undefined
+> f(1, 2, 3)
+Uncaught TypeError: arguments.map is not a function
+    at f (REPL94:1:33)
+~~~
+
+Legacy workaround:
+
+~~~
+> function f() {
+    return Array.prototype.slice //gets hold of Array::slice()
+      .call(arguments).map(v => v*2);
+  }
+> f(1, 2, 3)
+[ 2, 4, 6 ]
+
+~~~
+
+		     VarArgs in Current JavaScript
+		     =============================
+
+~~~
+function f() {
+  return [ ...arguments].map(i => i + 1);
+}
+~~~
+
+or, more simply, just use a rest parameter:
+
+~~~
+function f(...args) {
+  return args.map(i => i + 1);
+}
+~~~
+
+    		     Playing with `this` Within a Module
+		     ===================================
+
+Modules always have an implicit `'using strict';` declaration.
+
+All assertions in .<./code/this-play.mjs?colorize=true> this-play.mjs pass
+(node treats `*.mjs` files as *modules*):
+
+    .include("code/this-play.mjs", begin=".1.", end=".2.")
+
+    		     Playing with `this` Within a Module Continued
+		     =============================================
+
+    .include("code/this-play.mjs", begin=".2.")
+
+
+    		     Playing with `this` Within a Script
+		     ===================================
+
+Unlike modules, scripts always start in non- .--`strict` mode.
+
+All assertions in .<./code/this-play.js?colorize=true> this-play.js pass
+(node treats `*.js` files as *scripts*):
+
+    .include("code/this-play.js", begin=".1.", end=".2.")
+
+    		     Playing with `this` Within a Script Continued
+		     =============================================
+
+    .include("code/this-play.js", begin=".2.")
+
+
+
+    	   	    Using bind()
+		    ============
+
+
+`bind()` fixes `this` for a particular function.
+
+~~~
+> x = 44
+44
+> a = { x: 2, getX: function() { return this.x; } }
+> a.getX()
+2
+> f = a.getX
+> f() //global x
+44
+> b = { x: 42 }
+> f = a.getX.bind(b)
+> f() //b.x
+42
+~~~
+
+
+    	   	    Using bind() Continued
+		    ======================
+
+Can also be used to specify fixed values for some initial sequence of
+arguments.  Can be used to allow a function to take its arguments in
+stages (somewhat similar to .<https://en.wikipedia.org/wiki/Currying>
+currying).
+
+~~~
+> function sum(...args) {
+    return args.reduce((acc, v) => acc + v);
+  }
+... ... undefined
+> sum(1, 2, 3, 4, 5)
+15
+> add12 = sum.bind(null, 5, 7) //passing this as null
+[Function: bound sum]
+> add12(1, 2, 3, 4, 5)
+27
+>
+~~~
+
+		Difference in `this` between `function` and Fat-Arrow
+		=====================================================
+
+  + Within a nested function defined using `function`, `this` refers
+    to global object.
+
+  + Within a nested function defined using the fat-arrow notation,
+    `this` refers to that in the containing function.
+
+	Difference in `this` between `function` and Fat-Arrow Example
+	=============================================================
+
+~~~
+> x = 22
+22
+> function Obj() { this.x = 42; }
+> Obj.prototype.f = function() {
+    return function() { return this.x; }
+  }
+> Obj.prototype.g = function() {
+    return () => this.x;
+  }
+> obj = new Obj()
+> obj.f()() //this refers to global obj
+22
+> obj.g()() //this refers to defn obj
+42
+>
+~~~
+
+		Common Idiom Used for Workaround for `function` `this`
+		======================================================
+
+~~~
+> Obj.prototype.h = function() {
+    const that = this;
+    return function() { return that.x; }
+  }
+[Function]
+> obj.h()() //access enclosing this via that
+42
+> obj.f()() //unchanged
+22
+>
+~~~
+
+
+		Nested Functions and Closures
+		=============================
+
+  + A function can include nested function definitions.
+
+  + A nested function can include references to variables declared not
+    within itself but in its enclosing function; i.e. it has a
+    referencing environment.
+
+  + A *closure* captures both the code of a function and
+    its referencing environment.
+
+  + In general, JS functions are always closures which capture their
+    referencing environment.
+
+  + Can use closures to get stronger information hiding than that
+    provided by objects. 
+    
+
+    	      	  Hiding Instance Variables: Bank Account
+		  =======================================
+
+.include("./code/account.js")
+
+with log:
+
+```
+$ nodejs account.js 
+a1: 120
+a2: 80
+$
+```
+
+
+		Immediately Invoked Function Expressions
+		========================================
+
+  + When a JS file is loaded into a browser, it may define identifiers
+    in the global `window` object.
+
+  + Possible that these identifier definitions may clash with identifier
+    definitions loaded from other JS files.
+
+  + *Immediately Invoked Function Expression* (IIFE) idiom
+    uses closures to encapsulate code within a browser:    
+
+~~~
+    (function() { //anonymous function
+      //ids defined here cannot be accessed from outside
+      //code can manipulate browser
+    })();  //immediately invoke anon function
+~~~
+
+
+		IIFE Application: Node Modules
+		==============================
+
+Nodejs implements its classical
+.<https://nodejs.org/api/modules.html#modules_the_module_wrapper>
+commonjs module system by wrapping each module within a function
+wrapper:
+
+~~~
+(function(exports, require, module,
+	  __filename, __dirname) {
+// Module code actually lives in here:
+// can access exports, require and module "variables".
+});
+~~~
+
+and calls the above function with appropriate arguments.
+
+%%%
+
+
+		Argument Checking
+		=================
+
+JavaScript does not require that the number of actual arguments match
+the number of formal parameters in the function declaration.
+
+  + If called with a fewer number of actuals, then the extra formals are
+    `undefined`.
+
+  + If called with a greater number of actuals, then the extra actuals
+    are ignored.
+
+```
+> function f(a, b, c) { 
+    return `a=${a}, b=${b}, c=${c}`;
+  }
+undefined
+> f(1, 2)
+'a=1, b=2, c=undefined'
+> f(1, 2, 3, 4)
+'a=1, b=2, c=3'
+```
+
+			Default Parameter Values
+			========================
+
+  + Named parameters can have default values as in
+    `function f(a, b=1) { ... }`.
+
+  + Parameters set left-to-right, later parameters can use values
+    of earlier parameters `function f(a, b = 2*a) { ... }`.
+
+  + Default values evaluated each time function is called (unlike
+    Python).
+
+    ~~~
+    > function f(x = { a: 22 }) { return x; }
+    undefined
+    > f()
+    { a: 22 }
+    > f() === f()
+    false
+    >
+    ~~~
+
+		Function Arguments Pseudo-Array
+		===============================
+
+  + Within a function, the variable `arguments` acts like an array in
+    terms of property `length` and array indexing.
+    
+    ~~~
+    > function f() {
+        let z = []
+    	for (a of arguments) { z.push(a*2); }
+    	return z;
+    }
+    undefined
+    > f(1, 2, 3)
+    [ 2, 4, 6 ]
+    ~~~
+
+  + Unfortunately, `arguments` is only a pseudo-array and does not
+    support the full set of array methods and properties.
+
+
+
+			Converting `arguments` to a Real Array
+			======================================
+
+In newer versions of JS, `Array.from()` can be used
+to convert to an array:
+
+~~~
+> function f() { 
+    return arguments.reduce((acc, v) => acc*v);
+  }
+undefined
+> f(1, 2, 3)
+TypeError: arguments.reduce is not a function
+...
+> function g() { 
+    return Array.from(arguments) //real array
+      .reduce((acc, v) => acc*v);
+  }
+undefined
+> g(1, 2, 3)
+6
+~~~
+
+
+			ES6 Rest Parameters
+			===================
+
+If arguments are declared using ES6 `rest` syntax, then that variable
+provides a real `Array`:
+
+~~~
+> function f(...args) {
+    return args.map(x => 2*x);
+  }
+undefined
+> f(1, 2, 5)
+[ 2, 4, 10 ]
+~~~
+
+Note that `...` is also used to "spread" array as separate arguments
+into function call or initialization/assignment RHS.
+
+%%%
+
+			Functions Are Objects
+			=====================
+
+~~~
+> function add(a, b) { return a + b; }
+undefined
+> typeof add
+'function'
+> add.constructor
+[Function: Function]
+> add.x = 22
+22
+> add[42] = 'life'
+'life'
+> add(3, 5)
+8
+> add.x
+22
+> add[42]
+'life'
+> 
+~~~
+
+		Function Properties for Memoization: Fibonacci
+		==============================================
+
+Memoize function by caching return values as a property of the function.
+
+.include("code/fib.js", begin=".1.", end=".2.")
+
+		Function Properties for Memoization: Fibonacci Continued
+		========================================================
+
+.include("code/fib.js", begin=".2.")
+
+
+			Fibonacci Log
+			=============
+
+```
+$ ./fib.js 
+fib(45) = 1134903170
+fib: 10080.337ms
+memo_fib(45) = 1134903170
+memo_fib: 0.216ms
+$
+```
+
+		Defining Function Using Function() Constructor
+		==============================================
+
+Many dynamic languages allow converting strings into code.  JavaScript
+supports this using `eval()` as well as via a `Function` constructor.
+`Function()` somewhat less problematic than `eval()`.
+
+~~~
+> x = max3 = new Function('a', 'b',
+                          'return a > b ? a : b')
+[Function: anonymous]
+> max3(4, 3)
+4
+> x(4, 3)
+4
+> x.name
+'anonymous'
+> x.length
+2
+>
+~~~
+
+
+

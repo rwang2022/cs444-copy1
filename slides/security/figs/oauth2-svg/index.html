@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SVG.js</title>
+  <script src="https://cdn.jsdelivr.net/npm/@svgdotjs/svg.js@3.0/dist/svg.min.js"></script>
+  <style>
+    .popup {
+      display: none; /* Hidden by default */
+      position: absolute;
+      top: 0;
+      left: 0;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .popup.show {
+      display: block; /* Show when 'show' class is added */
+    }
+
+    .popup-content {
+      background-color: rgba(255, 255, 0, 0.9);
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+    code {
+      font-family: monospace;
+    }
+    .transition {
+      pointer-events: bounding-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="oauth2-flow"></div>
+
+  <div id="descr"></div>
+  <script type="module" src="oauth2-flow.mjs"></script>
+
+  <div id="init-popup" class="popup">
+    <p class="popup-content">
+      User posts print request to photo-printing service client.
+    </p>
+  </div>
+
+  <div id="pkce1-popup" class="popup">
+    <p class="popup-content">
+      App generates a secret <code>S</code> and
+      <code>H = hash(S)</code> as part of PKCE flow.  
+    </p>
+  </div>
+  
+  <div id="send-redir1-popup" class="popup">
+    <div class="popup-content">
+      <p>App redirects user browser to authorization server</p>
+      <pre>
+        https://auth.server.com/authorize?
+          response_type=code
+          &client_id=CLIENT_ID
+          &redirect=CALLBACK_URL
+          &scope=RESOURCES
+	  &code_challenge=H
+	  &code_challenge_method=S256
+          &state=STATE
+      </pre>
+      <ul>
+	<li>
+	  The URL can be anything, but the query parameter names are fixed.
+	</li>
+
+	<li>
+	  <code>CLIENT_ID<code> and <code>CALLBACK_URL</code> were set
+	  up during the registration process.
+	</li>
+
+	<li>
+	  <code>RESOURCES</code> specifies the resources on the server
+          the client would like to access on behalf of the user.
+	</li>
+
+	<li>
+	  The <code>state</code> parameter is optional.
+	  If provided, <code>STATE</code> is a string
+          whose meaning is interpreted only by the client.
+	</li>
+
+	<li>
+	  The <code>code_challenge_method</code> is <code>S256</code>
+	  denoting that the hash function used to generate <code>H</code>
+	  was SHA-256.
+	</li>
+
+      </ul>
+    </div>
+  </div>
+
+
+  <div id="redir1-popup" class="popup">
+    <p class="popup-content">
+      Browser redirects back to authorization server with
+      <code>H</code> and <code>CLIENT_ID</code>
+    </p>
+  </div>
+  
+  <div id="req-auth-popup" class="popup">
+    <p class="popup-content">
+      Authorization server displays page to request permissions
+      from user for resources described by <code>RESOURCES</code>
+    </p>
+  </div>
+  
+  <div id="allow-popup" class="popup">
+    <p class="popup-content">
+      User authorizes requested <code>RESOURCES</code> to
+      authorization server.
+    </p>
+  </div>
+
+  <div id="send-redir2-popup" class="popup">
+    <div class="popup-content">
+      <p>
+	Authorization server redirects browser back to app at
+	<code>CALLBACK_URL</code> along with an <strong>authorization
+        code</strong> <code>C</code> and <code>STATE</code> (if any).
+      </p>
+      <pre>
+         CALLBACK_URL?code=C&state=STATE
+      </pre>
+    </div>
+  </div>
+
+  <div id="redir2-popup" class="popup">
+    <p class="popup-content">
+      Browser redirects to <code>CALLBACK_URL?code=C&state=STATE</code>.
+    </p>
+  </div>
+      
+  <div id="req-access-tok-popup" class="popup">
+    <div class="popup-content">
+      <p>
+	The app requests an access token from the authorization server
+      </p>
+      <pre>
+	POST https://auth.server.com/access_token?
+	  grant_type=authorization_code
+	 &code=C
+         &redirect_url=CALLBACK_URL
+	 &client_id=CLIENT_ID
+	 &client_secret=CLIENT_SECRET
+ 	 &code_verifier=S
+      </pre>
+      <p>
+	The <code>CLIENT_SECRET</code> is not sent if the client
+	is public (a single-page app or a mobile app).
+      </p>
+    </div>
+  </div>
+
+  <div id="pkce2-popup" class="popup">
+    <p class="popup-content">
+      Authorization server validates that <code>code_verifier S</code>
+      corresponds to earlier hash <code>H</code>.
+    </p>
+  </div>
+      
+  <div id="access-tok-popup" class="popup">
+    <p class="popup-content">
+      Authorization server returns access token <code>T</code>.
+    </p>
+  </div>
+
+  <div id="req-photos-popup" class="popup">
+    <p class="popup-content">
+      The photo-print client requests the photo resources from
+      the photo-storage server using the access token <code>T</code>
+      as a <strong>Bearer</strong> token.
+    </p>
+  </div>
+  
+  <div id="validate-access-popup" class="popup">
+    <p class="popup-content">
+      The photo-storage resource server validates the access
+      token <code>T</code>.  This may require checking with
+      the authorization server, but not if the access token is
+      something like a JWT which can be validated locally
+      based on a private key.
+    </p>
+  </div>
+  
+  <div id="print-popup" class="popup">
+    <p class="popup-content">
+      The photo-storage resource server returns photos to
+      the photo-print client.
+    </p>
+  </div>
+  
+
+</body>
+
+</html>

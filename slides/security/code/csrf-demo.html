@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head><title>CSRF Demo</title></head>
+  <body>
+    <h1>CSRF Demo</h1>
+
+    <p id="greet"></p>
+
+    <form method="POST"
+	  action="https://zdu.binghamton.edu/cgi/set-cookie.mjs">
+	<button type="submit">Get Cookie</button>
+    </form>
+
+    <div id="bubble">
+    <form method="POST" id="csrf-attack-form"
+          action="https://zdu.binghamton.edu/cgi/echo.mjs">
+      <input type="hidden" name="action" value="do-something-bad">
+      <button type="submit">Do Something Innocuous</button>
+    </form>
+    </div>
+    
+  </body>
+</html>

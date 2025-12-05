@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pie Chart Form Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+
+    
+    <style>
+      :root {
+	--base-color: 0, 0, 192;
+	--color09: rgb(var(--base-color));
+	--color01: rgba(var(--base-color), 0.05);
+	--color02: rgba(var(--base-color), 0.1);
+	--color03: rgba(var(--base-color), 0.15);
+	--color04: rgba(var(--base-color), 0.3);
+	--max-width: 600px;
+      }
+
+      body {
+	color: var(--color09);
+	background-color: var(--color01);
+	max-width: var(--max-width);
+      }
+      .slices-form {
+	display: grid;
+	grid-template-columns: 1fr 0.4fr 0.1fr;
+	grid-gap: 1vw;
+	padding: 5pt;
+      }
+      label {
+	font-weight: bold;
+	text-align: right;
+      }
+      button {
+	width: 60px;
+	border-radius: 10px;
+	background-color: var(--color04);
+      }
+      button[type=submit] {
+	width: 300px;
+      }
+      .slice-label input, .slice-value input {
+	width: 100%;
+      }
+
+
+      dl {
+	/* text-indent: 20px; */
+      }
+
+      dt {
+	font-weight: bold;
+	color: navy;
+	padding: 0px;
+	margin: 0px;
+	/* text-indent: -10px; */
+      }
+
+      dd > p {
+	padding: 10px;
+	margin: 10px;
+      }
+      dd {
+	padding: 0px 10px 
+	margin: 20px;
+      }
+      
+
+    </style>
+  </head>
+  
+  <body>
+    <h1>Pie Chart Form Demo</h1>
+
+    Contains the following components:
+    
+    <dl>
+
+      <dt>App</dt>
+      <dd>
+	<p>Top-level component.  Contains a <tt>form</tt>, followed
+	by the <tt>Pie</tt> component.  The <tt>form</tt> contains
+	a dynamic number of <tt>Slice</tt> components, a <tt>+</tt>
+	button to add an additional slice and a button to submit
+	the form and draw the pie chart.</p>
+
+	<p>The state of the <tt>form</tt> slices is maintained within
+	the <tt>App</tt> component's state as an array <tt>slices</tt>
+	of <tt>{label, value}</tt>.</p>
+
+	<p>When the form is submitted, the <tt>slices</tt> state is copied
+	into another <tt>pieSlices</tt> state variable which is used
+	to draw the pie chart.</p>
+      </dd>
+
+      <dt>Slice</dt>
+      <dd>
+	<p>Draws a text input widget for a slice label, a numeric input
+	widget for the slice value followed by a <tt>X</tt> to delete
+	the slice.  Since the values of the widgets are maintained in
+	the parent component, any changes detected
+	using <tt>onChange</tt> are propagated back to the parent
+	using the <tt>change()</tt> prop passed down from the parent.</p>
+      </dd>
+
+      <dt>Pie</dt>
+      <dd>
+	<p>A passive component which uses its <tt>slices</tt> prop to
+	build a URL required by <tt>image-charts.com</tt> and then
+	simply paints an <tt>img</tt> with its <tt>src</tt> set to the
+	previously constructed URL.</p>
+      </dd>
+      
+    </dl>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      const CHARTS_URL = 'https://image-charts.com/chart';
+      const SIZE = '600x600';
+
+      function App() {
+	const makeEmptySlice = () => ({ label: '', value: -1 });
+	const [slices, setSlices] =
+	      React.useState(() => [makeEmptySlice(), makeEmptySlice(), ]);
+	const [pieSlices, setPieSlices] = React.useState([]);
+	const addSlice = () => setSlices(d => d.concat(makeEmptySlice()));
+	const remove = i => {
+	  const data = [...slices];
+	  data.splice(i, 1);
+	  return setSlices(data);
+	};
+	const change = (index, key, val) => {
+	  const data = [...slices];
+	  data.splice(index, 1, { ...slices[index], [key]: val, });
+	  setSlices(data);
+	};
+	const sliceWidgets = slices.map((d, i) => {
+	  return <Slice label={d.label} value={d.value} index={i} key={i}
+        	  remove={remove} change={change}/>
+	});
+	const onSubmit = ev => {
+	  ev.preventDefault();
+	  setPieSlices(slices);
+	};
+	return (
+	    <React.Fragment>
+   	       <form className="slices-form" onSubmit={onSubmit}>
+   	         {sliceWidgets}
+
+  	         <span/><span/>
+      	         <button title="Add Another Slice"
+	                 onClick={addSlice} className="add-slice">+</button>
+
+	         <button type="submit">Draw Pie Chart</button><span/><span/>
+	      </form>
+              <div><Pie slices={pieSlices}/></div>  
+	    </React.Fragment>
+	);
+      }
+
+      function Slice({label, value, index, remove, change}) {
+	const labelId = `label-${index}`;
+	const valueId = `value-${index}`;
+	const i1 = index + 1;
+	return (
+	  <React.Fragment>
+	  <span className="slice-label">
+	    <input value={label} id={labelId} 
+            	   onChange={ev => change(index, 'label', ev.target.value)}/>
+	    <br/>
+	    <label htmlFor={labelId}>Slice {i1} Label</label>
+	  </span>
+	  <span className="slice-value">
+	    <input value={value < 0 ? '' : value} id={valueId}
+ 	           type="number" min="0" 
+   	           onChange={ev => change(index, 'value', ev.target.value)}/>
+	    <br/>
+	    <label htmlFor={valueId}>Slice {i1} Value</label>
+	  </span>
+	  <span className="slice-remove">
+	    <button title="Remove This Slice" 
+	            onClick={() => remove(index)}>X</button>
+	  </span>
+          </React.Fragment>
+	);
+      }
+
+      function Pie({slices}) {
+	const sliceHasData =
+	  slice => slice.label.trim() !== '' && slice.value >= 0;
+	const slices1 = slices.filter(sliceHasData);
+	if (slices1.length === 0) return '';
+	const labels = slices1.map(s => s.label);
+	const values = slices1.map(s => s.value);
+	const url = new URL(CHARTS_URL);
+	url.searchParams.set('cht', 'p3');                    //chart type
+	url.searchParams.set('chs', SIZE);                    //chart size
+	url.searchParams.set('chl', labels.join('|'));        //chart labels
+	url.searchParams.set('chd', `t:${values.join(',')}`); //chart data
+	const href = url.href;
+	return <img src={href}/>;
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+        .render(<App/>);
+
+    </script>
+  </body>
+</html>

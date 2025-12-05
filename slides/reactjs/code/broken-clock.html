@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>React: useEffect() Broken Clock</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>React: useEffect() Broken Clock</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      function Clock(props) {
+	const [count, setCount] = React.useState(0);
+	React.useEffect(() => {
+	  const interval = setInterval(() => setCount(count + 1), 1000);
+	}); //no dependency array: runs after every render
+	return String(count);
+      }
+      
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(<Clock/>);
+    
+    </script>
+
+  </body>
+</html>
+

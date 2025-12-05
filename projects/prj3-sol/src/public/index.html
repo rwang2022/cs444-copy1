@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>CS 444: Project 3</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>CS 444: Project 3</h1>
+
+    <form id="chat-setup" method="GET" action="/chat.html">
+      <div class="form-control">
+	<label for="chatName">Chat Name</label>
+	<select id="chatName" name="chatName" required>
+	  <option value="">Select Chat Name</option>
+	  <option value="jane">Jane</option>
+	  <option value="joe">Joe</option>
+	  <option value="sue">Sue</option>
+	</select>
+      </div>
+      <div class="form-control">
+	<label for="roomName">Room Name</label>
+	<select id="roomName" name="roomName" required>
+	  <option value="">Select Room Name</option>
+	  <option value="js">JavaScript</option>
+	  <option value="ts">TypeScript</option>
+	</select>
+      </div>
+      <button type="submit"
+	      title="Chat in room Room Name as Chat Name">
+	Chat
+      </button>
+    </form>
+  </body>
+</html>

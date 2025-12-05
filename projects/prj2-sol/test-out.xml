@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="Chat" time="19.396663" disabled="0" errors="0" tests="5" failures="1" skipped="1" hostname="zdu">
+		<testsuite name="users" time="3.019587" disabled="0" errors="0" tests="6" failures="2" skipped="2" hostname="zdu">
+			<testcase name="ensure created user returns an id" time="0.594241" classname="test" failure="expected 'string' to equal 'string1'">
+				<failure type="testCodeFailure" message="expected 'string' to equal 'string1'">
+Error [ERR_TEST_FAILURE]: expected 'string' to equal 'string1'
+    at async Promise.all (index 0)
+    at async Promise.all (index 0) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: Error [AssertionError]: expected 'string' to equal 'string1'
+      at TestContext.&lt;anonymous> (file:///home/umrigar/projects/25f-cs444p/projects/prj1-sol/dist/test/tst-chat.js:35:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1516:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1516:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    actual: 'string',
+    expected: 'string1',
+    showDiff: true,
+    operator: 'strictEqual'
+  }
+}
+				</failure>
+			</testcase>
+			<testcase name="ensure created user can be retrieved" time="0.599597" classname="test" failure="some exception">
+				<failure type="testCodeFailure" message="some exception">
+[Error [ERR_TEST_FAILURE]: some exception] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'some exception' }
+				</failure>
+			</testcase>
+			<testcase name="ensure multiple created users can be retrieved" time="0.000638" classname="test">
+				<skipped type="skipped" message="true"/>
+			</testcase>
+			<testcase name="ensure cannot retrieve user with bad id" time="0.568727" classname="test">
+				<skipped type="todo" message="true"/>
+			</testcase>
+			<testcase name="ensure cannot insert user with duplicate email" time="0.632331" classname="test"/>
+			<testcase name="ensure cannot insert user with duplicate chatName" time="0.621688" classname="test"/>
+		</testsuite>
+		<testsuite name="update users" time="1.901791" disabled="0" errors="0" tests="3" failures="0" skipped="0" hostname="zdu">
+			<testcase name="ensure can update user email" time="0.685497" classname="test"/>
+			<testcase name="ensure can singly update all NameX fields" time="0.583596" classname="test"/>
+			<testcase name="ensure can update all user fields" time="0.631833" classname="test"/>
+		</testsuite>
+		<testsuite name="chat rooms" time="2.891043" disabled="0" errors="0" tests="5" failures="0" skipped="0" hostname="zdu">
+			<testcase name="ensure created room returns an id" time="0.601230" classname="test"/>
+			<testcase name="ensure created room can be retrieved" time="0.599485" classname="test"/>
+			<testcase name="ensure multiple created rooms can be retrieved" time="0.573222" classname="test"/>
+			<testcase name="ensure cannot retrieve room with bad id" time="0.564050" classname="test"/>
+			<testcase name="ensure cannot insert room with duplicate roomName" time="0.552527" classname="test"/>
+		</testsuite>
+		<testsuite name="Chat Messages" time="11.020260" disabled="0" errors="0" tests="15" failures="0" skipped="0" hostname="zdu">
+			<testcase name="can add chat messages for existing users and rooms" time="0.673318" classname="test"/>
+			<testcase name="can search chat messages by id and roomName" time="0.756491" classname="test"/>
+			<testcase name="search by bad roomName gets E_NOT_FOUND" time="0.719685" classname="test"/>
+			<testcase name="search by bad chatName gets E_NOT_FOUND" time="0.798635" classname="test"/>
+			<testcase name="can search chat messages by roomName and chatName" time="0.727010" classname="test"/>
+			<testcase name="can search chat messages by roomName" time="0.694338" classname="test"/>
+			<testcase name="must respect offset and limit search params" time="0.762913" classname="test"/>
+			<testcase name="chat messages by roomName are sorted by time" time="0.765905" classname="test"/>
+			<testcase name="search must respect latest" time="0.661461" classname="test"/>
+			<testcase name="search must respect earliest" time="0.833923" classname="test"/>
+			<testcase name="search must respect earliest and latest" time="0.803942" classname="test"/>
+			<testcase name="must match word in words" time="0.684555" classname="test"/>
+			<testcase name=" partial word must not match" time="0.691656" classname="test"/>
+			<testcase name="non-existent word must not match" time="0.707145" classname="test"/>
+			<testcase name="must find any match in words" time="0.738352" classname="test"/>
+		</testsuite>
+		<testsuite name="user updates must be reflected in chat messages" time="0.561176" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="zdu">
+			<testcase name="chatName update must be reflected in chat msgs" time="0.561042" classname="test"/>
+		</testsuite>
+	</testsuite>
+	<!-- tests 30 -->
+	<!-- suites 6 -->
+	<!-- pass 26 -->
+	<!-- fail 2 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 1 -->
+	<!-- todo 1 -->
+	<!-- duration_ms 19637.475252 -->
+</testsuites>

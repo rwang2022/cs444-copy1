@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Welcome</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+
+      function Welcome(props) {
+        return <h1>Hello {props.name}</h1>;
+      }
+
+      //each element of a top-level React list much have a unique key
+      const welcomes =
+        ['lisa', 'bart'].map((n) => <Welcome key={n} name={n}/>);
+      ReactDOM.createRoot(document.querySelector('#root'))
+        .render(welcomes);
+    </script>
+    
+  </body>
+</html>

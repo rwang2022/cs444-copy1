@@ -1,0 +1,871 @@
+  		      P r o j e c t   2
+
+*Due*:  Nov 4, before midnight. .;
+
+*Important Reminder*: As per the course .<../../misc/academic-honesty/academic-honesty-policy.html> "Academic Honesty Statement",
+cheating of any kind will minimally result in your letter grade
+for the entire course being reduced by one level.
+
+This document first provides the aims of this project.  It then lists
+the requirements as explicitly as possible.  This is followed by a log
+which should help you understand the requirements.  Finally, it
+provides some hints as to how those requirements can be met.
+
+			Aims
+			====
+
+The aims of this project are as follows:
+
+  + To introduce you to expressjs.
+    
+  + To implement REST web services.
+
+  + To provide exposure to the the .<https://zod.dev> zod validation
+    library.
+
+  + To familiarize you with testing web services using a
+    framework like .<https://www.npmjs.com/package/supertest>
+    supertest.
+
+
+			Requirements
+			============
+
+You must upload a .<https://linux.die.net/man/1/zip> "zip"-archive
+which when unpacked *creates* a `prj2-sol` directory, such that typing
+`npm ci` within that directory followed by `npm run build` will build
+your project.  Once built, typing `./dist/index.js` within that
+directory should be sufficient to run your project.
+
+Specifically, the unpacked `prj2-sol` directory must directly contain
+`package.json`, `package-lock.json` and `tsconfig.json` files.  It
+should not contain `node_modules` or `dist` directories.
+
+You are being provided with an .<prj2-sol/src/index.ts?lang=ts>
+index.ts and .<prj2-sol/src/main.ts?lang=ts> main.ts which provide
+the required command-line behavior.
+
+.=validations= What you specifically need to do is add zod validation
+code to the provided .<./prj2-sol/src/lib/chat-types.ts?lang=ts>
+chat-types.ts:
+
+  + All `type`s exported by `chat-types.ts` must be `infer`red from
+    Zod schemas.
+
+  + All values for type `NameX` can only contain word `/\w/`
+    characters, hyphens `'-'`, single-quotes `'\''` and internal
+    single `' '` space characters.
+
+  + All values for type `EmailX` must meet the constraints for
+    the zod `.email()` format.
+
+  + The validations must respect whether or not a particular field
+    is required or optional.
+
+  + The validations should not allow any automatically generated
+    fields like `id`, `creationTime`, `lastUpdateTime` or `_id`
+    to be inserted.
+
+  + The validations should ensure that the `UserKey` and `RoomKey`
+    types use only allowed keys.
+
+  + The validations should allow objects to contain unknown fields which
+    are not validated.
+
+You will also need to add routing and handler code to the provided
+.<./prj2-sol/src/lib/chat-ws.ts?lang=ts> chat-ws.ts file to implement
+web services.
+
+  + All request and response bodies for the web services must use type
+    JSON.
+
+  + All responses must be returned in
+    .<prj2-sol/src/lib/response-envelopes.ts?lang=ts> envelopes:
+
+       + All successful results must be returned within a *success
+         envelope* having `kind` `Envelope.UNLINKED`,
+         `Envelope.SELF_LINKED` or `Envelope.PAGED`.
+
+       + All error results within an *error envelope* having `kind`
+         `Envelope.ERROR`.
+
+The program must implement the following web services:
+
+  : .=make-user= *Make User* :: `POST` `api/users` :
+    This service must add the user specified by the request body which
+    must contain valid `chatName`, `email`, `firstName` and `lastName`
+    properties.  The response should consist of an `UNLINKED` success
+    envelope having HTTP status `CREATED 201`, `baseType` set to
+    `'userId'` and `result` set to the ID of the newly added user.  It
+    should also have a `location` header giving a URL at which the
+    added user can be retrieved using the .<#get-user-by-id> "Get User
+    by ID" service listed below.
+
+  : .=get-user-by-query= *Get User by Query* :: `GET` `api/users` :
+    This service must get the user specified by the query parameter
+    `{id: string}|{email: string}|{chatName: string}`.  The response
+    should consist of a `SELF_LINKED` success envelope having HTTP
+    status `OK 200`, `baseTypes` set to `'user'` and `result`
+    containing information for the retrieved user, including its `id`,
+    `chatName`, `email`, `firstName`, `lastName`, `creationTime` and
+    `lastUpdateTime`.  The self-link in result must specify the URL
+    for the .<#get-user-by-id> "Get User by ID" service listed below.
+
+
+  : .=get-user-by-id= *Get User By Id* :: `GET` `api/users/`"USER_ID"
+    : This service should retrieve the user specified by "USER_ID".
+    The success response should be similar to that returned by the
+    .<#get-user-by-query> "Get User by Query" service.
+
+  : .=update-user= *Update User* :: `PATCH` `api/users/`"USER_ID" :
+    This service must update the user as specified by the request
+    body. The success response should be similar to that returned by
+    the .<#get-user-by-query> "Get User by Query" service, containing
+    the updated user.
+
+  : .=make-room= *Make Chat-Room* :: `POST` `api/chat-rooms` : This
+    service must add the chat-room specified by the request body which
+    must contain valid `roomName` and `descr` fields.  The response
+    should consist of an `UNLINKED` success envelope having HTTP
+    status `CREATED 201`, `baseType` set to `'chatRoomId'` and
+    `result` set to the ID of the newly added chat-room.  It should
+    also have a `location` header giving a URL at which the added
+    chat-room can be retrieved using the .<#get-room-by-id> "Get
+    Chat-Room by Id" service listed below.
+
+  : .=get-room-by-query= *Get Chat-Room by Query* :: `GET` `api/chat-rooms` :
+    This service must get the chat-room specified by the query
+    parameter `{id: string}|{roomName: string}`.  The response should
+    consist of a `SELF_LINKED` success envelope having HTTP status `OK
+    200`, `baseType` set to `'chatRoom'` and `result` containing
+    information for the retrieved chat-room, including its `id`,
+    `roomName`, `creationTime`, and `lastUpdateTime`.  The self-link
+    in `result` must specify the URL for the .<#get-room-by-id> "Get
+    Chat-Room by Id" service listed below.
+
+  : .=get-room-by-id= *Get Chat-Room By Id* :: `GET`
+    `api/chat-rooms/`"ROOM_ID" : This service should retrieve the room
+    specified by "ROOM_ID".  The success response should be similar to
+    that returned by the .<#get-room-by-query> "Get Chat-Room by Query"
+    service.
+
+  : .=make-msg= *Make Chat-Message* :: `POST` `api/chat-msgs` :
+    This service must add the chat-msg specified by the request body
+    which must contain valid `roomName`, `chatName` and `msg` fields.
+    The response should consist of an `UNLINKED` success envelope
+    having HTTP status `CREATED 201`, `baseType` set to `'chatMsgId'`
+    and `result` set to the ID of the newly added chat-message.  It
+    should also have a `location` header giving a URL at which the
+    added chat-room can be retrieved using the .<#get-room-by-id> "Get
+    Chat-Room by Id" service listed below.
+  
+  : .=find-msgs= *Find Chat-Messages* :: `GET` `api/chat-msgs/`"roomName" :
+    This service must find the chat-messages for chat-room "roomName"
+    filtered by the query parameters.  It must return a `PAGED`
+    envelope with HTTP status `OK 200`, having `next`, `prev` and
+    `self` navigation `_links when applicable, a `baseType` set to
+    `'chatMsg'` and a `result` containing an array of self-linked
+    chat-messages.
+
+  : .=clear= *Clear* :: `DELETE` `api/` :
+    Clear out all data.  It must return a `UNLINKED` response envelope
+    with `result` `undefined` and  `baseType` set to `'undefined'`.
+
+
+All success envelopes should have an HTTP status code of 200 `OK`
+unless noted otherwise.  If any of the above services encounters an
+error, then the service should return a suitable error envelope with
+the HTTP status and error codes shown below:
+
+........................................................................
+| Error Condition                   | HTTP Status       | Error Code   |
+|:----------------------------------|:------------------|:-------------|
+| Required parameter missing        | `BAD_REQUEST 400` | `E_MISSING`  |
+| Bad value like malformed email    | `BAD_REQUEST 400` | `E_BAD_VAL`  |
+| Object having the same unique     | `CONFLICT 409`    | `E_EXISTS`   |&
+| field already exists              |                   |              |
+| Expected object does not exist    | `NOT_FOUND 404`   | `E_NOT_FOUND`|
+........................................................................
+
+
+The behavior of the program is illustrated in this automatically
+generated .<extras/LOG?lang=sh> "annotated log".
+
+A working version of these web services can be accessed at
+.<https://zdu.binghamton.edu:2345> "" with "BASE" set to `/api`.
+
+  + It is preloaded with .<prj2-sol/data/chat-data.json?lang=json>
+    chat-data.json.
+
+  + This URL is accessible only from within the CS network; you should
+    be able to access it from your VM.
+
+    For example, you can retrieve the first page ofchat messages for the
+    `typescript` chat-room using:
+
+    ```
+    curl -s -k -D /dev/stderr \
+       'https://zdu.binghamton.edu:2345/api/chat-msgs/typescript' \
+    | jq .
+    ```
+
+  + Note that you will also see changes made by other users.  If you would
+    like to isolate your changes, create a user and chat-room having
+    `chatName` and `roomName` derived from your email and use those
+
+  + I may reset this server at any time; this means that any changes
+    you have made to the data will disappear.  That could also happen
+    if a student runs the .<#clear> Clear service.
+
+  + If you access these web services using a browser, you will need
+    to click through the warnings to tell the browser that you are
+    okay using self-signed certificates.
+
+
+	     	 	 Provided Files
+			 ==============
+
+You are being provided with a .<./prj2-sol> prj2-sol
+directory which contains a start for your project.  It contains the
+following files:
+
+    : .<./prj2-sol/src/lib/chat-types.ts?lang=ts> chat-types.ts:
+      This is one of the files you will be modifying.  You will
+      need to add zod validation schemas to this file so that
+      the types inferred from those schemas are similar to
+      the .<../prj1-sol/src/lib/chat-types.ts?lang=ts> types
+      from your previous project.
+
+    : .<./prj2-sol/src/lib/chat-ws.ts?lang=ts> chat-ws.ts: This is
+      another one of files which you will need to modify.  The
+      distributed file sets up an Express app.  You will need to add
+      routes and handlers.
+
+    : .<./prj2-sol/src/lib/chat.ts?lang=ts> chat.ts:
+      This file which implements chat-services is very similar to
+      .<../prj1/prj1-sol/src/lib/chat.ts?lang=ts> that from your
+      previous project.  The main difference is the addition of
+      validation code which calls into your
+      .<./prj2-sol/src/lib/chat-types.ts?lang=ts> chat-types.ts
+      validator.  You should not need to modify this file.
+
+
+    : .<./prj2-sol/src/lib/zod-utils.ts?lang=ts> zod-utils.ts:
+      Utilities to convert a zod result to our
+      .<../../lib/js-utils/src/lib/errors.ts?lang=ts> E.Result.
+      You should not need to modify this file.
+
+    : .<./prj2-sol/src/lib/response-envelopes.ts?lang=ts> response-envelopes.ts :     Envelopes for holding responses.  You should not need to modify
+      this file.
+
+    
+    : .<./prj2-sol/src/lib/chat-dao.ts?lang=ts> chat-dao.ts :
+      A DAO for chat objects.  This file is the main artifact
+      from the solution to your .<../prj1/prj1.html> "previous project".
+      You should not need to modify this file.
+
+    : .<./prj2-sol/src/index.ts?lang=js> index.ts and
+      .<./prj2-sol/src/main.ts?lang=ts> main.ts: These files
+      provide command-line handling to start the Express server.  They
+      import .<./prj2-sol/src/lib/chat-ws.ts?lang=ts>
+      chat-ws.ts. You should not need to modify these command-line
+      handling files.
+
+
+    : .<./prj2-sol/config.mjs?lang=js> config.mjs :
+      A configuration file used for the configuration of your server.
+
+    : .<./prj2-sol/package.json?lang=json> package.json:
+      A configuration file for your program.  You may modify
+      this file if necessary.
+
+    : .<./prj2-sol/tsconfig.json?lang=json> tsconfig.json:
+      A configuration file for typescript.  You may modify
+      this file if necessary.
+
+    : `.gitignore` :
+      A `.gitignore` file set up to prevent committing the `node_modules`
+      directory (containing downloaded packages), `dist` directory (containing
+      compiled code) and emacs `*~` backup files into git.
+
+    : .<./prj2-sol/.zipignore> ".zipignore" :
+      A `.zipignore` file for use by the
+      .<../../bin/do-zip.sh?lang=sh> do-zip.sh shell script to avoid
+      including the garbage files like the `node_modules` directory
+      (containing downloaded packages), `dist` directory (containing
+      compiled code) and emacs `*~` backup files.  It also does not
+      include the .<prj2-sol/data> data directory or any
+      .<prj2-sol/src/test> tests.
+
+    : .<./prj2-sol/README> README:
+      A README file which must be submitted along with your project.
+      It contains an initial header which you must complete (replace
+      the dummy entries with your name, B-number and email address at
+      which you would like to receive project-related email).  After
+      the header you may include any content which you would like read
+      during the grading of your project.
+
+The .<./prj2-sol/src/test> test directory contains test files for
+the web services:
+
+
+  : .<./prj2-sol/src/test/tst-ws.ts?lang=ts> test/tst-ws.ts :
+     These tests use .<https://www.npmjs.com/package/supertest>
+     supertest to wrap the Express `app`.
+
+  : .<./prj2-sol/src/test/tst-validators.ts?lang=ts> test/tst-validators.ts :
+    These tests test the validators implemented in
+    .<./prj2-sol/src/lib/chat-types.ts?lang=ts> chat-types.ts.
+
+  : .<./prj2-sol/src/test/tst-chat.ts?lang=ts> test/tst-chat.ts :
+    The tests from your previous project.
+
+  : .<./prj2-sol/src/test/mem-db-server.ts?lang=ts> test/mem-db-server.ts :
+    Wraps a package which allows running mongo in memory.
+
+The provided .<./prj2-sol/package.json?lang=json> package.json
+contains `test` and `test-only` scripts.  Use the latter when
+you want to run only those suites or tests marked with `.only`.
+
+
+The .<./extras> extras directory contains the following:
+
+  : .<extras/LOG?lang=sh> LOG :
+    A fake log file which illustrate the use of `curl` to access
+    your web services.
+
+  : .<extras/log-cmds.mjs?lang=js> log-cmds.mjs :
+    A data file used to generate the fake `LOG` above.
+
+The .<./prj2-sol/data> data directory contains data used for the tests
+and `LOG`.
+
+
+The course .<../../lib> lib directory has no major updates from your
+previous project.
+
+
+      	       	   Application Architecture
+		   ========================
+
+The overall application architecture is as shown in the following figure:
+
+.image(src="figs/app-arch.png", height="500")
+
+The expressjs `app` you will be implementing in
+.<prj2-sol/src/lib/chat-ws.ts?lang=ts> chat-ws.ts for this project
+will wrap the `chat` from .<../prj1/prj1.html> "Project 1", merely
+extracting parameters from the HTTP request and forwarding them to
+`chat`.  Finally, the provided main program in
+.<prj2-sol/src/main.ts?lang=ts> main.js starts a HTTPS server which
+embeds the `app`.  It is this server which will be accessed by clients
+on the web.
+
+			Hints
+			=====
+
+The following points are worth noting:
+
+  + The JSON produced by the web services is not formatted. To format
+    the output when accessing the web services using a command-line
+    client like curl, pipe the output through a program like
+    .<http://manpages.ubuntu.com/manpages/trusty/man1/jq.1.html> jq
+    (pre-installed on your VM).  If running directly within Chrome
+    (not using some kind of REST client), use a Chrome extension like
+    .<https://chrome.google.com/webstore/detail/json-formatter/bcjindcccaagfpapjjmafapmmgkkhgoa?hl=en>
+    "JSON Formatter".
+
+  + If you are using curl to test your project and need to see the
+    response headers on the terminal in additional to `jq`
+    pretty-printed json, you cannot have curl output the headers to
+    standard output as `jq` would choke on them.  Hence they can be
+    sent to standard error using `-D /dev/stderr`.  A drawback of this
+    solution is that it becomes impossible to redirect standard error.
+
+  + To make development easy, it is useful to not have to manually
+    restart the server after each source code change.  Until recently
+    you needed to use an external package to avoid the manual restarts,
+    but `node` now supports running under "watch mode".  So you can
+    start your server from the `prj2-sol` directory using something
+    like:
+
+    ```
+    $ node --watch ./dist/index.js config.mjs 
+    ```
+
+    and the server should be automatically restarted whenever you recompile
+    your TypeScript code to the `dist` directory.
+
+    The above command assumes that all the grades data has already
+    been loaded into the database.
+
+    You can also run the command `npm run watch` to automatically
+    recompile your TypeScript code to the `dist` directory.  So any
+    source file changes should be propagated automatically to the
+    running server.
+
+  + .=errors= As in the previous project, our error-handling
+    convention is that a function indicates an error by returning a
+    `Result` object having `isOk===false` with an `err` property.
+    We need to convert such errors into an HTTP error envelope as
+    specified in the requirements.  That is done by the provided
+    `mapResultErrors()` utility function.
+
+    The code for each handler can be structured as follows:
+
+
+    .code(lang=ts)
+    ~~~
+    async function(req: Express.Request, res: Express.Response) {
+       try {
+         ... extract params from route, query or body as necessary
+         ... usually access a method on chat app.locals.model
+       }
+       catch(err) {
+        const mapped = mapResultErrors(err);
+        res.status(mapped.status).json(mapped);
+       }
+    }
+    ~~~
+
+    Hence if an error occurs in an intermediate step of processing
+    a request, it is sufficient to merely check for the error
+    and .~throw~:
+
+    .code(lang=ts)
+    ~~~
+         ...
+         const intermediateResult = ...;
+         if (!intermediateResult.isOk) {
+            throw intermediateResult;
+         }
+    ~~~
+
+    with the `throw` caught by the surrounding `try`-`catch` block
+    and converted into an HTTP error.
+
+  %%%
+  + Syntactic validation like ensuring that required properties are
+    present and have the correct types can be done by zod.  In most
+    cases, you can use the
+    .<../../lib/prj1-sol/src/lib/zod-schemas.ts?lang=ts> zod-schemas
+    from the `prj1-sol` library.  In some cases, you will need to
+    write the schemas yourself and the details will be provided below.
+	
+  + Almost all semantic validation will be performed by the
+    db-grades methods available on `app.locals.model`.  If a
+    service returns errors, then those errors can be converted to an
+    HTTP error envelope using code like the above.
+  %%%
+
+  + .=port= If you get a "port in use" error when attempting to start
+    your server, you probably have an instance of the server already
+    running.  You can discover its PID using `fuser 2345/tcp` and kill
+    it using `fuser -k 2345/tcp`.
+
+    Alternatively, use `lsof` to discover the `pid` of that instance and
+    then `kill` it:
+
+    .code(lang=sh)
+    ~~~
+    $ lsof -i :2345
+    COMMAND     PID ...
+    node    1940488 ...
+    $ kill 1940488
+    ~~~
+
+
+The following steps are not prescriptive in that you may choose to
+ignore them as long as you meet all project requirements.
+
+  # Read the project requirements thoroughly.  Look at the
+    .<extras/LOG?lang=sh> "sample log" to make sure you understand the
+    necessary behavior.  Review the material covered in class
+    including the .<../../slides/users-ws/code/express-play>
+    express-play example as well as the
+    .<../../slides/users-ws/users-ws.html> "users ws slides" and
+    .<../../slides/users-ws/code/users-ws> "users-ws code".
+
+    Look at the .<https://expressjs.com/en/5x/api.html> "expressjs
+    docs".  It is probably a good idea to have those docs open in a
+    browser as you work; you will often be referring to the
+    documentation on the .<https://expressjs.com/en/5x/api.html#req>
+    req and .<https://expressjs.com/en/5x/api.html#res> res objects.
+
+  # Your web service implementations will largely consist of reading
+    the web service parameters, followed by forwarding those
+    parameters onto an appropriate `chat` service.  Hence make sure
+    you understand the difference between query parameters
+    (`req.query`) and route parameters (`req.params`) and familiarize
+    yourself with the services from
+    .<./prj2-sol/src/lib/chat.ts?lang=ts> chat.ts.  An instance of
+    those services is available within your Express `app` as
+    `app.locals.model`.
+
+  # Decide on how you will send HTTP requests to your server.  You can
+    do so using a command-line HTTP client like
+    .<https://curl.haxx.se/> curl as in the provided
+    .<extras/LOG?lang=sh> log, or browser-based apps like
+    .<https://www.postman.com/product/rest-client/> Postman, 
+    .<https://chrome.google.com/webstore/detail/talend-api-tester-free-ed/aejoelaoggembcahagimdiliamlcdmfm?hl=en>
+    "Talend API Tester" or .<https://yet-another-rest-client.com/>
+    yarc.
+
+  # Set up your project directory as described in the
+    .<../working/working.html#start> "generic start up directions".
+    Note that you are already being provided with a
+    .<prj2-sol/package.json?lang=json> package.json for this project.
+
+  # Install dependencies using `npm install`.
+
+  # Create your own certificate for your VM by running the
+    provided .<../../bin/gen-localhost-cert.sh?lang=sh> gen-localhost-cert.sh
+    script:
+
+    ~~~
+    $ ~/cs544/bin/gen-localhost-cert.sh
+    ~~~
+
+    This will generate the certificate files in
+    `~/tmp/localhost-certs`.  Ignore the characters output on the
+    terminal.
+
+  # After compiling your project using `npm run build`, you should be
+    able to run the project with a usage message.
+
+    .code(lang=sh)
+    ```
+    $ ./dist/index.js 
+    usage: index.js [--load] CONFIG_MJS
+    $ ./dist/index.js config.mjs
+    listening on port 2345
+    ^C       #stop server
+    $
+    ```
+    
+    Note that loading a data file when starting the server will clear
+    out all previous data:
+    
+    ```
+    $ ./dist/index.js CONFIG_MJS data/chat-data.json
+    ```
+    
+    *Quick Sanity Check*: To check whether you have everything
+    installed correctly, try the following:
+
+     Access `/` on the server:
+
+         .code(lang=sh)
+         ```
+	 # start server in background
+	 $ ./dist/index.js config.mjs &
+	 [1] NNNNNN
+	 $ listening on port 2345
+
+	 # GET /
+	 $ curl -s -k https://localhost:2345 | jq .
+	 {
+  	   "kind": "errorResult",
+  	   "status": 404,
+  	   "errors": [
+    	     {
+      	        "message": "GET not supported for /",
+      	        "options": {
+                  "code": "E_NOT_FOUND"
+      	        }
+    	      }
+           ]
+         }
+
+	 # bring server back to foreground
+	 $ fg
+	 ./index.js config.mjs
+	 ^C    #stop server
+	 $
+	 ```
+
+    You should get the 404 error as the provided code does not
+    provide any route for `/`.
+
+  # Commit your project to github.
+
+
+  # Open up your copy of `chat-types.ts` in an editor.  You need to
+    edit this file to add zod validations to meet the .<#validations>
+    "validation requirements" for this project.  Use the
+    .<../../slides/users-auth/code/users-auth/src/lib/user.ts?lang=ts>
+    validators defined for the
+    .<../../slides/users-auth/users-auth.html> "Users Authentication"
+    example covered in class as a guide.
+
+    Specifically, for
+    each defined TypeScript `type` "T", add a zod schema `z`"T"
+    which validates that type and then defined "T" using
+    `z.infer<typeof z`"T"`>`.
+
+      # The provided file contains a schema `zUserIdX` for type
+        `UserIdX`.  Add corresponding schemas for `zRoomIdX`
+	and `zMsgIdX` and replace the `type` declarations for
+	`RoomIdX` and `MsgIdX` with the types inferred from
+	the schema.
+
+      # For `EmailX`, add a similar schema and type.  Constrain
+        it using the zod .<https://zod.dev/api?id=string-formats>
+	email format but still give it the same `brand`.
+
+      # For `Iso8601X`, add a similar schema and type.  Constrain
+        it using the zod .<https://zod.dev/api?id=string-formats>
+	iso.datetime format but still give it the same `brand`.
+
+      # For `NameX`, add a similar schema and type.  Constrain it
+        using .<https://zod.dev/api?id=strings> regex() but still give
+        it the same `brand`.  You may want to use the node REPL and
+        .<https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test>
+        RegExp::test() to verify that your regexp accepts valid names
+        like `'Mary Anne'`, `'Mary-Anne'` and `'O\'Hara'`, while
+        rejecting names like `' John'` (leading space), `'John '`
+        (trailing space), `'Mary Anne'` (multiple internal spaces) or
+        `'John;'` (unallowed character).
+
+    At the conclusion of this step, the types `UserIdX`, `RoomIdX`,
+    `MsgIdX`, `EmailX`, `Iso8601X` and `NameX` should all be inferred
+    from the corresponding schemas.
+
+  # Add a schema `zUser` using .<https://zod.dev/api?id=objects> z.object().
+    Use the previous schemas to constrain the fields.  It should look
+    something like
+
+    .code(lang=ts)
+    ~~~
+    const zUser = z.object({
+      id: zUserIdX,
+      chatName: zNameX,          //must be unique across all users
+      ...
+    }
+    ~~~
+
+    Infer type `User` from `zUser`.
+
+  # Add a schema `zUser` for a `RawUser`.  You can use
+    .<https://zod.dev/api?id=omit> zUser.omit() to
+    omit the auto-created fields from `zUser` and
+    .<https://zod.dev/api?id=never> z.never() to forbid
+    them.  Something like:
+
+    .code(lang=ts)
+    ~~~
+    //A User without the auto-created fields.
+    const zRawUser = z.object({
+      _id: z.never({message: "_id field forbidden"}).optional(),
+      id: z.never({message: "id field forbidden"}).optional(),
+      ..
+      ...zUser.omit({id: true, ..}).shape,
+    });
+    ~~~
+
+    Note that you must fill in the `..` sections appropriately
+    while the `...` represents a literal JS spread operator to include
+    all fields of `zUser` in `zRawUser` except for those fields
+    omitted with the `.omit()`.
+
+  # Set up the `VALIDATORS` table towards the end of your `chat-types.ts`
+    to use your `zRawUser`.  Specifically, replace the entry for
+    `makeUser` with `makeUser: zRawUser`.
+
+    Set up the tests to only run the `makeUser` test suite by adding
+    `.only` for the `makeUser` suite in your copy of
+    `test/tst-validators.ts`:
+
+    .code(lang=ts)
+    ~~~
+    tst.suite.only('makeUser', () => {
+    ~~~
+
+    and run the suite using `npm run test-only`.
+
+    Fix any failing tests.
+
+  # Use your `zRawUser` schema to replace the entry for `updateUser`
+    in `VALIDATORS` with `zRawUser.partial()` (which allows any of the
+    fields of `zRawUser`).
+
+    Verify by activating the test-suite for `updateUser`.
+
+  # Define a scheme `zUserKey` for type `UserKey`.  Use
+    .<https://zod.dev/api?id=unions> z.union() and
+    .<https://zod.dev/api?id=zstrictobject> z.strictObject() for the
+    schema:
+
+    .code(lang=ts)
+    ~~~
+    /** a user can be looked up by id, chatName or email */
+    const zUserKey = z.union([
+      z.strictObject({id: zUserIdX}),
+      ...
+    ]);
+    ~~~
+
+    Infer `UserKey` from `zUserKey` and update the `VALIDATORS` for
+    `getUser`.
+
+    Validate by turning on the tests for the `getUser` test suite.
+
+  # Set up schemas `zChatRoom`, `zRawChatRoom` and `zRoomKey` and use
+    them to infer the types `ChatRoom`, `RawChatRoom` and `RoomKey`
+    respectively.
+
+    Validate after updating `VALIDATORS`, by turning on the tests for
+    the `makeChatRoom` and `getChatRoom` suites.
+
+  # Set up schemas `zChatMsg` and `zRawChatMsg` and use
+    them to infer the types `ChatRoom` and `RawChatMsg`.
+
+    Validate after updating `VALIDATORS`, by turning on the tests for
+    the `makeChatMsg` suite.
+
+  # Set up a schema `zPage` for paging parameters `Page`.  Specifically,
+    the optional `offset` parameter should be an `int` `>= 0` and the
+    optional `limit` parameter should be an `int` `> 0`.  This can start
+    out as:
+
+    .code(lang=ts)
+    ~~~
+    /** used for paging from multiple search results */
+    const zPage = z.object({
+
+      //offset in search results; default 0
+      offset: z.preprocess(v => Number(v), z.int().gte(0)).optional(),
+
+      ...
+    });
+    ~~~
+
+    Infer type `Page`.
+
+  # Create schema `zFindParams` by simply replacing the type for
+    each field in `FindParams` with its schema but made optional
+    using a chained .<https://zod.dev/api?id=optionals> ".optional()".
+    Replace the `& Page` by spreading `zPage.shape` into the
+    `zFindParams` schema.  Infer `FindParams` and update `VALIDATORS`.
+
+    Activate the `findChatMsgs` test suite and test.
+
+  # At this point, you have implemented all validations.  Search
+    through your `chat-types.ts` to ensure that all `export type`
+    statements only export inferred types.  Run all the validation
+    tests by replacing all `.only` from your `test/tst-validators.ts`
+    with a single `.only` for the top-level `Validators` suite and run
+    the tests.
+    
+  # Open up your copy of `chat-ws.ts` in an editor.  Look at the
+    comments in the file.  Note that it contains the top-level
+    exported function, a function for setting up routes, a trace
+    handler, default handlers for 404 and 500 errors and utilities
+    for implementing HATEOAS, mapping errors and CORS.
+
+    The code in
+    .<../../slides/users-ws/code/users-ws/src/lib/users-ws.ts?lang=ts>
+    users-ws.ts which was discussed in class may be useful.
+
+    *Important Note*: Note that the order of routes matter.  If
+    a more general route precedes a more specific route, then
+    the more specific route will never be triggered (unless the
+    more general route calls `next`).
+
+  # .=make-user-impl= Start by implementing the .<#make-user> "Make
+    User" service.  First, add a `POST` route for ```${base}/users```
+    within the `setupRoutes()` function.  Set it up to dispatch to the
+    handler returned by the `doMakeUser()` function:
+
+    .code(lang=ts)
+    ~~~
+    function doMakeUser(app: Express.Application) {
+      return (async function(req: Express.Request, res: Express.Response) {
+        try {
+	...
+        }
+    	catch(err) {
+          const mapped = mapResultErrors(err);
+      	  res.status(mapped.status).json(mapped);
+    	}
+      });
+    }
+    ~~~
+
+   For this service, the .<#make-user> spec requires that the request
+   body in `req.body` contains a `RawUser` object.  Send this object
+   over to the asynchronous `makeUser()` method on `app.locals.model`
+   for validation and creation.  If the returned `Result` is in error,
+   `throw` it (it will be caught by the `catch` block and converted to
+   an error response).
+
+   The .<#make-user> specs also require that the `id` of then newly
+   created user (available as `result.val`) should be returned
+   as part of a `Location` link header.  You can do this by creating
+   a self-link using `selfHref(req, id)` which can then be added
+   to the `Location` using .<https://expressjs.com/en/api.html#res.location>
+   res.location().
+
+   The .<#make-user> specs also require that the `id` of then newly user
+   be returned in an `UNLINKED` envelope with a `CREATED 203` HTTP status.
+   You can build the response using
+
+   .code(lang=ts)
+   ~~~
+   const response = Envelope.unlinkedEnvelope<string>(id, STATUS.CREATED,
+						      'userId');
+   ~~~
+
+   and then send the response using
+   .<https://expressjs.com/en/api.html#res.status> res.status() and
+   .<https://expressjs.com/en/api.html#res.json> res.json(), chained
+   together as `res.status(response.status).json(response)`.
+
+  # Implement the .<#get-user-by-query> "Get User by Query" and
+    .<#get-user-by-id> "Get User by Id" services in a similar manner.
+    Note that the handler for the former will access its parameters
+    from `req.query` whereas the latter will need to access its
+    parameters from `req.params`.
+
+
+  # Implement the .<#update-user> "Update User" service.  Note that
+    for this service the user `id` is a route parameter while the
+    update parameters will be the request body.
+   
+  # You should now be able to pass the tests provided for users web
+    services by activating the `users ws` test in `test/tst-ws.ts`.
+
+  # Implement the .<#make-room> "Make Chat-Room", .<#get-room-by-query>
+    "Get Chat-Room by Query" and .<#get-room-by-id> "Get Chat-Room by Id"
+    services.  Test by activating the `chat-rooms ws` test suite.
+
+  # Implement the .<#make-msg> "Make Chat-Message"  service.
+
+  # Implement the .<#find-msgs> "Find Chat-Messages" service.  You
+    will need to extract the `roomName` from the route.  You will also
+    need to extract the `offset` and `limit` fields from `req.query`
+    as done for the
+    .<../../slides/users-ws/code/users-ws/src/lib/users-ws.ts?lang=ts#:~:text=function%20doFindUsers>
+    "Find Users" service covered in class.  Do not forget to request
+    an extra result by specifying `limit + 1` when delegating to the
+    model.  Use the provided `pagedResult()` function to build the
+    response.
+
+    You should now be able to run all tests.
+
+  # Implement the .<#clear> Clear service.
+
+  # Make sure you have activated all tests and that they all pass.    
+
+  # Verify the operation of your server by running it from the command-line
+    (as in the .<extras/LOG?lang=sh> LOG) and exercising it using a client
+    like curl.
+
+  # Clean up: activate all tests, remove/deactivate debugging code,
+    remove `TODO` comments and other initial placeholders,
+    update your README if necessary.
+
+  # Use the .<../working/working.html#complete> "generic instructions"
+    to complete and submit your project.
+
+[The gradescope submission link should be set up next week].

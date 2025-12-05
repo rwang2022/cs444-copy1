@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+
+# cwd == /autograder
+
+SRC=source
+
+echo "Using following versions"
+python3 --version
+echo -n "node "; node --version
+# echo -n "java "; java -version
+# javac -version
+# jq --version
+
+mkdir -p submission/tmp
+chown -R student:students submission
+
+runuser -u student $SRC/do-autograde.sh
+
+mv submission/results.json results
+
+

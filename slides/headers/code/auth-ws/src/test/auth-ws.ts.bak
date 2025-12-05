@@ -1,0 +1,355 @@
+import STATUS from 'http-status';
+
+import supertest from 'supertest';
+
+import { assert, expect } from 'chai';
+
+import { App, serve } from '../lib/auth-ws.js';
+
+//will run the project DAO using an in-memory mongodb server
+import MemAuthDao from './mem-dao.js';
+
+import { AuthDao, } from '../lib/auth-dao.js';
+import { makeAuthServices, } from '../lib/auth-services.js';
+
+import { RegisteredUser } from '../lib/user.js';
+
+
+const BASE = '/users';
+
+
+describe('user web services', () => {
+  
+  //mocha will run beforeEach() before each test to set up these variables
+  let ws: ReturnType<typeof supertest>;
+  let dao: AuthDao;
+  
+  beforeEach(async function () {
+    dao = await MemAuthDao.setup();
+    const authServices = await makeAuthServices(dao);
+    const app: App = serve(authServices, { base: BASE}).app;
+    ws = supertest(app);
+  });
+  
+  //mocha runs this after each test; we use this to clean up the DAO.
+  afterEach(async function () {
+    await MemAuthDao.tearDown(dao);
+  });
+
+
+  it('must successfully add a user', async () => {
+    const url = BASE;
+    const res =
+      await ws.post(url)
+	.set('Content-Type', 'application/json')
+        .send(USERS[0]);
+    expect(res.status).to.equal(STATUS.CREATED);
+    expect(res.body?.isOk).to.equal(true);
+    const links = res.body?.links;
+    expect(links?.self?.method).to.equal('POST');
+    expect(links?.self?.href).to.equal(url);
+    expect(res.body.result.userId).to.be.a('string');
+  });
+
+  it('must error EXISTS if adding an existing user', async () => {
+    const url = BASE;
+    const res1 =
+      await ws.post(url)
+	.set('Content-Type', 'application/json')
+        .send(USERS[0]);
+    expect(res1.status).to.equal(STATUS.CREATED);
+    expect(res1.body?.isOk).to.equal(true);
+    expect(res1.body.result.userId).to.be.a('string');
+    const res2 =
+      await ws.post(url)
+	.set('Content-Type', 'application/json')
+        .send(USERS[0]);
+    expect(res2.status).to.equal(STATUS.CONFLICT);
+    expect(res2.body?.isOk).to.equal(false);
+    expect(res2.body?.isOk).to.equal(false);
+    expect(res2.body.errors?.[0]?.options?.code).to.equal('EXISTS');
+  });
+  
+  it('should retrieve previously added users', async () => {
+    const url = BASE;
+    const userIds = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      const userId = res.body.result.userId;
+      userIds.push(userId);
+    }
+    expect(userIds).to.have.length(USERS.length);
+    for (const userId of userIds) {
+      const res = await ws.get(`${url}/${userId}`);
+      expect(res.status).to.equal(STATUS.OK);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      expect(res.body.result.userId).to.equal(userId);
+    }
+  });
+
+  it('should error NOT_FOUND when retrieving with bad userId', async () => {
+    const url = BASE;
+    const userIds = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      const userId = res.body.result.userId;
+      userIds.push(userId);
+    }
+    expect(userIds).to.have.length(USERS.length);
+    for (const userId of userIds) {
+      const res = await ws.get(`${url}/${userId}x`);
+      expect(res.status).to.equal(STATUS.NOT_FOUND);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body.errors?.[0]?.options?.code).to.equal('NOT_FOUND');
+    }
+  });
+
+  it('should error BAD_VAL when adding user with bad values', async () => {
+    const url = BASE;
+    for (const [field, value] of BAD_VALS) {
+      const user = { ...USERS[0], [field]: value };
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(user);
+      expect(res.status).to.equal(STATUS.BAD_REQUEST);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body.errors?.[0]?.options?.code).to.equal('BAD_VAL');
+    }
+  });
+  
+  it('should error BAD_REQ on missing fields', async () => {
+    const url = BASE;
+    const fields = new Set<keyof typeof USERS[0]>([ 'loginId', 'firstName',
+						    'lastName', 'password']);
+    for (const field of fields) {
+      const user = { ...USERS[0] };
+      delete user[field];
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(user);
+      expect(res.status).to.equal(STATUS.BAD_REQUEST);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body.errors?.[0]?.options?.code).to.equal('BAD_REQ');
+    }
+  });
+  
+  it('should update previously registered users without errors', async () => {
+    const url = BASE;
+    const users = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      users.push(res.body.result);
+    }
+    expect(users).to.have.length(USERS.length);
+    for (const user of users) {
+      const firstName = user.firstName + 'x';
+      const u = { ...user, firstName };
+      const res =
+	await ws.patch(`${url}/${u.userId}`)
+	  .set('Content-Type', 'application/json')
+          .send({firstName});
+      expect(res.status).to.equal(STATUS.OK);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result).to.deep.equal(u);
+    }
+  });
+  
+  it('should error NOT_FOUND if deleting user with bad userId', async () => {
+    const url = BASE;
+    const userIds = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      const userId = res.body.result.userId;
+      userIds.push(userId);
+    }
+    expect(userIds).to.have.length(USERS.length);
+    for (const userId of userIds) {
+      const res = await ws.patch(`${url}/${userId}x`)
+	.set('Content-Type', 'application/json')
+        .send({firstName: 'xxx'});
+      expect(res.status).to.equal(STATUS.NOT_FOUND);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body.errors?.[0]?.options?.code).to.equal('NOT_FOUND');
+    }
+  });
+
+  it('should error BAD_VAL on updating user with bad value', async () => {
+    const url = BASE;
+    const user = USERS[0];
+    const res1 =
+      await ws.post(url)
+	.set('Content-Type', 'application/json')
+        .send(user);
+    expect(res1.status).to.equal(STATUS.CREATED);
+    expect(res1.body?.isOk).to.equal(true);
+    expect(res1.body.result.userId).to.be.a('string');
+    const userId = res1.body.result.userId;
+    const firstName = user.firstName + ')';
+    const res2 =
+      await ws.patch(`${url}/${userId}`)
+	.set('Content-Type', 'application/json')
+        .send({firstName});
+    expect(res2.status).to.equal(STATUS.BAD_REQUEST);
+    expect(res2.body?.isOk).to.equal(false);
+    expect(res2.body.errors?.[0]?.options?.code).to.equal('BAD_VAL');
+  });
+  
+  
+  it('should deleting existing users', async () => {
+    const url = BASE;
+    const userIds = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      const userId = res.body.result.userId;
+      userIds.push(userId);
+    }
+    expect(userIds).to.have.length(USERS.length);
+    for (const userId of userIds) {
+      const res1 = await ws.delete(`${url}/${userId}`);
+      expect(res1.status).to.equal(STATUS.OK);
+      expect(res1.body?.isOk).to.equal(true);
+      const res2 = await ws.get(`${url}/${userId}`);
+      expect(res2.status).to.equal(STATUS.NOT_FOUND);
+      expect(res2.body?.isOk).to.equal(false);
+      expect(res2.body.errors?.[0]?.options?.code).to.equal('NOT_FOUND');
+    }
+  });
+
+  it('should error NOT_FOUND if deleting user with bad userId', async () => {
+    const url = BASE;
+    const userIds = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      const userId = res.body.result.userId;
+      userIds.push(userId);
+    }
+    expect(userIds).to.have.length(USERS.length);
+    for (const userId of userIds) {
+      const res = await ws.delete(`${url}/${userId}x`);
+      expect(res.status).to.equal(STATUS.NOT_FOUND);
+      expect(res.body?.isOk).to.equal(false);
+      expect(res.body.errors?.[0]?.options?.code).to.equal('NOT_FOUND');
+      expect(res.body.errors?.[0]?.options?.code).to.equal('NOT_FOUND');
+    }
+  });
+
+  it('should query users respecting index and count', async () => {
+    const url = BASE;
+    const users = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      users.push(res.body.result);
+    }
+    expect(users.length).to.equal(USERS.length);
+    const [index, count] = [2, 4];
+    const url1 = `${url}?index=${index}&count=${count}`;
+    const res = await ws.get(url1);
+    expect(res.status).to.equal(STATUS.OK);
+    expect(res.body?.isOk).to.equal(true);
+    const users1 = res.body.result.map((r: {result: any}) => r.result);
+    expect(users1).to.have.length(count);
+    const expected =
+      [...users]
+	.sort((u1, u2) => u1.loginId.localeCompare(u2.loginId))
+	.slice(index, index + count);
+    expect(users1).to.deep.equal(expected);
+  });
+  
+  it('should query users respecting filter, index and count', async () => {
+    const url = BASE;
+    const users = [];
+    for (const u of USERS) {
+      const res =
+	await ws.post(url)
+	  .set('Content-Type', 'application/json')
+          .send(u);
+      expect(res.status).to.equal(STATUS.CREATED);
+      expect(res.body?.isOk).to.equal(true);
+      expect(res.body.result.userId).to.be.a('string');
+      users.push(res.body.result);
+    }
+    expect(users.length).to.equal(USERS.length);
+    const [index, count] = [2, 3];
+    const url1 = `${url}?lastName=smith&index=${index}&count=${count}`;
+    const res = await ws.get(url1);
+    expect(res.status).to.equal(STATUS.OK);
+    expect(res.body?.isOk).to.equal(true);
+    const users1 = res.body.result.map((r: {result: any}) => r.result);
+    expect(users1).to.have.length(count);
+    const expected = 
+      users.sort((u1, u2) => u1.loginId.localeCompare(u2.loginId))
+	.filter(u => u.lastName === 'smith')
+	.slice(index, index + count);
+    expect(users1).to.deep.equal(expected);
+  });
+  
+});
+
+import testUsers from './test-users.js';
+
+const PW = 'Abcd1234!';
+
+const USERS = testUsers.map(u0 => {
+  const u = { ...u0, password: PW, };
+  delete u.passwordHash;
+  return u;
+});
+
+const BAD_VALS = [
+  [ 'loginId', 'zerksis+', ],
+  [ 'firstName', 'zerksis(' ],
+  [ 'lastName', 'zerksis)' ],
+  [ 'password', 'Abcd12344', ],
+  [ 'password', 'Abcd12!', ],
+  [ 'password', 'abcd1234!' ],
+  [ 'password', 'abcdefgh!' ],
+];
+
+
+  

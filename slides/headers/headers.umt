@@ -1,0 +1,1008 @@
+		   H T T P    H e a d e r s
+
+
+		     HTTP Headers
+		     ============
+
+Both HTTP requests and responses have "Name"`:` "Value" header lines
+followed pairs followed by an empty line.  Extensible via `X-`headers.
+
+  + Cookies.
+
+  + Content type and MIME types.
+
+  + Content negotiation.
+
+  + Host, referer, content-length.
+
+  + Keep-alive and persistent connections.
+
+  + Caching.
+
+
+		     Playing with Headers
+		     ====================
+
+
+  + This simple .<code/http-echo.rb?lang=ruby> "ruby script"
+    echoes all HTTP requests (including headers and body) back to the
+    client.
+
+  + It is currently set up to run on .<http://zdu.binghamton.edu:2000> ""
+    (accessible only from within the CS network).
+
+  %%%
+  + Run using `curl`, .<https://yet-another-rest-client.com/> yarc or
+    .<https://chrome.google.com/webstore/detail/restlet-client-rest-api-t/aejoelaoggembcahagimdiliamlcdmfm>
+    "Restlet Chrome Client" or .<https://www.postman.com/product/rest-client/>
+    Postman.
+  %%%
+  
+		      Content Length Header
+		      =====================
+
+`Content-Length:`  "Length"
+
+  + "Length" is the number of bytes in the message body.
+
+  + Important to allow receiver to figure out the end of the body.
+
+  + Can be difficult to generate for dynamic responses as it requires
+    buffering the entire response until content length can be figured
+    out.
+
+
+ 	      	     Content Type Header
+		     ===================
+
+
+`Content-Type:` "MIME-type" .-- `; charset=` .--"char-set"
+
+  : "char-set":
+     Character encoding used.
+
+  : "MIME-type":
+     Specifies type of content.
+
+Can also have `boundary=` .--"Boundary" to distinguish parts of
+a multi-part response.  "Boundary" is a string of "robust" characters
+starting with `--` which delimits end of message body.
+    
+
+			MIME Type
+			=========
+
+  + MIME stands for *Multimedia Mail Extensions*.
+
+  + Consists of `type/subtype`.
+
+  + Examples:
+
+      : `text/plain`:
+      	Default text, displayed as is.
+
+      : `text/css`:
+        Used for CSS stylesheets.
+
+      : `text/html`:
+        Used for HTML.
+
+      : `image/gif`, `image/jpeg`, `image/png`, `image/svg+xml`:
+        Image formats.
+
+      : `multipart/form-data` :
+        Can be used for submitting form data.
+
+			MIME Type
+			=========
+
+Main MIME `type`'s:
+
+     : text :
+        Human readable text.
+
+     : image :
+        Any kind of image, not including video.
+
+     : audio :
+        Audio file.
+
+     : video :
+        Video file.
+
+     : application:
+        Binary data.
+
+     : multipart:
+        Multipart documents broken into distinct parts possibly with
+	distinct MIME types.
+
+                        Character Encodings
+                        ===================
+
+
+Character encodings map abstract character sequences into a bit
+sequence.  Content character set specified by `charset` attribute in
+`Content-Type` header.  Example character encodings:
+
+  :ASCII `charset=us-ascii`:
+    7-bit fixed length encoding.  
+
+  :ISO 8859-1 `charset=iso-8859-1`:
+    fixed length encoding for 191 characters from the
+    Latin script "Latin alphabet no. 1". 
+
+  :UTF-8 `charset=utf-8`:
+    Variable length encoding of Unicode character set.  Uses one to four
+    8-bit bytes.  Backward compatible with ASCII.  Default encoding
+    on modern Unix systems and WWW.
+
+  :UTF-16 `charset=utf-16`:
+    Variable length encoding of Unicode character set; uses 2 or 4 bytes.
+    Byte order matters; variants `utf-16le` and `utf-16be` are more
+    specific.  Used by modern Windows.
+
+
+    	       	       Confusable Characters
+		       =====================
+
+
+  + Confusable characters often form the basis for incorrect
+    URLs used in phishing attacks; for example, confusing
+    `1` for `l` and `0` for `O`.
+
+  + Since Unicode encodes characters, not glyphs, there are
+    many distinct characters which have similar looking glyphs.
+    For example, Latin "B" and Greek Beta "B" look the same
+    but have lowercase Latin "b" and Greek beta .$\;\beta$.
+
+  + Another source of confusion is that some characters have adornments;
+    for example, dotted versus undotted-I in Turkish.
+
+
+    		 Base-64 Encoding of Binary Content
+		 ==================================
+
+  + Encoding of 6 bits with values 0-63 using alphanumeric and `'+'`
+    and `'/'` characters: `'A'` - `'Z'` for values 0-25, `'a'` - `'z'`
+    for values 26-51, `'0'` -`'9'` for values 52-61, `'+'` for 62 and
+    `'/'` for 63.  
+
+  + LCM of 6 and 8 is 24; Hence `=` used to indicate up to two padding
+    bytes: 3 bytes convert to exactly to 4 base-64 characters; 2 bytes
+    convert to 3 characters plus one padding `=` character; 1 byte
+    converts to 2 characters plus two padding `=` characters.
+
+    .code(lang=sh)
+    ```
+    $ echo -n 'hello world' | base64
+    aGVsbG8gd29ybGQ=
+    $ echo 'hello world' | base64
+    aGVsbG8gd29ybGQK
+    $
+    ```
+
+      	     	   	Cookies
+			=======
+
+  + A cookie has a name and a value.  The value is merely some limited
+    size content.
+
+  + A cookie is typically created by a server and sent to a client
+    browser.  They are sent from the server to the client via
+    a `Set-Cookie` header included in a server's response.
+
+  + Requests from a client to a server will include all cookies
+    previously set by that server (subject to some conditions).  The
+    cookies are sent via a `Cookie` header included in the client's
+    request.
+
+  + Cookies can be used for session management, user info, shopping carts,
+    personalization, tracking.
+
+  + All currently accessible cookies can be read within a browser
+    using `document.cookie`.  This returns semicolon-separated
+    "name"`=`"value" pairs.  Can parse easily using a regex but it is
+    usually better to use a library.
+
+  + Can create/update a single cookie by assigning to
+    `document.cookie` a cookie "name"`=`"value" followed by optional
+    cookie attributes following semicolon.
+
+
+                     Set-Cookie Header
+		     =================
+
+`Set-Cookie` response header contains following semi-colon separated
+fields:
+
+  : "name=value":
+    This is required.  The "name" is the name of the cookie and
+    "value" is its value.  Example: `cart_id=a23b-c3f4-a83e`.
+
+  : `Domain=` .--"domain" :
+    The domain to which the cookie should be sent.  For example,
+    if "domain" is specified as `binghamton.edu`, then cookie
+    will be sent to both `binghamton.edu` and `cs.binghamton.edu`.
+
+  : `Path=` .--"path" :
+    The path and subpaths for which the cookie should be sent.
+    For example, if "path" is `/cgi-bin`, then cookie will
+    be sent for `/cgi-bin` as well as `/cgi-bin/carts`.
+
+  : `Expires=` .--"DateTime"  or `Max-Age=` .--"relTime":
+    The time at which the cookie expires.  If neither specified,
+    or time is in the past, then cookie is a *session cookie*
+    and expires when browser is closed.  `Expires` is supported
+    across all browsers, `Max-Age` on modern browsers.
+
+
+                     Set-Cookie Header Continued
+		     ===========================
+
+  : `Secure` :
+    If set, then the cookie is sent only on https connections.  Some
+    modern browsers require that only https responses set this cookie.
+
+  : `HttpOnly` :
+    If set, then the cookies cannot be accessed via JavaScript
+    API's within the browser.  Prevents "cross-site scripting" (XSS)
+    attacks.
+
+  : `SameSite` :
+    Protects against
+    .<https://developer.mozilla.org/en-US/docs/Glossary/CSRF> CSRF
+    "Cross-Site Request Forgeries".  Values of `Strict` means cookie
+    sent from origin site pages only, `Lax` means sent only when
+    navigating to origin site or `None` sent from all contexts.
+
+       	    	Cookie Header
+		=============
+
+`Cookie:` "name=value" .--`;` "name=value" ...
+
+  + Sent by client to server.
+
+  + Contains previously received "name" / "value" pairs for cookies
+    which apply to request URL (domain and path).
+
+    	  	Uses of Cookies
+		===============
+
+The usual way of maintaining state across independent web requests is
+via cookies:
+
+  : Client-Side State :
+    The contents of the cookie represents the state.  Because of cookie
+    size limitations, this is a good alternative for limited size state
+    like user preferences.
+
+  : Server-Side State :
+    The contents of the cookie is some kind of ID which serves as a
+    proxy to identify server-side state.
+
+An alternative to using cookies for maintaining state is to use some
+kind of parameters in the URL to represent the state.  This can be clumsy
+as all site links must contain these state parameters in their URL.
+
+                  Securing Cookies
+		  ================
+
+  + If a cookie allows access to sensitive data, then it must be secured.
+
+      + *Secure*: Sent only for HTTPS requests.
+
+      + *HttpOnly*: not accessible via JavaScript.  Should be turned on
+        if at all possible.
+
+      + *SameSite*: only sent to originating site.  Should be set to
+        `Strict` if at all possible.
+
+  + *Tamper-Proof*: The cookie should be cryptographically signed to
+    avoid tampering by the user.
+
+      + On the server, hash the cookie payload, a
+        .<https://en.wikipedia.org/wiki/Cryptographic_nonce> nonce and
+        a server-side secret using a cryptographically strong hashing
+        algorithm.
+
+      + The cookie value sent to the browser will include the payload,
+        nonce and hash but not the secret.
+
+      + When returned by browser to server, verify on server by using
+        server-side secret to regenerate hash and compare with the
+        received hash.
+
+  + .<https://en.wikipedia.org/wiki/JSON_Web_Token> "JSON Web Tokens"
+    is a standard for creating tamper-proof tokens which can be used
+    as cookie values.
+
+		      Content Negotiation
+		      ===================
+
+  + Obtain different representations of the same resource using
+    "content negotiation".
+
+  + Client sends headers describing types of content it can accept.
+
+  + Server chooses appropriate response type.
+
+    	   	     Content Negotiation Headers
+		     ===========================
+
+  : `Accept`:
+    MIME-types accepted. `Accept: text/*, image/png, image/gif`.
+
+  : `Accept-Charset`:
+    Character sets accepted.  `Accept-Charset: ISO-8859-1`.
+    Abandoned in favor of default UTF-8.
+
+  : `Accept-Language`:
+    Accepted human languages. `Accept-Language: en, de`.
+
+  : `Accept-Encoding`:
+     Different encodings. `Accept-Encoding: compress, gzip`.
+
+  : `User-Agent`:
+    Specifies the browser as in `Firefox/35.0.1`.  Not formally
+    meant for content-negotiation but often used to serve
+    different representations to desktop vs mobile browsers.
+
+
+    	      	      Host Header
+		      ===========
+
+`Host:` "DNS-name"
+
+  + Mandatory header for HTTP/1.1 requests.  Results in 400 `BAD
+    REQUEST` status if not sent.
+
+  + "DNS-name" is the name of the server host.
+
+  + Makes it possible for the same IP address to be used for multiple
+    domains.  This is often referred to as "virtual hosts".
+
+		    Referer Header
+		    ==============
+
+`Referer:` "URL"
+
+  + Provides "URL" of resource which made this request.
+
+  + Not sent for a HTTP request from a HTTPS resource.
+
+  + Can be a privacy problem.
+  
+
+	      	      Keep-Alive Connections
+		      ======================
+
+
+  + HTTP / HTTPS run over network protocol TCP/IP.
+
+  + TCP/IP has high overhead of handshakes to set up ( "slow-start")
+    and tear down connections.
+
+  + HTTP 1.0 and early versions of HTTP 1.1 had keep-alive connections.
+    Request *must* include:
+
+      ```
+      Connection: Keep-Alive
+      ```
+
+    If honored by server, then response includes same header.
+
+  + Prohibited in HTTP/2 and HTTP/3.
+
+  + Connections are kept alive only if requested, default is to
+    tear-down after each request-response pair.
+
+  + On a keep-alive connection, if must be possible for the receiver
+    to figure out the end of a message body; hence needs something
+    like a `Content-Length` header.
+      
+
+			Persistent Connections
+			======================
+
+ + HTTP/1.1 deprecated keep-alive connections in favor of
+   default *persistent connections*.
+
+ + In HTTP/1.1, client assumes that connection stays up
+   until it receives a `Connection: close` header in
+   response.
+
+ + When client wants to ensure that connection is closed,
+   it should send `Connection: close` header with
+   last request.
+
+ + Same restriction as keep-alive in necessity of determining
+   end of message bodies.
+
+
+			Caching Overview
+    			================
+
+Responses to specific URLs cached in intermediate stores:
+
+  + Motivation: improve performance by reducing response time and
+    network bandwidth.
+
+  + Ideally, subsequent request for the *same* URL should be served
+    entirely from cache without server being contacted at all.
+
+  + If not possible to serve request from cache, it is better
+    to only have a validation request sent to the server.  A
+    successful validation would allow serving cached response.
+
+  + Full request-response transmission between client and server only
+    when resource is not cached, or validation fails.
+
+  + Caches consists of a map from method-URL keys to the content (in
+    practice, many caches only cache `GET`'s and simply use the URL as
+    a key).
+
+
+			Cache Interaction Diagram
+			=========================
+
+
+Taken from original version of 
+.<https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching##Freshness>
+"MDN Caching Tutorial"
+
+.image(src="figs/cache-interact.png")
+
+
+			Terminology
+			===========
+
+
+  :User Agent:
+    The client which initiates a request.  May be a browser, spider
+    or web-service client.
+
+  :Origin Server:
+    The server on which a resource resides.
+
+  :Equivalent Responses:
+    Two responses are "bitwise equivalent" if their bodies (and
+    selected headers) are bitwise identical.  They are "semantically
+    equivalent" if there is no difference between the responses with 
+    respect to application semantics.
+
+  :Expiration Time, Freshness Lifetime:
+    The time for which a response is regarded as valid ( "expiration":
+    absolute time, "freshness": relative to response generation time).
+
+  :Stale:
+    Response is stale if past its expiry time.  Caches should return
+    stale responses only if disconnected from origin server
+    (must include a `Warning` header).
+
+  :Validation:
+    The process used by a cache to check whether a cached entity is
+    still valid.
+
+
+			Types of Caches
+			===============
+
+  :Private Cache:
+    A cache dedicated to a single user.
+
+  :Shared Cache:
+    A cache which stores responses shared among multiple users.
+
+  :User Agent Cache:
+    A *private* cache maintained by the user agent.  AKA "browser cache".
+
+  :Intermediate Cache:
+    A *shared* cache between the origin server and user agent.  This
+    kind of cache may be operated without any involvement by either
+    the client or server organizations.
+
+  :Gateway Cache:
+    A *shared* cache operated by the server organization.  It involves
+    setting up the server DNS so that requests pass through the shared
+    cache.
+
+    *Content Delivery Networks* provide gateway caches which are
+    distributed geographically across the Internet.  Example CDN's
+    include Akamai and Cloudflare.
+
+
+    	    	   Cacheable HTTP Methods
+		   ======================
+
+
+  + Responses to `GET` and `HEAD` requests are cacheable by default.
+
+  + To cope with misuse of HTTP methods, responses to `GET` requests
+    to a URL with query parameters are not cacheable.
+
+  + Responses to other methods are not cacheable by default.
+
+  + In fact, if a cache notices non-error response being returned for
+    a `PUT`, `POST` or `DELETE` method to a URL which it has cached,
+    then it is required to invalidate that cache entry.  Caches are
+    required to *write-through* any unsafe requests to the origin
+    server.
+
+    No guarantee that some other cache may still have that entry
+    cached.  Absolutely necessary to configure responses so that
+    this cannot happen.
+
+
+    	 	Cache-Control Header on Responses
+		=================================
+
+Modern way of describing caching policy for a resource. Header
+consists of `Cache-Control:` label followed by one-or-more comma
+separated cache-control directives:
+
+  : `max-age`:
+    The max time (in seconds) after which a response will be
+    considered stale.
+
+  : `must-revalidate`:
+    Do not return stale responses without revalidation.
+
+  : `no-cache`:
+    Never return cached response without revalidation.
+
+  : `no-store`:
+    Never store any part of the request or response.
+    Used for private sensitive data.  Not sufficient
+    to ensure security.
+
+  : `public`:
+    May be stored on shared caches.
+
+  : `private`:
+    Must not be stored on shared caches.
+
+May also be used in requests, check docs for exact semantics.
+
+    	    	 Example Cache Control Headers
+		 =============================
+
+  : `Cache-Control:: no-cache, no-store, must-revalidate`:
+    Prevent caching.  Example of a
+    .<https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching#:~:text=Kitchen>
+    "kitchen-sink header".
+
+  : `Cache-Control:: public, max-age=86400`:
+    Cache static assets for 1 day.
+
+  : `Cache-Control:: private, max-age=900`:
+    Return response from private cache for up to 15 minutes.  No
+    revalidation necessary.
+
+  : `Cache-Control:: private, max-age=86400, no-cache`:
+    Cache for 1 day only in private caches but revalidate
+    before returning cached responses.
+
+
+                   Other Cache Control Methods
+		   ===========================
+
+
+  : `Expires` Header:
+    Similar to Cache-Control `max-age` directive, but uses an
+    absolute expiration date-time (must be in UTC).  Still widely
+    used as it will likely be recognized by HTTP/1.0 caches, but
+    Cache-Control has much more flexibility and should be used
+    by newer web sites.
+
+  %%%
+  : `Pragma` Header:
+    A HTTP/1.0 header with value `no-cache`.  Similar to
+    `Cache-Control: no-cache`.  Use only for backward compatibility
+    with HTTP/1.0.
+
+  : HTML meta http-equiv:
+     Tags put inside HTML.  Usually will not work as it requires
+     caches to parse HTML which they will not do.
+  %%%
+
+    		     Conditional Get
+		     ===============
+
+  + A "conditional get" is simply a `GET` request with a header which
+    requires the origin server to check a condition.
+
+  + If the condition is *true*, then the response will include a body.
+
+  + If the condition is *false*, the response will simply consists of
+    headers without a response body.
+
+  + Improves performance by not transmitting response body unless
+    absolutely necessary.
+
+
+    	   	     Validators
+		     ==========
+
+Validators are simply header values returned along with a response.
+Two kinds of validators:
+
+  :Strong Validators:
+    If the resource (entity body or any entity headers) changes in any
+    way, then the value of a strong validator must change.
+
+  :Weak Validators:
+    The validator value may not change even if the entity changes.
+
+
+    		    Example Validator Headers
+		    =========================
+
+
+  :Last-Modified:
+    Time resource was last modified on origin server.  If static file
+    then time of last file modification; if dynamic resource, then
+    latest time of last modification of any component.
+
+
+  :Etag:
+    An opaque string generated by origin server; string changes iff
+    resource content changes.
+
+    	     Conditional Get Based on Modification Time
+             ==========================================
+
+  + When a response is returned, it contains a `Last-Modified` header
+    containing the UTC time specifying when the resource was last
+    modified on the origin server.  If the resource is represented by
+    a static file, then the `Last-Modified` time can be time of last
+    file modification; if the resource is built dynamically, then
+    latest time of last modification of any component.
+
+  + When a cache wants to validate a cache entry, it send a request
+    with a `If-Modified-Since` header containing the value of the
+    cached `Last-Modified` header.
+
+    	     Conditional Get Based on Modification Time Continued
+             ====================================================
+	     
+  + If the content has not changed since the time in the Last-Modified
+    value, the server responds with a 304 `NOT MODIFIED` status
+    *without a response body*.
+
+  + If the content has changed since the time in the Last-Modified
+    value, the server responds with a 200 status.  The response
+    will have a body containing the representation of the changed
+    resource.
+
+  + Not reliable, since granularity of time is 1 second.
+
+
+     	     Conditional Get Based on Entity Tags
+             ====================================
+
+  + When a response is returned, it contains an `ETag` header
+    containing an opaque string which serves as an identity
+    for a specific version of a resource.  The identity
+    string should change whenever the resource changes.
+    Can be implemented as a hash over the contents, or
+    simply an integer which is incremented each time the
+    resource changes.
+
+  + When a cache wants to validate a cache entry, it send a request
+    with a `If-None-Match` header containing the value of the
+    cached `ETag` header.
+
+    	     Conditional Get Based on Entity Tags Continued
+             ==============================================
+
+  + If the resource still has the same `ETag` value, the server
+    responds with a 304 `NOT MODIFIED` status *without a response
+    body*.
+
+  + If the resource has a different `ETag` value, the server responds
+    with a 200 status.  The response will have a body containing the
+    representation of the changed resource.
+
+  + Reliable if any bitwise change in the resource results in a
+    different `ETag` value.  Can also be used to implement
+    semantic equality rather than bitwise equality.
+
+  + Preferred over validation based on `Last-Modified` header.
+
+
+    	     	      HEAD Method
+		      ===========
+
+  + `HEAD` method can be used purely for validation with either
+    `Last-Modified` or `ETag` headers.
+
+  + Response status for `HEAD` method will be 304 `NOT MODIFIED`
+    if resource has not changed.
+
+  + If validation fails, response will include all headers which would
+    have been returned for `GET`, but no body.  An additional `GET`
+    method is required to get the new version of the resource.
+    
+		     Changing URLs with Infinite Cache Time Pattern
+		     ==============================================
+
+  + A containing asset like a HTML page will typically contain many
+    static assets like images, stylesheets and scripts.
+
+  + Typically. the static assets do not change often.
+
+  + Serve HTML page with `no-cache` or a very short cache time (say 10
+    seconds).  Serve contained assets with an effectively infinite
+    cache expiry time like 1 year.
+
+  + If a static asset changes, serve new version under a different URL
+    and update link within HTML page containing asset (can often be
+    done automatically using a "content-management system").
+
+  + Once the updated HTML page is fetched from the origin server, it
+    will automatically bring in the new version of the static asset
+    even though the old version may still be cached under the old URL.
+
+  + Advantage of this pattern is that static assets are often served
+    from the browser cache, but still effectively updated for clients
+    in a timely manner.
+
+
+		     Caching Decision Diagram
+		     ========================
+
+From .<https://web.dev/articles/http-cache#flowchart>
+"Google Developers HTTP Caching Tutorial"
+
+.image(src="figs/cache-decision.png")
+
+%%%
+                  User Web Authentication Specs
+		  =============================
+
+  + Allow user login, logout and registration.
+
+  + Allow CRUD functionality for user information.
+
+  + Distinguish between `admin` and non-`admin` users.
+
+  + Authentication via `loginId` and `password`, with
+    cookies used to maintain login sessions.
+
+
+                 Authorization
+		 =============
+
+
+  + Associate an optional `roles` property with each user.  If `"admin"`
+    .$\in$ `roles`, then the user is an `admin` user, else the user
+    is a non-`admin` user.
+
+  + A user is logged in via a session cookie which identifies
+    the user.
+
+  + Creating a non-`admin` user does not require authorization.
+
+  + If a non-`admin` user or user which is not logged in creates
+    a user, then the successfully created user is logged in.
+
+  + If an `admin` user creates a user, then the `admin` user stays
+    logged in.
+
+  + An `admin` user can search for users, create `admin` users  as
+    well as update/delete *other* users.
+
+  + A non-`admin` user can only update/delete itself.  It cannot
+    create an `admin` user nor can it search for users.
+
+    	   	  User Web Services
+		  =================
+
+
+  : *Discover Services*: `GET /auth` :
+    Return services accessible to currently logged in user
+    (or anonymous user, if not logged in).
+
+  : *Register User*: `POST /auth` :
+    Create new user with params given in request body.
+    Returns user object in response body; also sets location
+    header to it.
+
+  : *Login User*: `POST /auth/login` :
+    Login using `{loginId, password}` in request body.  Returns
+    user object in response body.
+
+  : *Get User Details*: `GET /auth/`"userId" :
+    Returns user object in response body.
+
+  : *Update User*: `PATCH /auth/`"userId" :
+    Updates user object with update specified by request body.
+    Returns updated user object in response body.
+
+  : *Delete User*: `DELETE /auth/`"userId" :
+    Removes user specified by "userId".
+
+  : *Logout User*: `POST /auth/`"userId"`/logout` :
+    Logout currently logged in user "userId".
+
+  : *Query Users*: `GET /auth/query` :
+    Search users by optional query parameters; paginate results
+    using `index` and `count` query parameters.
+    Returns list of user objects in response body with `links`
+    possibly containing `next` and `prev` links.
+
+
+    	     	 User Web Services Implementation
+		 ================================
+
+Builds on earlier .<../users-ws/users-ws.html> "Users Web Services"
+code.  .<code/auth-ws/extras/LOG?lang=sh> "Annotated fake log".
+All code in .<code/auth-ws> auth-ws project:
+
+  : .<code/auth-ws/src/lib/auth-ws.ts?lang=ts> src/lib/auth-ws.ts :
+    Implementation of web services.
+
+  : .<code/auth-ws/src/lib/sessions.ts?lang=ts> src/lib/sessions.ts :
+    In-memory sessions for tracking logins.  Could have also used
+    an external library like `express-session`.
+
+  : .<code/auth-ws/src/lib/response-envelopes.ts?lang=ts>
+    src/lib/response-envelopes.ts : Define response envelope.
+
+  : .<code/auth-ws/src/lib/user.ts?lang=ts> src/lib/user.ts :
+    Define user types.
+
+  : .<code/auth-ws/src/lib/auth-services.ts?lang=ts>
+    src/lib/auth-services.ts : User validation using JSON schema.
+
+  : .<code/auth-ws/index.mjs?lang=js> index.mjs
+    and .<code/auth-ws/src/lib/main.ts?lang=ts> src/lib/main.ts:
+    Command-line handling.
+
+  : .<code/auth-ws/src/test/auth-ws.ts?lang=ts> src/test/auth-ws.ts :
+    Tests using .<https://www.npmjs.com/package/supertest> supertest.
+
+
+%%%
+
+		     References
+		     ==========
+
+  + "llya Grigorik",
+    .<https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching>
+    "HTTP Caching",  "Google
+    Developers".
+
+  + .<https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching> "HTTP caching",
+    Mozilla Developer Network.
+
+  + .<https://tools.ietf.org/html/rfc7234> RFC-7234 "Hypertext Transfer Protocol
+    (HTTP/1.1): Caching>"
+
+  + .<https://tools.ietf.org/html/rfc7232> RFC-7232 "Hypertext Transfer Protocol    (HTTP/1.1): Conditional Requests"
+
+  + Brian Totty, Marjorie Sayer, Sailu Reddy, Anshu Aggarwal, David
+    Gourley, "HTTP: The Definitive Guide", Safari Books Online,
+    .<https://www.safaribooksonline.com/library/view/http-the-definitive/1565925092/ch04s05.html>
+    "Persistent Connections"
+
+  + .<https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers> "HTTP headers",
+    Mozilla Developer Network.
+
+%%%
+    	     	  Validation using JSON Schema
+		  ============================
+
+
+.<https://json-schema.org/> "JSON Schema" is used for validation.
+
+
+  + Any JSON data must be well-formed (meet JSON syntax restrictions),
+    but we need further validity constraints.  For example, both
+    `[ "hello", "world" ]` and `[ 1, 2 ]` are well-formed JSON, but
+    only the latter can be valid as a 2D-point.
+
+  + A JSON schema is a meta JSON document describing the validity
+    constraints for JSON data.
+
+  + A key property in a JSON schema is `type`, which can be one
+    of `string`, `number`, `integer`, `boolean`, `null`, `object`
+    or `array`.
+
+  + Depending on the value of `type`, there can be other properties in
+    a JSON schema: for example:
+
+       + .<https://opis.io/json-schema/2.x/string.html> "type string"
+         can have additional properties like `minLength`, `maxLength`,
+         `pattern`, `contentEncoding`, `contentMediaType`,
+         `contentSchema`.
+
+       + .<https://opis.io/json-schema/2.x/number.html> "type number"
+         can have additional properties like `minimum`,
+         `exclusiveMinimum`, `maximum`, `exclusiveMaximum`,
+         `multipleOf`.
+
+       + .<https://opis.io/json-schema/2.x/object.html> "type object"
+         can have additional properties like `properties`, `required`,
+         etc.
+
+       + .<https://opis.io/json-schema/2.x/array.html> "type array"
+         can have additonal properties like `contains`, `prefixItems`,
+         `minContains`.
+
+PHP's .<https://opis.io/json-schema/2.x/> "Opis JSON Schema" is one of
+the best documents I've seen describing JSON schema.
+
+
+    	 	   	Example JSON Schema
+			===================
+
+Using JavaScript, rather than JSON syntax:
+ 
+.code(lang=js)
+```
+// a schema for a search query containing count and index
+// paging parameters + possible additional filter parameters
+const querySchema = {
+  type: 'object',
+  properties: {
+    count: {
+      type: 'integer',
+      minimum: 0,
+    },
+    index: {
+      type: 'integer',
+      minimum: 0,
+    },
+    additionalProperties: true,
+  },
+};
+
+```
+
+
+    	 	   	Evaluation of JSON Schema
+			=========================
+
+  + JSON schema can be be used as a contract between an API producer
+    and API consumer.
+
+  + Widely used.
+
+  + JSON schema is independent of implementation language; JSON schema
+    libraries exist for most popular programming languages.
+
+  + Since a JSON document (the schema) is used to constrain another
+    JSON document (the data), sometimes it is difficult to distinguish
+    between properties of the schema and properties of the data.
+
+  + There are several meta-levels: the JSON schema itself is a meta-document
+    about the data, and the schema itself can contain meta-properties
+    about the schema itself like `$schema` specifying the version of JSON
+    schema and `$id` specifying its id.
+
+  + Unfortunately, the standard does not specify exactly how validation
+    errors should be handled.
+
+  + JSON schema useful for validating API requests.  However, similar
+    validation often needs to be applied to user input.  So
+    .<https://en.wikipedia.org/wiki/Don%27t_repeat_yourself> DRY can
+    be violated if sufficient care is not taken.
+       
+
+			JS Validator ajv
+			================
+
+.<https://ajv.js.org/> Ajv is a popular JavaScript JSON schema validator:
+
+  + Compiles schema to JavaScript code.
+
+  + Supports latest versions of the JSON Schema standard.
+
+  + Unfortunately, it uses a mutable API.
+
+  + Default error messages can be confusing.
+
+%%%
+

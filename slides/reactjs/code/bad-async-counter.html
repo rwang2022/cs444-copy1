@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>React: Bad Async Counter</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>React: Bad Async Counter</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      function Counter(props) {
+	const { initValue = 0 } = props;
+	const [count, setCount] = React.useState(initValue);
+	const update = inc => setTimeout(() => setCount(count + inc), 2000);
+	return (
+	  <div>
+	    <strong>Count</strong>: {count} <br/>
+	    <button onClick={() => update(+1)}>+</button>
+	    &nbsp; &nbsp;
+	    <button onClick={() => update(-1)}>-</button> <br/>
+	  </div>
+	);
+      }
+      
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(<Counter/>);
+    
+    </script>
+
+  </body>
+</html>
+

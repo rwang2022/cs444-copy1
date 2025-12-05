@@ -1,0 +1,76 @@
+[
+  { "email": "zerksis@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "email": "umrigar@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "email": "jsmith11@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith12@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith13@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith14@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith15@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "ssmith11@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith12@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith13@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith14@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith15@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  }  
+]
+
+

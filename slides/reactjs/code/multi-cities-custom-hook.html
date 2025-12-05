@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Multiple Selection and Add/Delete Components using Custom Hook</title>
+    <link href="../../../assets/styles/article.css" rel="stylesheet"
+	  type="text/css" /> 
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>Multiple Selection and Add/Delete Components using Custom Hook</h1>
+
+    <p>Shows the use of a custom hook to factor out the common code
+      when handling <code>cities</code> and <code>selCities</code>.
+    </p>
+
+    <h2>Bug</h2>
+    <p>
+      Assuming that we would like the invariant <code>selCities</code>
+      &#8838; <code>cities</code> to be true, then we have a bug:
+    </p>
+    <p>
+      If a city like <strong>Chicago</strong> is added to <strong>Selected Cities</strong> and then removed from the list of <code>cities</code> using
+      <strong>Do Remove</strong>, then it is impossible to remove from
+      <strong>Selected Cities</strong> without adding it back to <code>cities</code> using <strong>Do Add</strong>.
+    <p>
+
+      <h2>App</h2>
+      
+    
+    <div id="root"></div>
+    <script type="text/babel">
+      const INIT_CITIES = [ 'Binghamton', 'Chicago', 'New York' ];
+
+      function App() { return <CitiesSelect/> }
+
+      function CitiesSelect() {
+	const [cities, citiesUpdate] = useAddDelete(INIT_CITIES);
+	const [selCities, selUpdate] = useAddDelete();
+
+	//could use <>...</> but not accepted by babel
+	return <React.Fragment>
+	  <h4>Cities</h4>
+	  <MultiSelect choices={cities} updateFn={selUpdate}/>
+
+	  <h4>Add Delete Cities</h4>
+          <AddDelete updateFn={citiesUpdate}/>
+
+          <h4>Selected Cities</h4>
+  	  {[...selCities].sort().join(', ')}<br/>
+        </React.Fragment>;
+      }
+
+      //custom hook
+      function useAddDelete(initList=[]) {
+	const [ list, setList ] = React.useState(initList);
+	const updateFn = (value, doAdd) => {
+	  const list1 = new Set(list);
+	  if (doAdd) list1.add(value); else list1.delete(value);
+	  setList([...list1].sort());
+	};
+	return [ list, updateFn ];
+      }
+      
+      function AddDelete({updateFn}) {
+	const [isAdd, setIsAdd] = React.useState(true);
+	const label = (isAdd) ? 'Add' : 'Remove';
+	const [value, setValue] = React.useState('');
+	return <React.Fragment>
+	  <label>
+     	     <input type="checkbox" checked={isAdd}
+	            onChange={ev => setIsAdd(!!ev.target.checked)}/>
+            {label}
+ 	  </label>
+	  <input onChange={ev => setValue(ev.target.value)}/>
+	  <button onClick={() => updateFn(value, isAdd)}>Do {label}</button>
+          <br/>
+        </React.Fragment>
+      }
+
+      function MultiSelect({choices, updateFn}) {
+	return <React.Fragment>
+	  {choices.map(c => <SingleSelect key={c} label={c}
+        		                  updateFn={updateFn}/>)}
+	</React.Fragment>
+      }
+	
+      function SingleSelect({label, value, updateFn}) {
+	const onChange = ev => updateFn(ev.target.value, !!ev.target.checked);
+	return <React.Fragment>
+	  <label>
+     	    <input type="checkbox" value={value || label} onChange={onChange}/>
+   	    {label}
+          </label>
+	  <br/>
+        </React.Fragment>;
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(
+          <React.StrictMode>    
+            <App/>
+          </React.StrictMode>
+       );
+
+    </script>
+  </body>
+</html>

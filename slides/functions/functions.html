@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Functions</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Functions</h1><section data-level="h2"><h2>Functions</h2><ul><li><p>Traditional way of packaging up parameterized code for subsequent
+    execution.
+</p></li><li><p>Functions are <strong>first-class</strong>: need not have a name (<code></code>&quot;anonymous<code></code>&quot;),
+    can be passed as parameters, returned as results, stored
+    in data structure.
+</p></li><li><p>Functions can be nested within one another.
+</p></li><li><p><strong>Closures</strong> preserve the referencing environment of a function.
+</p></li></ul></section><section data-level="h2"><h2>Current Object Context</h2><ul><li><p>During execution of a function, there is always an implicit
+    object, referred to using <code>this</code>.
+</p></li><li><p>Using the word &quot;this<code></code>&quot; while speaking can cause confusion; hence
+    when speaking, I will usually pronounce <code>this</code> as <strong>self</strong>.
+</p></li><li><p><code>this</code> cannot be assigned to.
+</p></li><li><p>Usually, <code>this</code> depends on how the function was called, it
+    can be different for the same function during different
+    calls.
+</p></li><li><p>In global contexts (outside any function), <code>this</code> refers
+    to the global object.
+</p></li><li><p>When <code>strict</code> mode is not in effect, in a simple function call
+    <code>fn()</code> without any receiver, <code>this</code> will refer to the global
+    object.
+</p></li><li><p>When <code>strict</code> mode is in effect, in a simple function call <code>fn()</code>
+    without any receiver, <code>this</code> will refer to the value within the
+    calling context.
+</p></li></ul></section><section data-level="h2"><h2>Current Object Context Continued</h2><ul><li><p>When called with a receiver using the dot notation, <code>this</code>
+    (usually) refers to the receiver.  So when <code>f()</code> is called using
+    <code>o.f()</code>, the use of <code>this</code> within the call will usually refer to <code>o</code>.
+</p></li><li><p>It is possible to set the context dynamically using <code>apply()</code>,
+    <code>call()</code> and <code>bind()</code>.
+</p></li><li><p>When a function call is preceeded by the <code>new</code> operator, the call
+    is treated as a call to a constructor function and <code>this</code> refers
+    to the newly created object.
+</p></li><li><p><code>globalThis</code> provides a standard way to access the &quot;global<code></code>&quot;
+    object across platforms; i.e. it references <code>window</code> on
+    a browser platform and <code>global</code> on nodejs.
+</p></li></ul></section><section data-level="h2"><h2>Using <code>call()</code> and <code>apply()</code></h2><ul><li><p>All functions have <code>call()</code> and <code>apply()</code> methods which allow invoking
+    the function with an arbitrary value for <code>this</code>.
+</p></li><li><p>The <code>call()</code> method specifies the function arguments as separate
+    parameters, whereas the <code>apply()</code> method specifies the function
+    arguments in an array.
+</p></li><li><p>Use <code>call()</code> when calling a function with a fixed number of
+    arguments known at program writing time.  Use <code>apply()</code> when the
+    number of function arguments is not known at program writing time.
+</p><pre class="hljs language-javascript">    let f = function(...) { ... };
+    let o = ...;
+    f.call(o, a1, a2);    //like o.f(a1, a2)
+                          //but o may not contain a f()
+    f.apply(o, [a1, a2]); //similar to above		       
+</pre></li><li><p>Within function body, <code>this</code> will refer to <code>o</code>.
+</p></li><li><p><code>call</code> and <code>apply</code> allow changing <code>this</code> only for functions
+    defined using <code>function</code>, <strong>not for fat-arrow functions</strong>.
+</p></li><li><p><code>apply</code> equivalent to <code>call</code> using spread operator; i.e.
+    <code>f.apply(o, args)</code> is the same as <code>f.call(o, ...args)</code>.
+</p></li></ul></section><section data-level="h2"><h2>Example of Using <code>call</code> to control <code>this</code></h2><pre class="hljs language-javascript">> obj1 = { 
+    x: 22,
+    f: function(a, b) { return this.x*a + b; }
+  }
+> obj2 = { x: 42 }
+{ x: 42 }
+> obj1.f(2, 1)
+45
+> obj1.f.call(obj1, 2, 1) //obj1 as this.
+45
+> obj1.f.call(obj2, 2, 1) //obj2 as this
+85
+</pre></section><section data-level="h2"><h2>VarArgs in Legacy JavaScript: Using <code>arguments</code></h2><p>Pseudo-variable <code>arguments</code> is not a real array:
+</p><pre class="hljs language-javascript">> function f() { return arguments.map(v => v*2); }
+undefined
+> f(1, 2, 3)
+Uncaught TypeError: arguments.map is not a function
+    at f (REPL94:1:33)
+</pre><p>Legacy workaround:
+</p><pre class="hljs language-javascript">> function f() {
+    return Array.prototype.slice //gets hold of Array::slice()
+      .call(arguments).map(v => v*2);
+  }
+> f(1, 2, 3)
+[ 2, 4, 6 ]
+
+</pre></section><section data-level="h2"><h2>VarArgs in Current JavaScript</h2><pre class="hljs language-javascript">function f() {
+  return [ ...arguments].map(i => i + 1);
+}
+</pre><p>or, more simply, just use a rest parameter:
+</p><pre class="hljs language-javascript">function f(...args) {
+  return args.map(i => i + 1);
+}
+</pre></section><section data-level="h2"><h2>Playing with <code>this</code> Within a Module</h2><p>Modules always have an implicit <code>'using strict';</code> declaration.
+</p><p>All assertions in  <a href="./code/this-play.mjs?colorize=true">this-play.mjs</a> pass
+(node treats <code>*.mjs</code> files as <strong>modules</strong>):
+</p><pre class="hljs language-mjs">//strict mode is on 
+import assert from 'assert';  
+
+//top-level this in nodejs
+assert(this === undefined);
+
+//plain function call using strict
+function f1() {  return this; }
+assert(f1() === undefined);
+
+</pre></section><section data-level="h2"><h2>Playing with <code>this</code> Within a Module Continued</h2><pre class="hljs language-mjs">//plain function call with explicit strict
+function f2() {
+  'use strict';
+  return this;
+}
+assert(f2() === undefined);
+
+const obj1 = { a: 22, f: function() { return this; } }
+
+//like plain function call
+const g = obj1.f;
+assert(g() === undefined);
+
+//normal object call
+assert(obj1.f() === obj1);
+
+//change this using call
+assert(obj1.f.call(obj1) === obj1);
+assert(obj1.f.call(Array) === Array);
+
+
+</pre></section><section data-level="h2"><h2>Playing with <code>this</code> Within a Script</h2><p>Unlike modules, scripts always start in non- <code></code><code>strict</code> mode.
+</p><p>All assertions in  <a href="./code/this-play.js?colorize=true">this-play.js</a> pass
+(node treats <code>*.js</code> files as <strong>scripts</strong>):
+</p><pre class="hljs language-js">//strict mode is off
+const assert = require('assert');
+
+//top-level this in nodejs
+assert(this === module.exports);
+
+//plain function call without strict
+function f1() {  return this; }
+assert(f1() === global);
+
+</pre></section><section data-level="h2"><h2>Playing with <code>this</code> Within a Script Continued</h2><pre class="hljs language-js">//plain function call with strict
+function f2() {
+  'use strict';
+  return this;
+}
+assert(f2() === undefined);
+
+const obj1 = { a: 22, f: function() { return this; } }
+
+//like plain function call
+const g = obj1.f;
+assert(g() === global);
+
+//normal object call
+assert(obj1.f() === obj1);
+
+//change this using call
+assert(obj1.f.call(obj1) === obj1);
+assert(obj1.f.call(Array) === Array);
+
+
+</pre></section><section data-level="h2"><h2>Using bind()</h2><p><code>bind()</code> fixes <code>this</code> for a particular function.
+</p><pre class="hljs language-javascript">> x = 44
+44
+> a = { x: 2, getX: function() { return this.x; } }
+> a.getX()
+2
+> f = a.getX
+> f() //global x
+44
+> b = { x: 42 }
+> f = a.getX.bind(b)
+> f() //b.x
+42
+</pre></section><section data-level="h2"><h2>Using bind() Continued</h2><p>Can also be used to specify fixed values for some initial sequence of
+arguments.  Can be used to allow a function to take its arguments in
+stages (somewhat similar to 
+<a href="https://en.wikipedia.org/wiki/Currying">currying).</a>
+</p><pre class="hljs language-javascript">> function sum(...args) {
+    return args.reduce((acc, v) => acc + v);
+  }
+... ... undefined
+> sum(1, 2, 3, 4, 5)
+15
+> add12 = sum.bind(null, 5, 7) //passing this as null
+[Function: bound sum]
+> add12(1, 2, 3, 4, 5)
+27
+>
+</pre></section><section data-level="h2"><h2>Difference in <code>this</code> between <code>function</code> and Fat-Arrow</h2><ul><li><p>Within a nested function defined using <code>function</code>, <code>this</code> refers
+    to global object.
+</p></li><li><p>Within a nested function defined using the fat-arrow notation,
+    <code>this</code> refers to that in the containing function.
+</p></li></ul></section><section data-level="h2"><h2>Difference in <code>this</code> between <code>function</code> and Fat-Arrow Example</h2><pre class="hljs language-javascript">> x = 22
+22
+> function Obj() { this.x = 42; }
+> Obj.prototype.f = function() {
+    return function() { return this.x; }
+  }
+> Obj.prototype.g = function() {
+    return () => this.x;
+  }
+> obj = new Obj()
+> obj.f()() //this refers to global obj
+22
+> obj.g()() //this refers to defn obj
+42
+>
+</pre></section><section data-level="h2"><h2>Common Idiom Used for Workaround for <code>function</code> <code>this</code></h2><pre class="hljs language-javascript">> Obj.prototype.h = function() {
+    const that = this;
+    return function() { return that.x; }
+  }
+[Function]
+> obj.h()() //access enclosing this via that
+42
+> obj.f()() //unchanged
+22
+>
+</pre></section><section data-level="h2"><h2>Nested Functions and Closures</h2><ul><li><p>A function can include nested function definitions.
+</p></li><li><p>A nested function can include references to variables declared not
+    within itself but in its enclosing function; i.e. it has a
+    referencing environment.
+</p></li><li><p>A <strong>closure</strong> captures both the code of a function and
+    its referencing environment.
+</p></li><li><p>In general, JS functions are always closures which capture their
+    referencing environment.
+</p></li><li><p>Can use closures to get stronger information hiding than that
+    provided by objects. 
+</p></li></ul></section><section data-level="h2"><h2>Hiding Instance Variables: Bank Account</h2><pre class="hljs language-js">function Account(balance) {
+  return {
+    deposit: amount => balance += amount,
+    withdraw: amount => balance -= amount,
+    inquire: () => balance,
+  };
+}
+
+a1 = new Account(100);
+a2 = new Account(100);
+a1.deposit(20);
+a2.withdraw(20);
+console.log(`a1: ${a1.inquire()}`);
+console.log(`a2: ${a2.inquire()}`);
+</pre><p>with log:
+</p><pre>$ nodejs account.js 
+a1: 120
+a2: 80
+$
+</pre></section><section data-level="h2"><h2>Immediately Invoked Function Expressions</h2><ul><li><p>When a JS file is loaded into a browser, it may define identifiers
+    in the global <code>window</code> object.
+</p></li><li><p>Possible that these identifier definitions may clash with identifier
+    definitions loaded from other JS files.
+</p></li><li><p><strong>Immediately Invoked Function Expression</strong> (IIFE) idiom
+    uses closures to encapsulate code within a browser:    
+</p><pre class="hljs language-javascript">    (function() { //anonymous function
+      //ids defined here cannot be accessed from outside
+      //code can manipulate browser
+    })();  //immediately invoke anon function
+</pre></li></ul></section><section data-level="h2"><h2>IIFE Application: Node Modules</h2><p>Nodejs implements its classical
+
+<a href="https://nodejs.org/api/modules.html#modules_the_module_wrapper">commonjs</a> module system by wrapping each module within a function
+wrapper:
+</p><pre class="hljs language-javascript">(function(exports, require, module,
+	  __filename, __dirname) {
+// Module code actually lives in here:
+// can access exports, require and module &quot;variables&quot;.
+});
+</pre><p>and calls the above function with appropriate arguments.
+</p></section><section data-level="h2"><h2>Functions Are Objects</h2><pre class="hljs language-javascript">> function add(a, b) { return a + b; }
+undefined
+> typeof add
+'function'
+> add.constructor
+[Function: Function]
+> add.x = 22
+22
+> add[42] = 'life'
+'life'
+> add(3, 5)
+8
+> add.x
+22
+> add[42]
+'life'
+> 
+</pre></section><section data-level="h2"><h2>Function Properties for Memoization: Fibonacci</h2><p>Memoize function by caching return values as a property of the function.
+</p><pre class="hljs language-js">function fib(n) {
+  return (n &lt;= 1) ? n : fib(n - 1) + fib(n - 2);
+}
+
+//memoizing fibonacci caches results
+//in function property
+function memo_fib(n) {
+  memo_fib.memo = memo_fib.memo || {};
+  if (memo_fib.memo[n] === undefined) {
+    memo_fib.memo[n] =
+      (n &lt;= 1) ? n
+      : memo_fib(n - 1) + memo_fib(n - 2);
+  }
+  return memo_fib.memo[n];
+}
+</pre></section><section data-level="h2"><h2>Function Properties for Memoization: Fibonacci Continued</h2><pre class="hljs language-js">
+const N = 45;
+[fib, memo_fib].forEach(function(f) {
+  console.time(f.name);
+  console.log(`${f.name}(${N}) = ${f(N)}`);
+  console.timeEnd(f.name);
+});
+</pre></section><section data-level="h2"><h2>Fibonacci Log</h2><pre>$ ./fib.js 
+fib(45) = 1134903170
+fib: 10080.337ms
+memo_fib(45) = 1134903170
+memo_fib: 0.216ms
+$
+</pre></section><section data-level="h2"><h2>Defining Function Using Function() Constructor</h2><p>Many dynamic languages allow converting strings into code.  JavaScript
+supports this using <code>eval()</code> as well as via a <code>Function</code> constructor.
+<code>Function()</code> somewhat less problematic than <code>eval()</code>.
+</p><pre class="hljs language-javascript">> x = max3 = new Function('a', 'b',
+                          'return a > b ? a : b')
+[Function: anonymous]
+> max3(4, 3)
+4
+> x(4, 3)
+4
+> x.name
+'anonymous'
+> x.length
+2
+>
+</pre></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Spreadsheet using eval()</title>
+    <link rel="stylesheet" href="ss-style.css"/>
+  </head>
+  <body>
+    <h1>Spreadsheet using eval()</h1>
+    <table class="ss" id="ss"></table>
+    <script>
+      (function() {
+	const [NROWS, NCOLS] = [5, 5];
+
+	const formulas = {}; //raw cell formula
+	//maintain cell values in window variables a1, b1, a2, b2, ...
+	
+	function createSpreadsheet() {
+	  const colIds = [...Array(NCOLS).keys()].
+		map(i => String.fromCharCode('a'.charCodeAt() + i));
+	  const rowIds = [...Array(NROWS).keys()].map(i => String(i + 1));
+	  const headings = colIds.map(c => `<th>${c.toUpperCase()}</th>`);
+	  let html = `<tr><th></th>${headings.join('')}</tr>`;
+	  for (const rowId of rowIds) {
+	    let row = `<th>${rowId}</th>`;
+	    for (const colId of colIds) {
+	      row += `<td><input class="ssCell" id="${colId}${rowId}"/></td>`;
+	    }
+	    html += `<tr>${row}</tr>`;
+	  }
+	  document.getElementById('ss').innerHTML = `<tbody>${html}</tbody>`;
+	}
+
+	function onBlur(ev) {
+	  const cellId = ev.target.id;
+	  const formula = ev.target.value;
+	  formulas[cellId] =(formula.trim().length > 0) ? formula : undefined;
+	  recalc();
+	}
+	
+	function onFocus(ev) {
+	  const cell = ev.target;
+	  const cellId = ev.target.id;
+	  cell.value = formulas[cellId] ?? '';
+	}
+
+	function recalc() {
+	  for (let i = 0; i < NROWS*NCOLS; i++) {
+	    let isChanged = false;
+	    Array.from(document.querySelectorAll('.ss .ssCell')).
+	      forEach(cell => {
+		const cellId = cell.getAttribute('id');
+		const formula = formulas[cellId];
+		const value = (formula !== undefined) ? eval(formula) : '';
+		if (value !== cell.value) {
+		  window[cellId] = cell.value = value;
+		  isChanged = true;
+		}
+	      });
+	    if (!isChanged) break;
+	  }
+	}
+
+	function setupHandlers() {
+	  Array.from(document.querySelectorAll('.ss .ssCell')).forEach(cell => {
+	    const cellId = cell.getAttribute('id');
+	    window[cellId] = 0;
+	    cell.onblur = onBlur;
+	    cell.onfocus = onFocus;
+	  });
+	}
+
+	function setup() {
+	  createSpreadsheet();
+	  setupHandlers();
+	}
+	
+	setup();
+      })();
+    </script>
+  </body>
+</html>

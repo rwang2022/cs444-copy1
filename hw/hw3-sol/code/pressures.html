@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8">
+  <head>
+    <title>Pressure Table</title>
+  <body>
+    <h1>Pressure Table</h1>
+
+     <table id="day-pressures">
+       <tr>
+         <th class="time">Time</th>
+	 <th class="mercury">Mercury (Inches)</th>
+	 <th class="psi">PSI</th>
+       </tr>
+       <tr class="morning">
+         <td class="time">08:00</td>
+	 <td class="mercury">29.921 in</td>
+	 <td class="psi">14.696 psi</td>
+       </tr>
+       <tr class="afternoon">
+         <td class="time">13:00</td>
+	 <td class="mercury">30.12 in </td>
+	 <td class="psi">14.793 psi</td>
+       </tr>
+       <tr class="evening">
+         <td class="time">18:00</td>
+	 <td class="mercury">30.164 in</td>
+	 <td class="psi">14.815 psi</td>
+       </tr>
+     </table>
+
+     <div id="answers"></div>
+
+     <template id="part">
+       <details id="content">
+	 <summary id="descr"></summary>
+	 <h4>Code:</h4> <pre id="code"></pre>
+	 <h4>Value:</h4> <pre id="value"></pre>
+       </details>
+     </template>
+
+     <script>
+       
+       const PARTS = {
+	 a: {
+	   descr: `
+             The <tr> DOM element for the afternoon row.
+           `,
+	   // .begin_a
+           code: id => {
+	     const sel = `#${id} .afternoon`;
+	     return document.querySelector(sel);
+	   },
+	   // .end_a
+	 },
+
+	 b: {
+	   descr: `
+             The <td> DOM element for the afternoon mercury pressures.
+           `,
+	   // .begin_b
+           code: id => {
+	     const sel = `#${id} .afternoon .mercury`;
+	     return document.querySelector(sel);
+	   },
+	   // .end_b
+	 },
+
+	 c: {
+	   descr: `
+             The JavaScript Number giving the value  for the 
+             afternoon mercury pressures.
+           `,
+	   // .begin_c
+           code: id => {
+	     const sel = `#${id} .afternoon .mercury`;
+	     const html = document.querySelector(sel).innerHTML;
+	     return Number(html.match(/[\d\.]+/)[0]);
+	   },
+	   // .end_c
+	 },
+
+	 
+	 d: {
+	   descr: `
+             A JavaScript list containing all the mercury pressure 
+             Number values.
+           `,
+	   // .begin_d
+           code: id => {
+	     const sel = `#${id} td.mercury`;
+	     return [ ...document.querySelectorAll(sel) ]
+	       .map(td => Number(td.innerHTML.match(/[\d\.]+/)[0]));
+	   },
+	   // .end_d
+	   display: v => `[` + v.map(n => n.toString()).join(', ') + ']',
+	 },
+
+	 
+	 e: {
+	   descr: `
+             A JavaScript array containing all the <td> DOM elements 
+             for the afternoon row.
+           `,
+	   // .begin_e
+           code: id => {
+	     const sel = `#${id} .afternoon td`;
+	     return [ ...document.querySelectorAll(sel) ];
+	   },
+	   // .end_e
+	   display: v => `[` + v.map(td => td.outerHTML).join(', ') + `]`,
+	 },
+
+       };
+       
+       for (const [k, v] of Object.entries(PARTS)) {
+	 const { descr, code, display } = v;
+	 const template = 
+	   document.querySelector('#part').content.cloneNode(true);
+	 const part = document.createElement('div');
+	 part.attachShadow({mode: 'open'});
+	 part.shadowRoot.append(template);
+	 const content = part.shadowRoot.querySelector('#content');
+	 content.querySelector('#descr').innerText = v.descr;
+	 content.querySelector('#code').innerText = v.code;
+	 const ret = code('day-pressures');
+	 const retStr = display?.(ret) ?? ret.outerHTML ?? ret.toString();
+	 content.querySelector('#value').innerText = retStr;
+	 document.querySelector('#answers').append(part);
+       }
+       
+     </script>
+  </body>
+</html>

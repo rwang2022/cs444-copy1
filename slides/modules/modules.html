@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Modules</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Modules</h1><section data-level="h2"><h2>Overview</h2><ul><li><p>Need for modules.
+</p></li><li><p>Do-it-yourself modules.
+</p></li><li><p>Commonjs modules.
+</p></li><li><p>Asynchronous modules.
+</p></li><li><p>Concentrate on ES6 modules.
+</p></li><li><p>TypeScript modules.
+</p></li></ul></section><section data-level="h2"><h2>Need for Modules</h2><ul><li><p>Tom writes a file <code>math.js</code> which includes a top-level <code>sin()</code>
+    function.
+</p></li><li><p>Jill writes a file <code>morals.js</code> which includes a top-level <code>sin()</code>
+    function.
+</p></li><li><p>How does program reuse the code from both files?
+</p></li><li><p>This is a problem with
+    
+    <a href="https://en.wikipedia.org/wiki/Programming_in_the_large_and_programming_in_the_small">programming in the large</a>.
+</p></li><li><p>Common solution is to have programming language support
+    modules; for example Java has packages and modules (since
+    Java 9); C++ has namespaces.
+</p></li><li><p>The JavaScript language had no support for modules until ES6.  In
+    the interim, various ad-hoc solutions were provided by libraries.
+</p></li></ul></section><section data-level="h2"><h2>DIY Modules: IIFEs</h2><p>JavaScript did not have modules until late in its lifetime.  Hence
+module-like facilities were implemented <strong>within</strong> the language. 
+</p><p>Code can be loaded and run in a browser using code like the following:
+</p><pre class="hljs language-javascript">//Immediately Invoked Function Expression (IIFE)
+(function () {
+  const constant = ...;
+  let v = ...;
+  function f1(element) { ... v ... constant ... }
+  function f2(element) { ... f1(); ... v ... }
+
+  //code which is run on current browser document
+  f2(document.getElementById('shapes'));
+})();
+</pre></section><section data-level="h2"><h2>DIY Modules: Module Revealing Pattern</h2><pre class="hljs language-javascript">const Math = (function() {
+  function expSeries() { ... }
+  function abs() { ... }
+  ...
+  function sin() { ... }
+  ...
+  //expSeries() not exported
+  return { abs, ..., sin, ... };
+})();
+
+const Morals = (function() {
+  function pearlyGates() { ... }
+  function doGood() { ... }
+  ...
+  function sin() { ... }
+  ...
+  //pearlyGates() not exported
+  return { doGood, ..., sin, ... };
+})();
+</pre></section><section data-level="h2"><h2>Module Revealing Pattern Continued</h2><pre class="hljs language-javascript">let x = ...;
+Math.sin(Math.PI/4);   //ok
+Morals.sin('no more'); //ok
+Math.abs(x*3);         //ok
+Morals.abs(...);       //error
+Math.doGood();         //error
+</pre></section><section data-level="h2"><h2>Different Startup Needs between Browser and Server</h2><p>JavaScript is single threaded and can only be doing one thing at a time:
+</p><ul><li><p>When a web page is loaded into a browser:
+</p><ul><li><p>It may need to load multiple remote scripts and other
+        resources.
+</p></li><li><p>If scripts are loaded <strong>synchronously</strong>, then browser will
+        block during loading; this will result in unresponsive
+        web pages.
+</p></li><li><p>Hence for a browser, external resources must be loaded
+        <strong>asynchronously</strong>.
+</p></li><li><p>Resulted in <strong>Asynchronous Module Definitions</strong> AMD for
+        use in browsers.
+</p></li><li><p>Circular dependencies problematic.
+</p></li></ul></li><li><p>When a server-side application is started up, it is perfectly
+    acceptable to wait for resources to be loaded into application.
+    Hence <strong>synchronous</strong> loading is acceptable.
+</p><ul><li><p> <a href="https://en.wikipedia.org/wiki/CommonJS">CommonJS</a>
+         specification (importing done using <code>require()</code> function).
+</p></li><li><p>Handles circular dependencies.
+</p></li><li><p>Emulated for browsers using server-side
+         packaging tools like  <a href="https://webpack.js.org/">webpack.</a>
+</p></li></ul></li></ul></section><section data-level="h2"><h2>ES6 Modules</h2><ul><li><p>Distinguish between JavaScript <strong>scripts</strong> versus JavaScript
+    <strong>modules</strong>.
+</p></li><li><p>Details of how a JavaScript program is recognized as a script
+    or module depends on the JavaScript environment.
+</p></li><li><p>Within JavaScript modules, <code class="hljs language-javascript">import</code> and <code class="hljs language-javascript">export</code> statements are
+    recognized.
+</p></li><li><p>Within JavaScript scripts, <code class="hljs language-javascript">import</code> and <code class="hljs language-javascript">export</code> statements are
+    not recognized and will cause a syntax error.
+</p></li><li><p>There can only be a single ES6 module per file and a ES6 module
+    is restricted to being defined within a single file.
+</p></li><li><p>All code within an ES6 module is always <code>strict</code>.
+</p></li></ul></section><section data-level="h2"><h2>Using Strict Mode within Scripts</h2><ul><li><p>Turned on by using
+</p><pre class="hljs language-javascript">    'use strict';
+</pre><p>    at the top-level or within a function.
+</p></li><li><p>Applies to entire <strong>script</strong> or individual functions.
+</p></li><li><p>Cleaned up some problematic semantics, made it easier for
+    compilers to optimize code.
+</p></li></ul></section><section data-level="h2"><h2>Some Effects of Using Strict Mode</h2><ul><li><p>No accidental creation of global variables by silently
+    assigning to an undeclared variable.
+</p><pre class="hljs language-javascript">    > (() => { 'use strict'; myVra = 42; })()
+    Uncaught ReferenceError: myVra is not defined
+</pre></li><li><p>Silent failure becomes an error: not allowed to assign to
+    non-writable property or <em>constants</em> like <code>NaN</code> or <code>undefined</code>.
+</p><pre class="hljs language-javascript">    > ((s) => { 'use strict'; s[0] = 'j'; })
+        ('hello')
+      TypeError: Cannot assign to read only...  
+</pre></li><li><p>Problematic constructs like octal literals and <code class="hljs language-javascript">with</code>
+    not allowed:
+</p><pre class="hljs language-javascript">    > (() => { 'use strict'; return 077; })()
+    SyntaxError: Octal literals are not allowed 
+</pre></li></ul></section><section data-level="h2"><h2>Exporting Symbols from an ES6 Module</h2><ul><li><p>All definitions within an ES6 module are private to that module
+    unless explicitly <code class="hljs language-javascript">export</code>'ed.
+</p></li><li><p>Can <code class="hljs language-javascript">export</code> each definition as it is made:
+</p><pre class="hljs language-javascript">    export const CONST = ...
+    export class Class { ... }
+    export function fn(...) { ... };
+</pre></li><li><p>Alternately, can export a list of symbols:
+</p><pre class="hljs language-javascript">    const CONST = ...
+    class Class { ... };
+    function fn(...) { ... };
+
+    export { CONST, Class, fn };
+</pre></li></ul></section><section data-level="h2"><h2>Importing Symbols from an ES6 Module</h2><ul><li><p>Can import features from an external module using an <code class="hljs language-javascript">import</code>
+    statement:
+</p><pre class="hljs language-javascript">     import { CONST, Class, fn }
+       from './modules/module.js';
+     ...
+     ... CONST + 2 ...
+     ... new Class() ...
+     ... fn() ...
+</pre></li><li><p>Prefer to use a relative rather than absolute path to make
+    it easier to move stuff around.
+</p></li></ul></section><section data-level="h2"><h2>Importing Entire Module as an Object</h2><p>Can import entire module as an object:
+</p><pre class="hljs language-javascript">import * as Module from './modules/module.js';
+...
+... Module.CONST + 2 ...
+... new Module.Class() ...
+... Module.fn() ...
+</pre></section><section data-level="h2"><h2>Default Exports</h2><ul><li><p>Can have a single default <code class="hljs language-javascript">export</code> per module:
+</p><pre class="hljs language-javascript">    export default class { //anonymous class
+    }
+</pre></li><li><p>Import it giving it a name:
+</p><pre class="hljs language-javascript">    import ModuleClass from './modules/module.js';
+
+    ... new ModuleClass() ...
+</pre></li></ul></section><section data-level="h2"><h2>Renaming</h2><ul><li><p>Can use renaming to avoid naming conflicts:
+</p><pre class="hljs language-javascript">     const CONST = ...;
+     import { CONST as MODULE_CONST, Class, fn }
+       from './modules/module.js';
+</pre></li><li><p>Can use similar syntax for renaming in <code class="hljs language-javascript">export</code>
+    statements.
+</p></li></ul></section><section data-level="h2"><h2>Dynamic Module Loading</h2><ul><li><p>Dynamic imports possible by using asynchronous <code>import()</code>
+    <strong>function</strong> (as opposed to previously discusses <code class="hljs language-javascript">import</code>
+    <strong>statement</strong>).
+</p></li><li><p>Dynamic imports make it possible to import a module determined
+    dynamically or conditionally.
+</p><pre class="hljs language-javascript">    // import nodejs path module into repl
+    > let Path = (await import('path')).default
+    undefined
+    > Path.basename('/dir1/dir2/file.txt')
+    'file.txt'
+    > 
+</pre></li><li><p>The dynamic <code class="hljs language-javascript">import()</code> function can be used in <strong>both</strong> scripts and
+    modules whereas the static <code class="hljs language-javascript">import</code> statement can only be used
+    within modules.
+</p></li></ul></section><section data-level="h2"><h2>TypeScript Modules</h2><ul><li><p>TypeScript supported modules since before modules were added
+    officially to JavaScript.
+</p></li><li><p>TypeScript allows ES6 modules syntax.
+</p></li><li><p>Generated JS module code depends on TSC options:
+</p><dl><dt> <code>target</code> </dt><dd><p>Dialect of JS generated, values like <code>es6</code>,
+        <code>es2017</code>, <code>es2022</code> and <code>esnext</code>.
+</p></dd><dt> <code>module</code> </dt><dd><p>Values like <code>commonjs</code>, <code>es2022</code>.
+        Interacts with <code>moduleResolution</code>.
+</p></dd></dl></li><li><p><code>moduleResolution</code> governs how the compiler finds files
+    corresponding to the <code>import</code> strings.  Main values
+    are <code>classic</code> and <code>node</code> with the latter being used
+    by modern code.
+</p></li></ul></section><section data-level="h2"><h2>ES6 Modules: Node Pragmatics</h2><ul><li><p>Modules can use extension <code>.mjs</code>, but many tools do not
+    currently recognize that extension, so <code>.js</code> still commonly
+    used.
+</p></li><li><p>On server-side, nodejs recognizes <code>*.mjs</code> files as modules, but
+    can also recognize <code>*.js</code> files as modules provided there is a
+    <code>&quot;type&quot;: &quot;module&quot;</code> declaration at the top-level within
+    <code>package.json</code>.
+</p></li><li><p>Within browser, modules can be pointed to using
+    <code>&lt;script type=&quot;module&quot;></code>.
+</p></li></ul></section><section data-level="h2"><h2>Semantic Versioning</h2><p> <a href="http://semver.org/">Semantic Versioning</a> attempts to avoid
+ <a href="https://en.wikipedia.org/wiki/Dependency_hell">dependency hell</a>.
+It uses a 3 part version number: <em>M.m.r</em> where each part is a integer
+without leading zeros.
+</p><dl><dt>Revision Number <em>r</em></dt><dd><p>    Incremented for bug fixes.
+</p></dd><dt>Minor Version <em>m</em></dt><dd><p>    Incremented for added functionality which is backward compatible.
+</p></dd><dt>Major Version <em>M</em></dt><dd><p>    Incremented for incompatible changes which are not backward
+    compatible.
+</p></dd></dl></section><section data-level="h2"><h2>References</h2><ul><li><p>
+    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules">MDN JavaScript Modules</a>.
+</p></li><li><p> <a href="https://hacks.mozilla.org/2015/08/es6-in-depth-modules/">ES6 in
+    Depth: Modules</a> by Jason Orendorff.
+</p></li><li><p> <a href="https://exploringjs.com/es6/ch_modules.html">Modules</a>
+    chapter in <em>Exploring ES6</em> by Dr, Axel Rauschmayer.
+</p></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

@@ -1,0 +1,26 @@
+digraph G {
+  size="4,5";
+  /* rankdir=LR; */
+  fontsize=16;
+  node [shape=circle, color=blue, width=0.3];
+  start [shape=none,label=""];
+
+  Product [label="Product\nPage"];
+  Cart [label="Shopping\nCart"];
+  Placed [shape="doublecircle", label="Placed\nOrder"];
+
+  start -> Shopping
+  Shopping -> Product [label="search"];
+  Product -> Product [label="search"];
+  Product -> Shopping [label="continue\nshopping"]
+  Shopping -> Cart [label="cart"];
+  Product -> Cart [label="add product"];
+  Product -> Cart [label="cart"];
+  Cart -> Shipping [label="checkout"];
+  Shipping -> Payment [label="pay"]
+  Payment -> Placed [label="order"];
+  Shipping -> Cart [label="cart"];
+  Payment -> Cart [label="cart"];
+  Placed -> Shopping [label="Start\nNew\nOrder"];
+
+}

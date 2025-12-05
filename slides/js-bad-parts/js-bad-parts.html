@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>JavaScript  The  Bad  Parts</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>JavaScript  The  Bad  Parts</h1><section data-level="h2"><h2>Overview</h2><ul><li><p>Declarations.
+</p></li><li><p>Problems because of automatic conversions.
+</p></li><li><p>Automatic semi-colon insertion problems.
+</p></li></ul></section><section data-level="h2"><h2><code>!!!!</code></h2><p><img src="figs/js_good-parts_definitive-guide.png">
+</p><p>Source:  <a href="https://www.reddit.com/r/ProgrammerHumor/comments/621qrt/javascript_the_good_parts/">reddit.</a>
+</p></section><section data-level="h2"><h2>Variable Declarations</h2><ul><li><p>Variables in JS have lexical scope; i.e. their scope is limited to
+    the syntactic construct within which they are declared.
+</p></li><li><p>From the earliest days of JS, variables can be declared using
+    <code>var</code> as in <code>var x = 1</code>.  Such declarations should not be used in
+    modern code as <code>var</code> results in somewhat surprising scoping.
+</p></li><li><p>Newer versions of JS allows us to declare variables using <code>let</code> as in <code>let x =
+    1</code> or as constant variables (cannot be assigned after
+    initialization) as in <code>const x = 1</code>.  These declarations should
+    be used in modern code.
+</p><p>    Note that if a <code>const</code> variable declaration has an initializer
+    which is an object, then the insides of that object can still be
+    changed (unless it is dynamically frozen using
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze">Object.freeze()</a><code></code>).  So for example, <code>const arr = []; arr.push(1);</code> is
+    legal, with the contents of the <code>const arr</code> being changed.
+</p></li><li><p>Every JS system has an implicit global object: <code>window</code> in a
+    browser, the current module in a nodejs script.  If an undeclared
+    variable is assigned to, then it is created in this global object.
+    Can be avoided using <code>&quot;use strict&quot;</code>.
+</p></li></ul></section><section data-level="h2"><h2>Variable Hoisting</h2><p>All variables declared using <code>var</code> are implicitly hoisted
+as though they were declared at the start of the containing
+function. (Note: logs edited for readability).
+</p><pre class="hljs language-javascript">> var x = 3
+undefined
+> function f(a) { 
+    var y = 5;
+    if (a > 1) {
+      var x = y;  //var x hoisted to start of f()
+    }
+    return x + y;
+  }
+undefined
+> f(2)
+10
+> f(1)
+NaN
+>
+</pre></section><section data-level="h2"><h2>Variable Hoisting Effect</h2><p>The <code>var x</code> declaration in the previous function is hoisted to the
+start of <code>f()</code>.  Hence the scope of all variables declared using
+<code>var</code> within a function is the <strong>entire function</strong>, irrespective of
+the point where the variable was actually declared.
+</p><pre class="hljs language-javascript">function f(a) {
+  var x;
+  var y = 5;
+  if (a > 1) {
+    x = y;
+  }
+  return x + y;
+}
+</pre><p>This behavior can be prevented by using <code>let</code>.
+</p></section><section data-level="h2"><h2>Declaring Variables Using let</h2><pre class="hljs language-javascript">> var x = 3;
+undefined
+> function f_let(a) {
+    let y = 5;
+    if (a > 1) {
+      let x = y;
+    }
+    return x + y;
+  }
+undefined
+> f_let(2)
+8
+> f_let(1)
+8
+</pre><p>Behavior of <code>let</code> has fewer surprises; prefer <code>let</code> over <code>var</code> in
+new code.
+</p></section><section data-level="h2"><h2>Surprising Effects of Variable Hoisting</h2><pre class="hljs language-javascript">> var x = 1
+undefined
+> function f(a) {
+  //var x effectively declared here
+    x = 2;
+    if (a) { var x = 3 } //declaration hoisted
+    return x;
+  }
+undefined
+> f(1)
+3
+> f(0)
+2
+> x
+1
+>
+</pre></section><section data-level="h2"><h2>Unsurprising Effects using let</h2><pre class="hljs language-javascript">> let x = 1
+> function f(a) {
+    x = 2;
+    if (a) { let x = 3 } //{...} block effectively a NOP
+    return x;
+  }
+> x
+1
+> f(1)
+2
+> x
+2
+> f(0)
+2
+> x
+2
+>		  
+</pre></section><section data-level="h2"><h2>Temporal Dead Zones using let</h2><p>A <code>let</code> declaration takes effect at the start of the block in
+which it occurs.  Leads to <strong>temporal dead zones</strong>.
+</p><pre class="hljs language-javascript">> a = 1
+1
+> function f() {
+    //let a at this point
+    let b = a + 2; //not external a
+    let a = 5;
+    return b + a;
+  }
+undefined
+> f()
+ReferenceError: a is not defined
+    at f (repl:1:24)
+> 
+</pre></section><section data-level="h2"><h2>Declarations</h2><ul><li><p>My order of descending preference: <code>const</code>, <code>let</code>, <code>var</code>.
+</p></li><li><p>Convention is to use all uppercase names for manifest constants.
+</p></li><li><p>Many JS programs have multiple declarations using a single
+    specifier:
+</p><pre>       let var1 = value1,
+           var2 = value2,
+           ...
+           varN = valueN;
+</pre><p>    I consider that error prone and would prefer that each declaration
+    stand alone using its own <code>let</code> specifier.  Prefer destructuring
+    declaration using array literal notation on both sides as in
+</p><pre class="hljs language-javascript">    let [var1, var2, ..., varN] =
+      [value1, value2, ..., valueN];
+</pre></li><li><p>If you assign to an undeclared variable, then that variable will be
+    created as a property of the global object.  Force error by always
+    specifying <code>&quot;use strict&quot;</code> within <strong>scripts</strong>.  Not an issue for <strong>modules</strong>
+    which are implicitly <code>&quot;use strict&quot;</code>.
+</p></li></ul></section><section data-level="h2"><h2>Declarations Summary</h2><ul><li><p>The scope of all JavaScript declarations are hoisted to start of a
+    syntactic construct.
+</p></li><li><p><code>var</code> declarations are hoisted to start of containing <strong>function</strong>;
+    <code>let</code> and <code>const</code> declarations are hoisted to start of containing
+    <strong>block</strong> or <strong>loop</strong>.
+</p></li><li><p>Use of <code>var</code> variable within function before initialization results
+    in <code>undefined</code>.
+</p></li><li><p>Use of <code>const</code> or <code>let</code> variable within scope before
+    declaration results in <code>ReferenceError</code> because of
+    <em>temporal dead-zone</em>.
+</p></li><li><p>Behavior of <code>const</code> and <code>let</code> less surprising because of
+    smaller scope.
+</p></li><li><p>Avoid <code>var</code> in new code; use <code>const</code> and <code>let</code>.
+</p></li></ul></section><section data-level="h2"><h2>Octal Numbers</h2><ul><li><p>Misfeature inherited from C.
+</p></li><li><p>Integer literal starting with <code>0</code> treated as octal number when it
+    does not contain any non-octal digits.
+</p></li><li><p>Integer literals with leading <code>0</code> cause error when <code>'use strict'</code>
+    in effect.
+</p></li></ul><pre class="hljs language-javascript">> 077
+63
+> 078  //non-octal digit results in silent base-10
+78
+> 0o77 //newer syntax
+63
+> 0o78 //non-octal digits cause error
+0o78
+^^
+Uncaught SyntaxError: Invalid or unexpected token
+</pre></section><section data-level="h2"><h2>Conversions</h2><p>When used without <code>new</code>, <code>Number()</code>, <code>String()</code>, <code>Boolean()</code> can be
+used to explicitly convert between primitives.  Recommended.
+</p><pre class="hljs language-javascript">> Number('3')
+3
+> Number(false)
+0
+> Number(undefined)
+NaN
+> Number(null)
+0
+> Number(true)
+1
+> String(true)
+'true'
+> String(3+1)
+'4'
+> String(undefined)
+'undefined'
+</pre></section><section data-level="h2"><h2>Evolution of  Undesirability of Implicit Conversion</h2><pre>$ perl -de1  #crude perl REPL
+Loading DB routines from perl5db.pl version 1.51 ...
+  DB&lt;1> print 1 + '2'
+3
+$ node   #js REPL
+> 1 + '2'
+'12'
+$ python3 #python3 REPL
+Python 3.8.10 (default, Jun 22 2022, 20:18:18) 
+...
+>>> 1 + '2'
+Traceback (most recent call last):
+  File &quot;&lt;stdin>&quot;, line 1, in &lt;module>
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+$ irb #ruby REPL
+> 1 + '2'
+...
+TypeError (String can't be coerced into Integer)
+$
+</pre></section><section data-level="h2"><h2>Implicit Conversions within Expressions</h2><ul><li><p>The fact that <code>0</code>, <code>&quot;&quot;</code> and <code>NaN</code> are treated as falsy values
+    within boolean contexts can often cause surprises.
+</p></li><li><p>Never use <code>x === NaN</code> (in any language); use <code>isNaN(x)</code> instead.
+</p></li><li><p>Very complex conversion rules; best to avoid in new code, but need
+    to handle legacy code.
+</p></li><li><p>Operators where conversions occur include <code>+</code> (both prefix and
+    infix), <code>-</code> (both prefix and infix), other arith/relational ops.
+</p></li><li><p><code>+</code> is used for both strings (concatenation) and numbers
+    (addition).  If either operand is a string then we are doing
+    concatenation.
+</p></li></ul></section><section data-level="h2"><h2>Some Simple Conversions</h2><pre class="hljs language-javascript">> 1 + '2'
+'12'
+> '2' * 3
+6
+> false * 6
+0
+> null + 5
+5
+> undefined * 4
+NaN
+> true * '5'
+5
+> + '123'  //Number to String idiom; prefer Number('123')
+123
+</pre></section><section data-level="h2"><h2>More Conversion Examples</h2><pre class="hljs language-javascript">> 1 + 2 + &quot;3&quot; + 4  //left-assoc +: ((1 + 2) + &quot;3&quot;) + 4
+'334'
+> a = '1'
+'1'
+> a = a + 3 + 6  //concat &quot;3&quot; + &quot;6&quot; to a.
+'136'
+> a += 3 + 6     //numeric add 3 + 6
+'1369'
+>
+</pre></section><section data-level="h2"><h2>A Glimpse at Conversion Rules</h2><p>Arithmetic and concatenation expressions are evaluated using primitive
+operands. Specifically, if we are looking for a primitive operand as a
+<code>Number</code>:
+</p><ol><li><p>If operand is primitive, then nothing needs to be done.
+</p></li><li><p>If operand is an object <code>obj</code> and <code>obj.valueOf()</code>
+    returns a primitive object, then return that primitive
+    object.
+</p></li><li><p>If operand is an object <code>obj</code> and <code>obj.toString()</code>
+    returns a primitive object, then return that primitive
+    object.
+</p></li><li><p>Otherwise throw a <code>typeerror</code>.
+</p></li></ol><p>If we are looking for a primitive operand as a <code>String</code>,
+then interchange steps 2 and 3.
+</p></section><section data-level="h2"><h2>Object Conversion Examples</h2><pre class="hljs language-javascript">> x = { toString: function() { return &quot;5&quot;; },
+...     valueOf: function() { return 2; } }
+{ [Number: 2] toString: [Function: toString],
+  valueOf: [Function: valueOf] }
+> x + 3
+5
+> x + '3' //+ calls valueOf() first for both operands
+'23'
+> String(x)
+'5'
+>
+</pre></section><section data-level="h2"><h2>Equality</h2><ul><li><p>js has both <code>==</code> and <code>===</code> operators along with corresponding
+    <code>!=</code> and <code>!==</code> operators.
+</p></li><li><p><strong>Loose equality</strong> operator <code>==</code> tries to convert its operands to
+    the same type before comparison.
+</p></li><li><p><strong>Strict equality</strong> operator <code>===</code> does not do type conversion; simply
+    returns <code>false</code> if types are different.
+</p></li><li><p>Almost always use <code>===</code> and <code>!==</code>; do <strong>not</strong> use <code>==</code> or <code>!=</code>.
+</p></li><li><p>Do a google search on <code>js wtf</code>.
+</p></li></ul></section><section data-level="h2"><h2>Equality Examples</h2><pre class="hljs language-javascript">> '1' == 1
+true
+> '1' === 1
+false
+> undefined == null
+true
+> undefined === null
+false
+> '' == 0
+true
+> 0 == '0'
+true
+> '' == '0'
+false               //breaks transitivity
+>
+</pre></section><section data-level="h2"><h2>Brace Ambiguity</h2><ul><li><p>Braces have two purposes within JavaScript syntax:
+</p><ol><li><p>Serve to delimit object literals.  Braces are treated
+        as object literal delimiters when they occur in an
+	expression context.
+</p></li><li><p>Serve to delimit code blocks.  Braces are treated
+        as code block delimiters when they are in a non-expression
+	context.
+</p></li></ol></li><li><p>When braces occur in an ambiguous context, they are <strong>always</strong>
+    treated as code block delimiters.
+</p></li><li><p>For example, an attempt to write an anonymous function <code>x => {
+    value: x }</code> to wrap parameter <code>x</code> in an object is wrong, since
+    the <code>{ }</code> are treated as code delimiters.  The function should be
+    rewritten as <code>x => ({ value: x })</code> instead.
+</p></li></ul></section><section data-level="h2"><h2>Semicolon Insertion</h2><p>Automatic Semicolon Insertion (ASI):
+</p><ul><li><p>Insert semicolon at newline if that fixes syntax error.
+</p></li><li><p>Always insert semicolon after <code>return</code>, <code>break</code>, <code>continue</code> when followed
+    by a newline.
+</p></li><li><p>Always insert semicolon if next line starts with <code>++</code> or <code>--</code>.
+</p></li></ul><pre class="hljs language-javascript">> function f() {
+    return 5
+      + 3
+  }
+undefined
+> f()
+8
+</pre></section><section data-level="h2"><h2>Semicolon Insertion Continued</h2><p>Can cause problems:
+</p><pre class="hljs language-javascript">> function f() { //silently returns undefined
+    return     
+     {         //start of unreachable code block
+       a:      //label!
+       false   //expression statement
+     }
+  }
+undefined
+> f()
+undefined
+</pre></section><section data-level="h2"><h2>Object Wrappers for Primitives</h2><p>The primitive types string, number, boolean can be wrapped as objects
+using constructors <code>new String()</code>, <code>new Number()</code>, <code>new Boolean()</code>.
+Wrapping and unwrapping are done automatically as needed.
+</p><pre class="hljs language-javascript">> x = new Number(3) //use wrapper constr
+[Number: 3]
+> typeof x          //x is an object
+'object'
+> typeof 3 
+'number'
+> x + 1             //automatically unwrapped
+4
+> x.a = 2           //object property assign
+2
+> x.a + x           //property + unwrap
+5
+</pre></section><section data-level="h2"><h2>Wrappers Continued</h2><p>We can even define properties on primitive literals, but not of much use.
+</p><pre class="hljs language-javascript">> 3.x = 22
+3.x = 22
+^^
+SyntaxError: Invalid or unexpected token
+> > 3.0.x = 22
+22
+> 3.0.x
+undefined
+>
+</pre><p>Wrapper object automatically created, but since we do not retain
+a reference to it, we cannot access it.  This behavior turned off
+in <code>strict</code> mode.
+</p></section><section data-level="h2"><h2>eval() Can Be Dangerous</h2><ul><li><p><code>eval(code)</code> compiles and executes <code>String code</code>.  
+</p></li><li><p>Can be a tremendous security risk if <code>code</code> depends on an
+    untrusted source.
+</p></li><li><p>Normally, it runs in the local scope, but runs in global
+    scope if called indirectly.
+</p></li><li><p>Note that the <code>Function()</code> constructor provides a similar
+    capability which is somewhat more performant.
+</p></li></ul></section><section data-level="h2"><h2>Using <code>eval()</code> To Implement a Spreadsheet</h2><p> <a href="code/ss-using-eval.html?lang=html">ss-using-eval.html.</a>
+ <a href="code/ss-using-eval.html">Running App</a>.
+</p><ul><li><p>No error checking.
+</p></li><li><p>Cell values maintained in global <code>window</code> variables.
+</p></li><li><p><code>eval()</code> used for evaluating spreadsheet formulas.
+</p></li><li><p>Since there is no validation on formula strings, it is
+    clear that this can be a security problem if used within
+    a sensitive context.
+</p></li></ul></section><section data-level="h2"><h2>The <code>with</code> Statement</h2><ul><li><p>A <code>with</code> statement:
+</p><pre class="hljs language-javascript">    with (expression) statement
+</pre><p>    executes <code>statement</code> with the object specified by <code>expression</code>
+    interposed into the scope chain.
+</p><p>    Dynamically changes the current lexical scope.
+</p></li><li><p>Not recommended; forbidden when <code>strict</code> which means it
+    cannot be used in ES6 modules (which are always <code>strict</code>).
+</p></li><li><p>Can degrade performance.
+</p></li><li><p>Instead of using <code>with expr stmt</code>, assign result of expression
+    <code>expr</code> to a temporary object <code>obj</code> and replace references to
+    &quot;variables<code></code>&quot; <code>v</code> in statement <code>stmt</code> with property references
+    <code>obj.v</code> on the temporary object.
+</p></li><li><p>Not to be used on the web, but interesting from a CS viewpoint.
+</p></li></ul></section><section data-level="h2"><h2>Using <code>eval()</code> and <code>with</code> To Implement a Spreadsheet</h2><p> <a href="code/ss-using-eval-and-with.html?lang=html">ss-using-eval-and-with.html;</a>
+ <a href="code/ss-using-eval-and-with.html">Running App</a>.
+</p><ul><li><p>No error checking.
+</p></li><li><p>Cell values are not maintained in global <code>window</code> variables;
+    instead they are maintained in a <code>values</code> object.
+</p></li><li><p>When <code>eval()</code> is used for evaluating a spreadsheet formula,
+    the <code>eval()</code> is done using <code>with (values) eval(formula)</code>.
+</p></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

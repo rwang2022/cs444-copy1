@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Hyper  Text  Transfer  Protocol</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Hyper  Text  Transfer  Protocol</h1><section data-level="h2"><h2>Overview</h2><p>Overview of basic architecture of the web:
+</p><ul><li><p>Started out as a simple textual protocol.
+</p></li><li><p>URI's.
+</p></li><li><p>Basic methods <code>GET</code>, <code>POST</code>, <code>HEAD</code>.
+</p></li><li><p>Web services, additional methods.
+</p></li><li><p>REST
+</p></li></ul></section><section data-level="h2"><h2>Why Was the WWW Successful</h2><ul><li><p>Numerous earlier attempts like CORBA to build distributed systems.
+</p></li><li><p>WWW succeeded because:
+</p><p>     - It used a very simple protocol with general methods, rather
+       than those specialized to a specific domain.
+</p><p>     - It initially was built for humans, but can also be used by machines;
+       This results in <strong>web services</strong>.
+</p></li></ul></section><section data-level="h2"><h2>HTTP/1.x: a Simple Textual Protocol</h2><ul><li><p>HTTP 1.x is a <strong>text</strong> protocol (not binary).
+</p></li><li><p>It is easy for humans to debug the protocol as the protocol data
+    is directly human-readable.
+</p></li><li><p>Often protocol data consists of header lines separated from textual
+    body by an empty line.
+</p></li><li><p>A header consists simply of a header name separated from its value
+    by a single colon <code>:</code>.
+</p></li><li><p>Headers describe type of content.
+</p></li><li><p>Body may need to be encoded especially if it is binary.
+</p></li></ul></section><section data-level="h2"><h2>An Example using netcat</h2><p>The  <a href="https://en.wikipedia.org/wiki/Netcat">netcat</a> program
+allows interacting with network servers:
+</p><pre class="hljs language-sh">$ nc -C www.binghamton.edu 80    #-C: send end-of-line as CRLF
+GET / HTTP/1.1            #HTTP request
+Host: www.binghamton.edu  #mandatory header
+                          #empty line ends request headers
+HTTP/1.1 301 Moved Permanently
+...                       #response headers
+Location: https://www.binghamton.edu/
+Content-Length: 235
+Content-Type: text/html; charset=iso-8859-1
+                          #empty line ends response headers
+&lt;!DOCTYPE HTML PUBLIC &quot;-//IETF//DTD HTML 2.0//EN&quot;>
+&lt;html>&lt;head>
+&lt;title>301 Moved Permanently&lt;/title>
+&lt;/head>&lt;body>
+...
+&lt;/body>&lt;/html>
+$
+</pre></section><section data-level="h2"><h2>Interacting with a Web Server</h2><ul><li><p>Request consists of a request method like <code>GET</code>,
+    a URL (relative to the server) and the version
+    like <code>HTTP/1.1</code>.  This can be following by zero-or-more
+    <em>name</em><code>:</code> <em>value</em> header lines.  The request headers
+    are terminated by an empty line.  This may be followed
+    by an entity body depending on the request.
+</p></li><li><p>The response is similar except that it starts with a line
+    containing a protocol version and status.    
+</p></li><li><p>Purely textual protocol makes it easy for humans
+    to use general network programs like <code>netcat</code>
+    to interact with web sites.
+</p></li><li><p>Another program useful for interacting with web sites is
+     <a href="https://curl.haxx.se/">curl</a>.
+</p></li></ul></section><section data-level="h2"><h2>Identifying and Locating Web Resources</h2><ul><li><p>A <strong>Uniform Resource Identifier</strong> (URI) is an identifier for an
+    abstract or physical resource.
+</p></li><li><p>A <strong>Uniform Resource Locator</strong> (URL) is a URI with an access method
+    which allows locating a resource.
+</p></li><li><p>A <strong>Uniform Resource Name</strong> is a URI which uses specific namespaces
+    to persistently identify a resource.
+</p></li><li><p>Relative URLs are relative to some base URL.
+</p></li><li><p>Original  <a href="https://tools.ietf.org/html/rfc3986">RFC</a> is quite
+    readable.
+</p></li><li><p>There is confusion about the above differences, URI and URL often
+    used interchangeably; see
+     <a href="https://www.w3.org/TR/uri-clarification/">this.</a>
+</p></li></ul></section><section data-level="h2"><h2>URI Components</h2><p>Consider the URI
+</p><p>  <a href="http://zdu.binghamton.edu/cgi/echo.mjs?name=john&amp;name=mary#label">&lt;http://zdu.binghamton.edu/cgi/echo.mjs?name=john&amp;name=mary#label></a>
+</p><dl><dt>Scheme</dt><dd><p>    All URI's start with an identifier giving the specification
+    it follows.  This is followed by a <code>:</code> char.  The
+    example uses scheme <code>http</code>.
+</p></dd><dt>Authority</dt><dd><p>    Specifies the naming authority for the resource.  Preceeded by a
+    <code>//</code>.  The example has the authority <code>zdu.binghamton.edu</code>, which
+    corresponds to a hostname in the <em>domain-name system</em> (DNS).
+</p><p>    Can contains user-info (preceeded by an <code>@</code>), a host-name or
+    IP address and a port number (preceeded by a <code>:</code>).
+</p></dd></dl></section><section data-level="h2"><h2>URI Components Continued</h2><dl><dt>Path</dt><dd><p>    Separated from the authority by a <code>/</code> character.
+    The example has the path <code>cgi/echo.mjs</code>.
+</p><p>    It is terminated by a subsequent <code>?</code> or <code>#</code> character.
+</p></dd><dt>Query</dt><dd><p>    Indicated by the first <code>?</code> after the path and is
+    terminated by a <code>#</code> character (or the end of the URI).
+    The example has the query <code>name=john&amp;name=mary</code>.
+</p></dd><dt>Fragment</dt><dd><p>    Identifies a secondary resource (relative to the primary
+    resource).  Follows a <code>#</code> character after the query.
+    The example has a fragment <code>label</code>.  This is not sent
+    to the server.
+</p></dd><dt> Text Fragment </dt><dd><p>    Allows linking to
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments">specific text</a> within a document.  For example,
+    
+    <a href="#:~:text=URI%20Components">#:~:text=URI%20Components</a> is a relative URL which links to
+    the previous slide on this page.
+</p></dd></dl></section><section data-level="h2"><h2>URI Examples</h2><pre>https://zdu.binghamton.edu:8080/cgi-bin/hello.rb
+  ?name1=fred&amp;name2=john#label
+
+http://128.226.116.131/
+
+mailto:umrigar@binghamton.edu
+
+file:///home/umrigar/cs580w/    #absolute paths only
+
+urn:isbn:978-0596517748
+</pre></section><section data-level="h2"><h2>URI Encoding</h2><ul><li><p>Encode characters which may have reserved meanings within a URL.
+</p></li><li><p>RFC 3986 reserves special characters like <code>/</code>, <code>?</code> and <code>&amp;</code>.
+</p></li><li><p>Special characters need to be escaped using <code>%</code><em>hh</em> where <em>hh</em>
+    is the ASCII code for the character.
+</p><ul><li><p>Slash <code>/</code> represented as <code>%2F</code>.
+</p></li><li><p>Question-mark <code>?</code> represented as <code>%3F</code>.
+</p></li><li><p>Ampersand <code>&amp;</code> represented as <code>%26</code>.
+</p></li></ul></li><li><p>Alphanumerics, hyphen <code>-</code>, underscore <code>_</code>, period <code>.</code> and
+    tilde <code>~</code> never need to be escaped.
+</p></li><li><p>Characters need not be URI-escaped if used within a context
+    where they are not special; for example, <code>/</code> does not need
+    to be escaped within a query string.
+</p></li></ul></section><section data-level="h2"><h2>JavaScript URL Constructor</h2><pre class="hljs language-javascript">new URL(url, base)
+</pre><ul><li><p> <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL">Construct</a>
+    a new URL object from string <code>url</code>.  If <code>url</code> is relative, then
+    construct URL relative to <code>base</code>.
+</p></li><li><p><code>href</code> property of constructed object takes care of encoding.
+</p></li><li><p><code>URLSearchParams</code> very useful for encoding query string.
+</p></li><li><p>More convenient than legacy <code>encodeURI(</code><em>string</em><code>)</code>,
+    <code>encodeURIComponent(</code><em>string</em><code>)</code>, <code>decodeURI(</code><em>string</em><code>)</code>
+    and <code>decodeURIComponent(</code><em>string</em><code>)</code>
+</p></li><li><p>Do not confuse with nodejs
+     <a href="https://nodejs.org/api/url.html#legacy-url-api">legacy api</a>.
+</p></li></ul></section><section data-level="h2"><h2>URL Example</h2><pre class="hljs language-javascript">> u = new URL('test.cgi?name=john smith',
+               'http://example.com:8080')
+URL {
+  href: 'http://example.com:8080/test.cgi?
+           name=john%20smith',
+  origin: 'http://example.com:8080',
+  protocol: 'http:',
+  host: 'example.com:8080',
+  hostname: 'example.com',
+  port: '8080',
+  pathname: '/test.cgi',
+  search: '?name=john%20smith',
+  searchParams: URLSearchParams {
+    'name' => 'john smith'
+  },
+  hash: ''
+}
+</pre></section><section data-level="h2"><h2>URL Example Continued</h2><pre class="hljs language-javascript">> u.hash = 'first'
+'first'
+> u.href
+'http://example.com/test.cgi?name=john%20smith#first'
+> u.searchParams.append('colors', 'blue&amp;green')
+undefined
+> u.href
+'http://example.com:8080/test.cgi?name=john+smith&amp;
+                          colors=blue%26green#first'
+> 
+</pre></section><section data-level="h2"><h2>Using URI for Encoding/Accessing Query Parameters</h2><pre class="hljs language-js">> const u = new URL('http://example.com')
+undefined
+> u.searchParams.set('name', 'John Smith')
+undefined
+> u.searchParams.set('company', 'Bausch &amp; Lomb')
+undefined
+> u.href
+'http://example.com/?name=John+Smith&amp;company=Bausch+%26+Lomb'
+> u.search
+'?name=John+Smith&amp;company=Bausch+%26+Lomb'
+> u.searchParams.get('name')
+'John Smith'
+> u.searchParams.get('company')
+'Bausch &amp; Lomb'
+>
+</pre></section><section data-level="h2"><h2>HTTP Overview</h2><ul><li><p>A <strong>client</strong> makes a <strong>request</strong> for a resource on a <strong>server</strong>.
+</p></li><li><p>A <strong>server</strong> returns a <strong>response</strong> which is a <strong>representation</strong>
+    of the requested resource.
+</p></li><li><p>Both request and response are text containing header lines
+    separated from body by a empty line.
+</p></li><li><p>HTTP does not care about headers it does not understand.
+     <a href="https://en.wikipedia.org/wiki/Robustness_principle">Postel's
+    Principle</a> ensures <em>robustness</em>: <em>Be conservative in what you do,
+    be liberal in what you accept from others</em>.
+</p></li><li><p><strong>Uniform Resource Locators</strong> (URLs) are used for identifying
+    resources.
+</p></li></ul></section><section data-level="h2"><h2>Stateless Protocol</h2><p>As far as HTTP goes, no state is stored on the server.
+</p><ul><li><p>HTTP does not in any way associate requests from the same
+    client.
+</p></li><li><p>State is maintained by sending some identification information
+    with each request.  This is then used to access state stored
+    on the server.
+</p></li><li><p>Information identifying state is often sent via cookies or URL
+    parameters.
+</p></li><li><p>Statelessness makes it possible for the protocol to scale.
+</p></li></ul></section><section data-level="h2"><h2>HTTP Method Properties</h2><p>Two properties which allow building robust applications in the
+presence of errors:
+</p><dl><dt>Safe method</dt><dd><p>     Should not change application state on the server.
+</p></dd><dt>Idempotent method</dt><dd><p>     Multiple identical requests have the same effect as a
+     single request.
+</p></dd></dl></section><section data-level="h2"><h2>The GET Method</h2><ul><li><p>Requests a representation of a resource.
+</p></li><li><p>Should be implemented to be safe and idempotent.
+</p></li><li><p>No body in request.
+</p></li><li><p>Has format <code>GET</code> <em>resource</em> <code>HTTP/</code> <code></code><em>version</em>, where <em>resource</em>
+    is the path to the resource on the server and <em>version</em> is the
+    version of the HTTP protocol: <code>1.1</code> widely used; <code>2.0</code> (binary
+    protocol) is being deployed.
+</p></li><li><p>Can be cached.
+</p></li><li><p>Allowed in HTML forms.
+</p></li></ul></section><section data-level="h2"><h2>The POST Method</h2><ul><li><p>Sends data to server.  Usually used for submitting forms or
+    creating subordinate resources (subordinate to the requested
+    URL).
+</p></li><li><p>No safety or idempotency guarantees.
+</p></li><li><p>If the <code>Content-Type</code> header is <code>application/x-www-form-urlencoded</code>,
+    then the body consists <em>name</em> <code></code><code>=</code> <code></code><em>value</em> pairs separated
+    by <code>&amp;</code> characters.  Non-alphanumeric characters are %-encoded.
+</p></li><li><p><code>Content-Type</code> of <code>multipart/form-data</code> often used for binary
+    data as when uploading a file.
+</p></li><li><p>Cannot be cached.  Often breaks browser back button on poorly
+    implemented web sites.
+</p></li><li><p>Allowed in HTML forms.
+</p></li></ul></section><section data-level="h2"><h2>The HEAD Method</h2><ul><li><p>Like <code>GET</code> but response does not include a body.
+</p></li><li><p>Used to query the status of a resource.
+</p></li><li><p>Helps with caching; not needed with modern <code>Cache-Control</code>
+    headers.
+</p></li><li><p>Should be implemented to be idempotent and safe.
+</p></li><li><p>Cacheable.
+</p></li><li><p>No response body.
+</p></li></ul></section><section data-level="h2"><h2>The PUT Method</h2><ul><li><p>Can be used for creating or updating resource at specified URI.
+</p></li><li><p>When updating, the specified object completely replaces resource.
+</p></li><li><p>Obviously unsafe, but should be implemented to be idempotent;
+    hence if the same PUT request is repeated multiple times, the
+    effect is the same as a single PUT request.
+</p></li><li><p>Cannot be cached.
+</p></li><li><p>Not allowed in HTML forms.
+</p></li><li><p>No response body.
+</p></li></ul></section><section data-level="h2"><h2>The PATCH Method</h2><ul><li><p>Can be used for partial modifications of resource at specified URI.
+</p></li><li><p>Unlike <code>PUT</code>, request body only specifies changes to resource.
+</p></li><li><p>No safety or idempotency guarantees; however, there is no reason a
+    particular application cannot also set up <code>PATCH</code> operations to be
+    idempotent.
+</p></li><li><p>Cannot be cached.
+</p></li><li><p>Not allowed in HTML forms.
+</p></li><li><p>May not have response body.
+</p></li></ul></section><section data-level="h2"><h2>The DELETE Method</h2><ul><li><p>Used to delete resource specified by URL.
+</p></li><li><p>Obviously unsafe, but should be implemented to be idempotent;
+    hence if the same DELETE request is repeated multiple times, the
+    effect is the same as a single DELETE request.
+</p></li><li><p>Cannot be cached.
+</p></li><li><p>Not allowed in HTML forms.
+</p></li><li><p>May not have response body.
+</p></li></ul></section><section data-level="h2"><h2>Put vs Post for Creation</h2><ol><li><p>Use <code>PUT</code> when client specifies URL for created resource.
+</p><p>    For example, if a user is created at URL <code>/api/users</code>, but the
+    <code>loginId</code> (from the request body) is used as the ID for the user,
+    then issue a <code>PUT</code> to <code>/api/users</code>.  The URL for the newly created
+    user will be <code>/api/users/jsmith</code> for client-provided <code>loginId</code>
+    <code>jsmith</code>.
+</p></li><li><p>Use <code>POST</code> when server specifies URL for created resource. So
+    created resource is subordinate to an existing resource.
+</p><p>    For example, if a user is created at URL <code>/api/users</code>, but the ID
+    for the user is generated by the server, then issue a <code>POST</code> to
+    <code>/api/users</code>.  The URL for the newly created user will be
+    <code>/api/users/u-4328a7e</code> for server-generated ID <code>u-4328a7e</code>.
+</p></li></ol></section><section data-level="h2"><h2>HTTP Status Codes</h2><dl><dt>1xx</dt><dd><p>    <strong>Informational</strong> messages.
+</p></dd><dt>2xx</dt><dd><p>    Used to indicate <strong>success</strong>.
+</p></dd><dt>3xx</dt><dd><p>    Used to indicate <strong>redirection</strong> via the <code>Location</code> header.
+</p></dd><dt>4xx</dt><dd><p>    Used to indicate a <strong>client error</strong>.
+</p></dd><dt>5xx</dt><dd><p>    Used to indicate a <strong>server error</strong>.
+</p></dd></dl></section><section data-level="h2"><h2>Some Notable Status Codes</h2><p>See  <a href="http://www.restapitutorial.com/httpstatuscodes.html">HTTP
+Status Codes</a>:
+</p><dl><dt>200</dt><dd><p>    Ok.
+</p></dd><dt>201</dt><dd><p>    <strong>Created</strong>.  A new resource has been created.  Most specific
+    URI for new resource given by <code>Location</code> header in response.
+</p></dd><dt>204</dt><dd><p>    <strong>No content</strong>.  Success but no content.
+</p></dd><dt>301</dt><dd><p>    <strong>Moved permanently</strong>.  Resource moved permanently to URL specified
+    by <code>Location</code> header.
+</p></dd><dt>302</dt><dd><p>    <strong>Found</strong>.  Moved temporarily to URL specified by <code>Location</code> header.
+    Became synonymous with 303.
+</p></dd><dt>303</dt><dd><p>    <strong>See other</strong>.  Resource can be retrieved by doing a <code>GET</code> to URL
+    specified by <code>Location</code> header.
+</p></dd><dt>304</dt><dd><p>    <strong>Conditional get</strong>.  Used for caching.
+</p></dd><dt>307</dt><dd><p>    <strong>Moved temporarily</strong> to URL specified by <code>Location</code> header.
+</p></dd></dl></section><section data-level="h2"><h2>Some Notable Status Codes Continued</h2><dl><dt>400</dt><dd><p>   <strong>Bad request</strong>. Client sent an incorrect request.
+</p></dd><dt>401</dt><dd><p>   <strong>Unauthorized</strong>.  Requires authentication.
+</p></dd><dt>404</dt><dd><p>   <strong>Not found</strong>.  No resource at specified URL.
+</p></dd><dt>409</dt><dd><p>  <strong>Conflict</strong>.  Request conflicts with current state of resource.
+</p></dd><dt>500</dt><dd><p>  <strong>Internal server error</strong>.
+</p></dd></dl></section><section data-level="h2"><h2>Post-Redirect-Get Pattern</h2><p>Create and update actions use following
+ <a href="https://en.wikipedia.org/wiki/Post/Redirect/Get">PRG Post-Redirect-Get</a>
+form submission pattern:
+</p><ol><li><p>Form is displayed.
+</p></li><li><p>User submits form using POST.
+</p></li><li><p>If submission contains errors, form is redisplayed with errors.
+    Else go to next step.
+</p></li><li><p>Server sends a redirect to browser with <code>Location</code> header set to the
+    success URL (which can be determined dynamically).
+</p></li><li><p>Browser automatically follows the redirect by issuing a GET to
+    the success URL.
+</p></li></ol><p>A disadvantage of this pattern is that any parameters for the success
+page need to be sent as query parameters in success URL.
+</p></section><section data-level="h2"><h2>Post-Redirect-Get Pattern Example</h2><ol><li><p>Browser displays shipping info form on say <code>/cart/ship-info.html</code>.
+</p></li><li><p>User fills in shipping info and submits form using <code>POST</code>.
+</p></li><li><p>If form submission has errors, then the form is redisplayed at
+    <code>/cart/ship-info.html</code>, along with user input and error messages.
+</p></li><li><p>If form submission is successful, then the server redirects
+    the browser to <code>/cart/billing-info.html</code>.
+</p></li><li><p>The browser automatically follows the redirect by
+    issuing a <code>GET</code> to <code>/cart/billing-info.html</code>.
+</p></li><li><p>Browser displays returned page at <code>/cart/billing-info.html</code>.
+</p></li></ol><p>It is possible that the billing info is different depending on whether
+the user is <code>domestic</code> or <code>foreign</code>.  This can be determined based on
+the address submitted by the shipping info form and the redirect URL
+could be either <code>/api/billing-info.html?userType=domestic</code> or
+<code>/api/billing-info.html?userType=foreign</code>.
+</p></section><section data-level="h2"><h2>HTTP Transport</h2><ul><li><p>HTTP was originally set up to run over the Internet's
+    <em>Transmission Control Protocol</em> (TCP).
+</p></li><li><p>TCP provided a reliable connection between two endpoints.
+</p></li><li><p>HTTP originally used a separate TCP connection for each
+    separate request.
+</p></li><li><p>Since TCP has a large setup and teardown overhead, this
+    resulted in large overhead per HTTP request.
+</p></li><li><p>Remedied by <code>keep-alive</code> headers and then default <strong>persistent
+    connections</strong> in HTTP 1.1.
+</p></li><li><p>HTTP 1.x and 2.x use encryption by using <strong>Transport Layer
+    Security</strong> (TLS) over the TCP layer.
+</p></li><li><p>HTTP 3 runs always encrypted over <strong>User Datagram Protocol</strong>
+    (UDP).  Becoming increasingly popular.
+</p></li></ul></section><section data-level="h2"><h2>Web Services</h2><ul><li><p>The web is one of the most successful distributed systems
+    ever built.
+</p></li><li><p><strong>Web services</strong> allow access to web resources by programs rather
+    than humans.
+</p></li><li><p>Programs can harvest information from the web by <strong>scraping</strong>
+    information from HTML web pages.
+</p></li><li><p>HTML can be authored so that information can be accessed easily by
+    programs (often true of current web pages), but information is
+    often hidden within text.
+</p></li><li><p>HTML is only one representation for information; other
+    representations like JSON and XML are primarily intended to be
+    read by programs.
+</p></li><li><p>Additional HTTP methods available for web services
+    (human web largely uses only GET, POST and HEAD).
+</p></li></ul></section><section data-level="h2"><h2>Representational State Transfer</h2><p>Acronym <strong>REST</strong>:  <strong>Re</strong>presentational <strong>S</strong>tate <strong>T</strong>ransfer.
+</p><ul><li><p>An architectural style.
+</p></li><li><p>
+    <a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm">Post-documentation</a> of web architectural style by Roy Fielding.
+</p></li><li><p>REST web services use URL's to represent resources and
+    HTTP methods as the actions on the resources.
+</p></li></ul></section><section data-level="h2"><h2>REST Web Services</h2><p>Features of REST web services:
+</p><ul><li><p>HTTP messages.
+</p></li><li><p>URI's.
+</p></li><li><p>Representations.
+</p></li><li><p>Links (HATEOAS).
+</p></li><li><p>Caching.
+</p></li></ul><p>Already discussed HTTP messages and URI's.
+</p></section><section data-level="h2"><h2>Representations of Resources</h2><p>A <strong>resource</strong> can be thought of like an object.
+</p><ul><li><p>Objects can contain other objects (value objects).  Similarly
+     resources can <strong>embed</strong> other resources.
+</p></li><li><p>Objects can reference other objects (via object references).
+     Similarly resources can <strong>link</strong> to other resources.
+</p></li><li><p>Resources are named by URI's.
+</p></li><li><p>Resources can have multiple representations.
+</p></li></ul></section><section data-level="h2"><h2>JSON Representation</h2><p>JSON is a popular way of representing resources.
+</p><pre>{
+  &quot;id&quot;: &quot;1234&quot;,
+  &quot;name&quot;: &quot;John Smith&quot;,
+  &quot;email&quot;: &quot;jsmith@mail.example.com&quot;
+}
+</pre></section><section data-level="h2"><h2>JSON Tradeoffs</h2><ul><li><p>Available across all popular platforms.
+</p></li><li><p>Most popular representation for web services.
+</p></li><li><p>No support for hypertext in basic JSON.  Remedied by a large
+    number of  <a href="https://xkcd.com/927/">standards</a> like
+     <a href="https://stateless.group/hal_specification.html">HAL,</a>
+     <a href="https://json-ld.org/">JSON-LD</a>, 
+    <a href="https://jsonapi.org/">json:api</a>,  <a href="https://restfuljson.org/">RESTful JSON</a>, etc.
+</p></li></ul></section><section data-level="h2"><h2>XML Representation</h2><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;ISO-8859-1&quot;?>
+&lt;person>
+  &lt;id>1234&lt;/id>
+  &lt;name>John Smith&lt;/name>
+  &lt;email>jsmith@mail.example.com&lt;/email>
+&lt;/person>
+</pre><ul><li><p>The first line is a XML declaration.
+</p></li><li><p><code>&lt;element>...&lt;/element></code> is an element.
+</p></li></ul></section><section data-level="h2"><h2>Alternate XML Representation</h2><p>Can move <strong>atomic</strong> information into element attributes.
+</p><pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;ISO-8859-1&quot;?>
+&lt;person id=&quot;1234&quot;>
+  &lt;name>John Smith&lt;/name>
+  &lt;email>jsmith@mail.example.com&lt;/email>
+&lt;/person>
+</pre></section><section data-level="h2"><h2>Well-Formed vs Valid XML</h2><ul><li><p>If XML nesting structure syntax is correct, then it is said to
+    be <strong>well-formed</strong>.
+</p></li><li><p>No restriction on vocabulary (element names, attribute names) of
+    well-formed XML.
+</p></li><li><p>It is possible to restrict element and attribute names and their
+    permitted containment relationships using an external specification.
+    XML which meets such restrictions is said to be <strong>valid</strong>.  
+    Some alternatives for specifying the restrictions:
+</p><ul><li><p>Document Type Definitions (DTDs).
+</p></li><li><p>XML Schema.
+</p></li><li><p>RELAX NG.
+</p></li></ul></li></ul></section><section data-level="h2"><h2>XML Tradeoffs</h2><ul><li><p>Great for representing structured documents, may not be as well
+    suited for data.
+</p></li><li><p>Verbose.
+</p></li><li><p>Standards for representing links.
+</p></li><li><p>Not currently in favor as a web service representation.
+</p></li></ul></section><section data-level="h2"><h2>HTML</h2><ul><li><p>Unlike native JSON, HTML provides support for hypertext.
+</p></li><li><p>Usually not considered at all as a representation for web
+    services.
+</p></li><li><p>Current buzz around  <a href="https://htmx.org/">htmx</a> front-ends,
+    may leak into web services.
+</p></li></ul></section><section data-level="h2"><h2>Content Negotiation</h2><ul><li><p>Client can indicate what kind of representation it wants by using
+     a specific extension like <code>.xml</code> or <code>.json</code> in the URL as in
+</p><pre>     http://example.com/api/person.json?id=1234
+     http://example.com/api/person.xml?id=1234
+</pre><p>     and the server needs to honor these URLs.
+</p></li><li><p>Client can indicate its preferences using a special
+     <code>ACCEPT</code> header in its request:
+</p><pre>     GET /person?id=1234
+     ...
+     ACCEPT: application/json
+
+</pre></li></ul></section><section data-level="h2"><h2>HyperText As The Engine Of Application State</h2><ul><li><p>Acronym HATEOAS.
+</p></li><li><p>The state of an application is maintained in a document
+    (JSON, XML, HTML) returned to a client.  This client state
+    is often linked to server-side state using cookies or URLs.
+</p></li><li><p>The document contains links or forms.
+</p></li><li><p>Client transitions to a new state by following a link
+    or filling-in and submitting a form.
+</p></li><li><p>A browser application is a state machine with the browser
+    displaying a window into the current application state
+    and state transitions taken by following links or submitting
+    a form.
+</p></li></ul></section><section data-level="h2"><h2>HATEOAS for an E-Commerce Site</h2><p><img src="figs/ordering-states.png" height="800">
+</p></section><section data-level="h2"><h2>Handling Multiple Results</h2><p>A query may return 100s or 1000s of results.  Need to provide
+a way to scroll or page through results.  Can use offset or id
+based <strong>cursors</strong>.
+</p><ul><li><p><strong> Current Result(s)</strong>:
+    Use a field <code>self</code> or link with <code>rel</code> set to <code>self</code>. Example: <br>
+    <code class="hljs language-javascript">{ rel: 'self', href: 'http...?offset=15&amp;count=5' }</code>.
+</p></li><li><p><strong> Next Result(s) </strong>:
+    Use a field <code>next</code> or link with <code>rel</code> set to <code>next</code>.  Example: <br>
+    <code class="hljs language-javascript">{ rel: 'next', href: 'http...?offset=20&amp;count=5' }</code>
+</p></li><li><p><strong> Previous Result(s)</strong>:
+    Use a field <code>prev</code> or link with <code>rel</code> set to <code>prev</code>. Example: <br>
+    <code class="hljs language-javascript">{ rel: 'prev', href: 'http...?offset=10&amp;count=5' }</code>
+</p></li></ul></section><section data-level="h2"><h2>REST Evaluation</h2><ul><li><p>Problems with needing multiple requests.  For example, a
+    <code>GET</code> for a <code>user</code> may return a list of friend ID's, needing
+    multiple subsequent <code>GET</code> requests to get the names of
+    the friends.
+</p></li><li><p>Too much data returned.  So in the above example, when
+    <code>GET</code> is requested for each friend of a <code>user</code>, the
+    <code>GET</code> may return all information for the friend but only
+    the name is needed.
+</p><p>    Possible to request filtering of the returned information by using
+    query parameters.
+</p></li><li><p>HATEOAS has never caught on.  One problem is that the semantics of
+    link relations are not standardized so that programs can
+    understand what a link will do.  There are various attempts:
+    
+    <a href="https://www.iana.org/assignments/link-relations/link-relations.xhtml">IANA</a> collects relations defined by different standards;
+     <a href="https://schema.org/">schema.org</a> is an attempt to describe
+    structured data across multiple domains, motivation may be to
+    assist with Search Engine Optimization (SEO).
+</p></li><li><p>Current web services pay lip-service to REST, but are largely
+    RPC using JSON over HTTP.
+</p></li></ul></section><section data-level="h2"><h2>Open API</h2><p><a href="https://www.openapis.org/">Open API</a> is a specification for
+describing HTTP APIs.
+</p><ul><li><p>Allows specification using JSON or YAML files.
+</p></li><li><p>Wide variety of tools:
+</p><ul><li><p>Editors for creating spec files.
+</p></li><li><p>Parsers for checking spec files.
+</p></li><li><p>Libraries for creating servers and clients based on spec files.
+</p></li><li><p>Libraries for generating spec files from code (extremely
+       problematic, IMHO).
+</p></li></ul></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

@@ -1,0 +1,981 @@
+  		      P r o j e c t   3
+
+
+*Due*: Nov 22, before midnight
+
+*Important Reminder*: As per the course .<../../misc/academic-honesty/academic-honesty-policy.html> "Academic Honesty Statement",
+cheating of any kind will minimally result in your letter grade
+for the entire course being reduced by one level.
+
+This document first describes the aims of this project followed by a
+brief overview.  It then lists the requirements as explicitly as
+possible.  It describes the files with which you have been provided.
+Finally, it provides some hints as to how the project requirements can
+be met.
+
+
+
+			Aims
+			====
+
+The aims of this project are as follows:
+
+  + To expose you to the
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model>
+    "DOM API".
+    
+  + To use the
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch>
+    "fetch API".
+
+
+     
+			Requirements
+			============
+
+
+You must push a zip file to gradescope which unpacks into a `prj3-sol`
+directory.  Typing `npm ci` within that directory followed by `npm run build`
+should build a server for a chat application.  Once built, the command:
+
+.code(lang=sh)
+~~~
+$ ./dist/index.js config.mjs ~/cs444/projects/prj3/extras/chat-data.json
+~~~
+
+should start a server on `localhost` at port 2345.  Browsers connected
+to this port should get access to a chat application.
+
+The operation of the chat application is illustrated in this
+.<https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS>
+video.
+
+
+	     	 	 Provided Files
+			 ==============
+
+You are not being provided with a starting `prj3-sol` directory for
+this project.  Instead you will start with a solution to
+.<../prj2/prj2.html> "Project 2": either your solution or the official
+solution in .<../prj2-sol> prj2-sol.
+
+.=extras= Instead the .<extras> extras directory contains
+a `public` directory which will be copied into the `src`
+directory of your `prj3-sol` directory.  This directory
+contains the following files:
+
+  : .<extras/public/index.html?lang=html> public/index.html :
+    The HTML for the starting page of the chat application.
+    You should not need to modify this file.
+
+  : .<extras/public/chat.html?lang=html> public/chat.html :
+    The HTML for the main chat page of the application.
+    You should not need to modify this file.
+
+  : .<extras/public/chat.mjs?lang=js> public/chat.mjs :
+    A JavaScript module file for the application.  This
+    is largely empty.  You will be adding code to this file.
+
+  : .<extras/public/style.css?lang=css> public/style.css :
+    A stylesheet which provides minimal styling for the application.
+    You should not need to modify this file.
+
+  : .<extras/chat-data.json?lang=json> chat-data.json :
+    A data file for reproducing the examples shown in the video.
+
+
+			.=APIs= Browser APIs
+			====================
+
+It is a good idea to review some of the browser API's you will
+need for this project:
+
+			Fetch API
+			---------
+
+.=fetch= The
+.<https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API> fetch()
+API will be used in this project to access web services.
+The function call
+
+    ~~~
+    fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data)
+    })      
+    ~~~
+
+    is used to send an HTTP `method` request to `url` sending `data`
+    as JSON in the request body.  This can be used to call web
+    services as outlined by the following pseudo-code:
+    
+    ~~~
+    try {
+      const response =
+        await fetch(url, { method, headers, body });
+      const data = await response.json();
+      if (data has errors) {
+        return error result;
+      }
+      else {
+        return success result;
+      }
+    }
+    catch (err) {
+      return error result;
+    }
+    ~~~
+    
+
+			DOM API
+			-------
+
+To build HTML dynamically in the browser you may find some of the following
+APIs useful:
+
+
+  + .=querySelector=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector>
+    "el.querySelector(sel)": This returns the first element selected by
+    CSS selector `sel` within element `el`.
+
+  + .=querySelectorAll=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll>
+    "el.querySelectorAll(sel)": This returns a `NodeList` containing all
+    elements selected by CSS selector `sel` within element `el`. 
+
+    Note that `NodeList` is not a full-fledged JavaScript array.
+    Though it does allow iteration using `forEach()`, it does not
+    support array methods like `map()` and `join()`. A `nodeList` can
+    be converted into a full-fledged array by spreading it into an
+    array using `[...nodeList]`.
+  
+  + .=addEventListener=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener> addEventListener() can be used to add an event listener to a
+    target element.
+
+    The event listener (aka handler) will be called with an event `ev`
+    as its first argument.  It is important to distinguish between
+    `ev.currentTarget` and `ev.target` as they may not be the same.
+    The former refers to the element which registered the event,
+    whereas the latter refers to the element which initiated the event.
+
+    For example, assume that a `<button>` element contains a `<span>`
+    element and the `<button>` element registers a `click` event.  If
+    the user clicks on the contained `<span>` element, then `ev.target`
+    will reference the `<span>` element, whereas `ev.currentTarget`
+    will reference the `<button>` element.  This is important to keep
+    in mind if the event handler tries to extract some attributes from
+    the event target.  See this
+    .<https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling#target_and_currenttarget>
+    "MDN article".
+
+    It is also important to understand `this` within an event
+    handler.  If the handler is defined using an arrow function, then
+    as usual, `this` will be inherited from the context within which
+    it was defined.  OTOH, if the handler is defined using a
+    `function` keyword, then `this` will be always be set to
+    `ev.currentTarget`.
+
+    So if a handler defined as a regular class method needs to refer
+    to the instance of the class, then it will typically be necessary
+    to rebind `this` for those methods so that it will reference the
+    object instance rather than the DOM element which registered the
+    handler.  This often results in boilerplate like `this.handler =
+    this.handler.bind(this)` within the constructor.
+
+    OTOH, this boilerplate is not necessary if a handler is defined
+    using a class property initialized to a fat-arrow function since
+    fat-arrow functions inherit `this` from the surrounding context;
+    i.e. `this` will reference the object instance.
+
+    If the operation of an event handler requires information
+    other than the event, then possibilities include:
+
+      + If the information can be serialized into a string, then
+        the information can be set as an attribute of a DOM element
+	(typically, the `target` of the event).
+
+      + Can be captured in the closure for the event handler.  This should
+        be used when the information cannot be serialized into a DOM
+	attribute.
+
+        For example, the click handler for a link for scrolling
+        through the search results can capture the URL for the scroll
+        as part of its closure.
+
+    It is important to remember to call
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault>
+    ev.preventDefault() and
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation>
+    ev.stopPropagation() if necessary.
+
+  + .=innerHTML=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML>
+    innerHTML is a read/write property representing the serialization
+    of an element's children into HTML.  Note that assigning to this
+    property will dynamically parse the inserted HTML and insert the
+    results of the parse into the DOM.
+
+    In particular, assigning an empty string to the `innerHTML` property
+    of an element will clear out that element.
+
+  %%%
+
+  + .<https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent>
+    textContent allows accessing the text content of a DOM node and
+    its children.  Note that unlike `innerHTML`, assigning to
+    `textContent` does not parse the inserted content; this makes it a
+    much safer alternative to `innerHTML` avoiding
+    .<https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting>
+    "cross-site scripting attacks".
+
+  + .=FormData=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/FormData> "new
+    FormData(formElement)": This is convenient to collect all the data
+    from the widgets within the form-element `formElement`. It can be
+    converted into a plain JavaScript object using the provided
+    `getFormData()` utility function.
+
+  %%%
+
+  + .=createElement=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement>
+    createElement(tagName): Can be used to create an element.
+
+  + .=getAttribute=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute>
+    "el.getAttribute(name)": This can be used to retrieve attribute
+    "name" from element "el".
+
+  + .=setAttribute=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute>
+    "el.setAttribute(name, value)": This can be used to set attribute
+    "name" to "value" for element "el".
+
+  + .=classList= Every element has a
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/classList>
+    classList property which is convenient for manipulating the
+    classes associated with that element using its
+    .<https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/add>
+    add(),
+    .<https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/remove>
+    remove(),
+    .<https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/replace>
+    replace() and
+    .<https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/toggle>
+    toggle() methods.  Changing the classes for an element can be used to
+    change the styling associated via those classes for the element.
+    
+  + .=append=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/append>
+    "el.append(...elementOrText)": This can be used to append one-or-more
+    elements or text strings to the content of element `el`.
+
+  %%%
+  + .=replaceWith=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith>
+    "target.replaceWith(element)": This can be used to replace the
+    `target` element with `element`.  It can be useful to avoid flicker
+    when the `target` element has relatively small diffs with the
+    replacing `element`.
+  %%%
+  
+  %%%
+  + You may need to provide the proper types for DOM entities like
+    elements or events when TypeScript's type inference fails, or you
+    need the types when declaring the parameters to a function.  You
+    can start with
+    .<https://www.typescriptlang.org/docs/handbook/dom-manipulation.html>
+    "DOM Manipulation" chapter in
+    .<https://www.typescriptlang.org/docs/handbook/intro.html> "The
+    TypeScript Handbook", but the
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model>
+    "MDN DOM documentation" provides much of the details.
+
+      + All HTML elements have type
+        .<https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement>
+        HTMLElement, `<input>` elements have type
+        .<https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement>
+        HTMLInputElement and `<select>` elements have type
+        .<https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement>
+        HTMLSelectElement.
+
+      + There are also multiple
+        .<https://developer.mozilla.org/en-US/docs/Web/API/Event#interfaces_based_on_event>
+        "event types".
+
+      + You can also try to guess the type names as they have a
+        regular structure, but in the worst case you may need to refer
+        to the actual
+        .<https://github.com/microsoft/TypeScript/blob/main/src/lib/dom.generated.d.ts>
+        "DOM type definitions".
+  %%%
+     
+
+
+  %%%  
+  + .=cloneNode=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode>
+    "el.cloneNode(true)" will return a deep clone of element `el`.
+    The cloned element can then be inserted into the DOM.
+
+  + .=visibility=
+    .<https://developer.mozilla.org/en-US/docs/Web/CSS/visibility>
+    "Visibility":
+    `el.style.visibility = 'hidden'` can be used to hide element `el`
+    and `el.style.visibility = 'visible'` can be used to show it.
+  %%%
+
+Some of the provided code provides simple wrappers around some of
+the above APIs:
+
+  + The `makeElement()` function provided in
+    .<./extras/public/chat.mjs?lang=js#:~:text=makeElement>
+    public/chat.mjs implements a wrapper around
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement>
+    createElement() and
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute>
+    setAttribute(), making it easy to create an element with an
+    initial set of attributes and children.
+
+  %%%
+
+  + The `getFormData()` function provided in
+    .<./prj3-sol/src/lib/utils.ts?lang=ts#:~:text=getFormData> utils.ts uses `FormData`
+    to convert widget values from a form to a `Record<string, string>`
+    object.
+
+  + The `setVisibility()` function provided in
+    .<./prj3-sol/src/lib/app.ts?lang=ts#:~:text=setVisibility> app.ts uses CSS class styles
+    to change the visibity of an HTML element.
+  
+  + .=prepend=
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend>
+    "el.prepend(...elementOrText)": The can be used to prepend one-or-more
+    elements or text strings to the content of element `el`.
+
+  %%%
+
+
+
+     	       	       URL
+		       ---
+
+.=url= The .<https://developer.mozilla.org/en-US/docs/Web/API/URL> URL
+API provides an easy way to build properly escaped URLs.  Of
+particular interest is the
+.<https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams>
+searchParams property which can be used to access query parameters or
+build up properly escaped query parameters.
+
+Note that the URL for the current document specified by
+.<https://developer.mozilla.org/en-US/docs/Web/API/Location>
+"document.location" supports the URL interface.
+
+.=searchParams= The usage will be something like
+
+~~~
+const searchParams = document.location.searchParams;
+// get value of query parameter 'param1'
+const param1 = searchParams.get('param1'); 
+
+// add parameters to
+const someUrl = ...;
+const qParamName = ...;
+const qParamValue = ...;
+someUrl.searchParams.set(qParamName, qParamValue);
+//someUrl.href contains properly escaped URL with ?qParamName=qParamValue
+~~~
+
+Instead of
+.<https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/set>
+".set()" which clears out any previous values for `qParamName`, you can
+use
+.<https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/append>
+".append()" which appends `qParamValue` to any previous values for
+`qParamName`.  This can be useful for setting up `qParamName` with
+multiple values.
+
+%%%
+    		     Parcel Bundler
+		     ==============
+
+This project will use the .<https://parceljs.org/> parcel bundler to
+bundle multiple JavaScript, HTML and CSS files together and serve them
+to the browser in a single bundle.  Parcel is pointed to the root of
+an app like an `index.html` page and bundles together all direct and
+indirect dependencies.  It also provides a development server with
+.<https://parceljs.org/features/development/#hot-reloading> "Hot
+Module Replacement" HMR which makes the development experience
+reasonably pleasant.
+
+Parcel's HMR is not 100% reliable.  If you are getting behavior which
+does not make sense, it is probably a good idea to stop the parcel
+server, remove the `dist`, `target` and `.parcel-cache` directories
+and restart with a clean slate.  You can do this easily by using `npm
+run clean`.
+
+If you have syntax errors in your code, the browser displays the
+errors on a black background. Again, if those errors don't make sense,
+it is a good idea to try a clean restart of the parcel server to see
+if they disappear.
+%%%
+
+
+
+			Errors
+			======
+
+You will be handling errors as in your previous projects, but a few
+points are worth making:
+
+  + The web services will return errors using error-envelopes as
+    documented in .<../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts>
+    response-envelopes.ts.  These errors can be detected by
+    checking whether the response has an `errors` property.  
+
+  + When a function detected an error in an earlier project, it simply
+    passed the buck by returning the error to its caller.  However,
+    this project is where the buck-passing stops. When any errors are
+    detected at the GUI level, they must be displayed in the GUI.
+
+
+	Transmitting Chat Messages from Browser to Browser
+	==================================================
+
+When a browser posts a chat message it will do so using the
+.<../prj2/prj2.html#make-msg> "Make Chat-Message" web service
+from the previous project.  This handler will implement additional
+functionality to emit an event on a nodejs .<https://nodejs.org/en/learn/asynchronous-work/the-nodejs-event-emitter> EventEmitter which will act as
+an event bus for chat events.
+
+When a browser is displaying a page for a particular chat-room, it
+will open a persistent
+.<https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events>
+"Server-Sent Events (SSE)" `event-stream` connection to the server.
+The server end-point for the SSE connection will be set up to listen
+to the previously created event bus.  When an event is received on
+the event bus, it will stream the corresponding message over all
+extant SSE connections.
+
+The following figure shows how a message is transmitted from browser
+to browser.
+
+.image(src="figs/msg-flow.svg", width=800)
+
+It shows two browsers open for chat-room `js`, with `Browser 1` having
+user `sue` and `Browser 2` having user `joe`.  When the chat-pages
+were first loaded into the browsers, both of them made persistent SSE
+connections to `/api/chats/js`.  This means that those connections
+are already open when the following sequence of events occur
+after user `sue` types a `hello` message into `Browser 1`:
+
+  # Browser 1 `POST`s a new message `hello` to `/api/chat-msgs`.
+
+  # In response to the `POST`, the "Make Chat-Message" handler
+    emits a `js` event on the event bus (in addition
+    to adding the message to the database via the model).
+
+  # The event bus broadcasts the event to all listeners; specifically
+    the SSE handlers which are listening for `js` events.
+
+  # The SSE handlers stream the event data back to the browsers
+    via the persistent SSE connections.
+
+  # Each browser receives the event data on the SSE connection
+    and adds the corresponding formatted message to the
+    `#chat-msgs` element on the page.
+
+   
+
+
+			.=hints= Hints
+			==============
+
+The following points are worth noting:
+
+  + As in your earlier projects, `tsc` puts its JavaScript code in
+    the `dist` directory.  Since this directory contains only generated
+    code, it can safely be deleted and should not be submitted along
+    with the source code for the project.
+
+  + The client side code is simple enough that we can write it in
+    JavaScript rather than TypeScript.
+
+  + We are not using a bundler but merely copying over files from the
+    `public` directory.  This makes the building simpler, but does
+    have some disadvantages when using the chrome debugger.
+
+  %%%
+
+  + When you ask the DOM for an element using methods like
+    .<#querySelector> querySelector(), TypeScript believes
+    that the call may fail returning a `null` if the element
+    does not exist.  If you are sure that the element must
+    exist, you can let TypeScript know by adding a non-`null`
+    assertion to the call using a postfix `!` operator as
+    in `document.querySelector('sectionId')!`.
+
+  + It is important that you simply expand on the skeleton provided in
+    the provided .<prj3-sol/src/statics/index.html?lang=html>
+    index.html file, respecting its structure.  This will ensure
+    proper styling.  You should also use the specified `data-*`
+    attributes for all data elements, facilitating possible automated
+    testing.
+
+  %%%
+
+  + Since this project will be consuming the results from
+    .<../prj2/prj2.html> "Project 2 Web Services", review Project 2's
+    .<../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts>
+    "response envelopes".
+
+  + .=cleanup= When writing an event handler for an event `ev`, it is
+    necessary that you take action to set up the proper context for
+    that event.
+
+      + If the event has an undesired default action then you
+        must use `ev.preventDefault()` to prevent the default action.
+
+      + Use `ev.stopPropagation()` to prevent the event from bubbling.
+
+      + You should always clear out all errors from the previous
+        event.  You can do this by calling the provided
+        .<extras/public/chat.mjs?lang=js#:~:text=clearErrors>
+        clearErrors() method.
+
+      %%%
+      # If an event is going to replace the contents an HTML element,
+        then either use .<#replaceWith> ".replaceWith()" or ensure that
+        its container is first cleared out by setting its `.innerHTML`
+        property to `''` followed by an .<#append> ".append()".
+      %%%
+
+  + If you have not used the chrome debugger in earlier projects, make
+    sure you use it for this project as it is very convenient
+    to use and extremely useful.  Fire it up using `F12`:
+
+      + Use the `Sources` tab to trace your source code with breakpoints.
+
+      + Use the `Console` tab to look at error or `console.log()`
+        tracing messages.
+
+      + Use the `Elements` tab to view the generated dynamic HTML.
+
+      + Use the `Network` tab to check the result of web service
+        requests.
+
+    %%%
+    Since your server does not serve files from the `src` directory,
+    you should add your `prj3-sol` directory to your chrome debugger
+    workspace.  Click on the gear icon in your debugger window and
+    then choose `Workspace` and then add in your `prj3-sol` folder.
+    %%%
+
+The following steps are not prescriptive in that you may choose to
+ignore them as long as you meet all project requirements.
+
+  # Review .<../../slides/browser-tech/browser-tech.html> "all the
+    material" covered in class.
+
+  # Read the project requirements thoroughly.  Look at the
+    .<https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS>
+    video to make sure you understand the necessary behavior.
+
+    Glance through the docs for the browser APIs .<#APIs> "linked earlier"
+    in this document.
+
+  # Decide on whether you want to start with your solution or the
+    official solution to .<../prj2/prj2.html> "Project 2".
+
+  # Make sure that your copy of the `cs444` course repository is
+    up-to-date:
+
+    .code(lang=sh)
+    ~~~
+    $ cd ~/cs444
+    $ git pull
+    ~~~
+
+  # Set up your `prj3-sol` directory as a copy of a solution directory
+    for  .<../prj2/prj2.html> "Project 2".  If using your solution:
+
+    .code(lang=sh)
+    ~~~
+    $ cd ~/i444/submit
+    $ cp -pr prj2-sol prj3-sol
+    ~~~
+
+    If using the official solution:
+
+    .code(lang=sh)
+    ~~~
+    $ cd ~/i444/submit
+    $ cp -pr ~/cs444/projects/prj2-sol prj3-sol
+    ~~~
+
+    You will be making minor changes to `package.json` and
+    `tsconfig.json`, and more substantial changes to
+    `src/lib/chat-ws.ts`.  All other files should not be changed.
+
+  # Copy over the provided `public` directory to your `src` directory:
+
+    .code(lang=sh)
+    ~~~
+    $ cd ~/i444/submit/prj3-sol
+    $ cp -pr ~/cs444/projects/prj3/extras/public src
+    ~~~
+
+    You will be making major changes to the copied `public/chat.mjs`
+    file.
+
+  # Modify your `package.json`:
+
+      # Change the `name` entry to `prj3-sol`.
+
+      # Change the entry for the `postbuild` script to:
+
+        .code(lang=json)
+        ~~~
+    	"postbuild": "shx test -e dist/index.js && shx chmod a+x dist/index.js || true; shx cp src/public/*.{css,html} dist/public",
+    	~~~
+
+        The additional action ensures that all `.html` and `.css`
+        files will be copied from your `src/public` directory to the
+        target `dist/public` directory.
+
+  # Install locked dependencies using `npm ci`.
+
+  # Modify your `tsconfig.json` by removing the line for `sourceMap`.
+
+    [This avoids problems when using the Chrome debugger on client
+    code, but introduces problems when using the Chrome debugger
+    on server code.  We are making this change since this project
+    requires more client code than server code.]
+    
+  # Set up additional imports in your `src/lib/chat-ws.ts`:
+
+    .code(lang=ts)
+    ~~~
+    import { EventEmitter} from 'node:events';
+    import Path from 'node:path';
+    import { fileURLToPath } from 'node:url';
+    ~~~
+
+    `EventEmitter` will  be used to set up the event bus for chat-events.
+    `Path` and `fileURLToPath` will be used in the next step.
+
+  # Instruct express to serve static files from the `public` directory.
+    Specifically, add in the following lines after the `cors` route in
+    the `setupRoutes()` function in `src/lib/chat-ws.ts`:
+
+    .code(lang=ts)
+    ~~~ 
+    const __filename =
+      fileURLToPath(import.meta.url);
+    const __dirname = Path.dirname(__filename);
+    app.use(Express.static(Path.join(__dirname, '../public')));
+    ~~~
+
+    The first line converts the URL of the current module (given by
+    `import.meta.url`) to an absolute path.  The second line extracts
+    the absolute directory path from it (the reason for the relatively
+    unusual names `__filename` and `__pathname` is that those are the
+    names used by the commonjs module system).
+
+    The third line builds the path to the `public` directory by using
+    the relative `../public` path and instructs express to use that
+    directory to serve any unresolved paths.
+
+
+  # You should now be able to run the project:
+
+      # In one terminal, run `npm run build` followed by `npm run
+        watch` within your `prj3-sol` directory.
+
+          + The first command compiles your project and copies over
+  	    `*.{html,css}` files to the `dist` directory.
+
+	  + The second command runs `tsc` with a `watch` option for
+            automated recompiles whenever any files within `src` which
+            are tracked by tsc change.
+
+            Unfortunately, the `*.{css.html}` files are not tracked by
+            tsc and you will need to manually rebuild if you change
+            them.  This should not be an issue for this project as you
+            should not be changing those files.
+
+      # In another terminal run the command to start your server:
+
+      .code(lang=sh)
+      ~~~
+      $ node --watch ./dist/index.js config.mjs \
+             ~/cs444/projects/prj3/extras/chat-data.json
+      ~~~
+
+      Running node with the `--watch` option should have your server
+      restart whenever any `dist` files change.
+
+    You should then see a page containing the application GUI if you
+    point your browser to .<https://localhost:2345> "" and click
+    through any security warnings.
+
+    Examine the source of the displayed page (you can use either the
+    "View page source" item from the right-click menu, or the
+    "Elements" tab from the `F12` chrome debugger, or look at
+    `public/index.html` using your editor.  You will see that the page
+    contains a simple HTML form containing two select widgets.  Note
+    in particular, that the `method` for the `form` element is set to
+    `GET` and `action` set to `/chat.html`. That means that the page
+    will submit to `chat.html` with the values of the form widget
+    submitted as query parameters.
+
+    If you select a chat-name and room-name and then click the "Chat"
+    button, you should see the main `chat` page served as `chat.html`.
+    In particular, note the the `chatName` and `roomName` query
+    parameters in the URL bar.
+
+    The contents will be largely empty.  Examine its source.  Note that
+    it imports `chat.mjs`.
+
+  # Open your copy of `public/chat.mjs` in your editor.  Briefly scan
+    the provided code.  In particular, keep `makeElement()` in mind
+    when you need to create HTML elements.
+
+    Set up a listener for the `DOMContentLoaded` event.  Specifically,
+    define a function `setup` which simply logs some message to the
+    console and trigger this function on `DOMContentLoaded`.
+
+    .code(lang=ts)
+    ~~~
+    document.addEventListener('DOMContentLoaded', setup);
+    ~~~
+
+    Refresh the page in your browser and verify that you do see your
+    message on the browser `F12` console.
+
+  # Now modify your `setup()` function to extract the `chatName` and
+    `roomName` query parameters from the `document.location` as
+    suggested in the earlier .<#url> "URL section".  Verify using
+    the Chrome debugger by adding a breakpoint after the extraction
+    and  then viewing the extracted values within the debugger.
+
+  # Use the .<#fetch> "Fetch API" to write a function which when given
+    a method, URL and optional body for a web service from your
+    previous project, will use the specified method to access the web
+    service at the specified URL with the specified body, parse the
+    response as JSON and return the resulting object.  Ignore errors
+    for now.
+
+    Use this function to use the
+    .<../prj2/prj2.html#get-room-by-query> "Get Chat Room by Query"
+    web service to fetch all the information for the `roomName` query
+    parameter.  
+
+  # Use the room information to populate the heading on the page.
+    Specifically, use .<#querySelector> document.querySelector() to
+    access the `#chat-heading` element and set its .<#innerHTML> ".innerHTML"
+    property to the room's `descr`.
+
+  # Use your fetch function to fetch information for the `chatName`
+    query parameter user using the
+    .<../prj2/prj2.html#get-user-by-query> "Get User by Query" web
+    service.  Use the returned information to populate the
+    `#userHeading` element.  Note that in this case, use the
+    .<#append> ".append()" method on the element to append the users
+    `firstName` and `lastName` to the existing static `User:` content.
+
+  # Repeat for the .<../prj2/prj2.html#find-msgs> "Find Chat-Messages" web
+    service to retrieve upto `MAX_MSGS` messages.  Use the provided
+    `makeElement()` function to format each retrieved message `m`
+    in a paragraph in the format
+
+    ```
+    <p><span class="chat-name">m.chatName</span>m.msg</p>
+    ```
+
+    Then .<#append> ".append()" the formatted messages to
+    `#chat-msgs`.
+
+    Note that the web services will return the messages in decreasing
+    chronological order but they should be displayed in increasing
+    chronological order.
+
+  # At this point, it appears that we are ready to start setting up
+    the essential chat functionality.  However, we should first set
+    up error handling.
+
+    The only errors in this project would be those detected by
+    web services.  Hence modify your fetch function to handle errors.
+
+    The response should be a
+    .<../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts> "response
+    envelope".  By looking at the response envelope types, it is clear
+    that an error envelope must have an `.errors` property.  If one is
+    present, then for each error `err` in `errors`, add a `li` element
+    containing `err.message` to the `#errors` element.
+
+    Change the return type of your fetch function to distinguish
+    between sucess and error and make sure that all calls to the
+    fetch function handle both possibilities.
+
+    We do not want errors to accumulate in `#errors`.  Hence add a
+    call to the provided `clearErrors()` whenever your fetch function
+    is being called.  
+
+    Verify your error handling by modifying your code to make fetch
+    requests to an incorrect URL or using an incorrect parameter.
+
+  # Now set up a handler for the `Enter` key on the `#msg` `<textarea>`
+    element `msgElement` to `POST` the message to the
+    .<../prj2/prj2.html#make-msg> "Make Chat-Message" service.
+    Something like:
+
+    .code(lang=js)
+    ~~~
+    const chatName = ...;
+    const roomName = ...;
+    msgElement.addEventListener('keyup', async ev => {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        const msg = msgElement.value.trim();
+      	if (msg) {
+	  //POST msg to web-service
+	  msgElement.value = '';  //clear out the <textarea> element
+	}
+    }
+    ~~~
+
+    Verify that hitting `Enter` within the `<textarea>` does indeed
+    add the message to the server.  You can do this by refreshing the
+    chat page (you should see your newly added message as the last
+    message for the chat-room).
+
+  # Create an event bus for chat events on the server by adding an
+    event emitter to your application context.  Specifically, in
+    the `serve()` function within your `src/lib/chat-ws.ts` add
+    in a line:
+
+    .code(lang=ts)
+    ~~~
+    app.locals.chatEvent = new EventEmitter();
+    ~~~
+
+    Now modify the handler for the "Make Chat-Message" service
+    to emit an event on the event bus.  Specifically, extract
+    the `chatName`, `roomName` and `msg` from the request body
+    and then emit a `roomName` event using:
+
+    .code(lang=ts)
+    ~~~
+    app.locals.chatEvent.emit(roomName, { chatName, msg });
+    ~~~
+
+    Define a type for the emitted messages:
+
+    .code(lang=ts)
+    ~~~
+    type PostedChatMsg = {
+      chatName: string;
+      msg: string;
+    };
+    ~~~
+    
+
+  # Add an SSE endpoint to your web service routes which can be used
+    by clients to subscribe to events for a particular chat-room.
+
+    Specifically, add the following route in the `setupRoutes()` function
+    in your `src/lib/chat-ws.ts`:
+
+    .code(lang=ts)
+    ~~~
+    app.get(`${base}/chats/:roomName`, doGetChats(app));
+    ~~~
+
+    Then add in a `doGetChats()` function to generate the handler.
+    This should be similar to the other handler-generating functions,
+    but should result in the connection remaining open so that chat
+    events can be sent to interested client using a
+    `text/event-stream`.  This can be achieved by sending back
+    suitable headers:
+
+    .code(lang=ts)
+    ~~~
+    res.set('Content-Type', 'text/event-stream')
+     .set('Cache-Control', 'no-cache')
+     .set('Transfer-Encoding', 'Identity')
+     .set('Connection', 'keep-alive');
+    ~~~
+
+    Note that there is no `res.send()` or `res.json()` as we want to
+    keep the connection open and those methods would terminate the connection.
+
+    Define a handler for emitted events:
+      
+    .code(lang=ts)
+    ~~~
+    const outMsg = (msg: PostedChatMsg) => {
+      const json = JSON.stringify(msg);
+      res.write(`data: ${json}\n\n`);
+    }
+    ~~~
+
+    Note that the `res.write()` will write out the event on `res` while
+    keeping `res` open.
+
+    Finally, hook up the event handler to the event bus:
+
+    .code(lang=ts)
+    ~~~
+    app.locals.chatEvent.on(roomName, outMsg);
+    ~~~
+
+  # In your client `public/chat.mjs`, create a
+    function which sets up a listener for `roomName` messages from the
+    preceding SSE endpoint.
+
+    .code(lang=js)
+    ~~~
+    const url = `/api/chats/${roomName}`;
+    const evtSource = new EventSource(url);
+    const evtSourceHandler = ev => {
+      const msgData = JSON.parse(ev.data);  //should be of type PostedChatMsg
+      //append formatted msgData to #chat-msgs
+    };
+    evtSource.onmessage = evtSourceHandler;
+    evtSource.onerror = e => console.error(e);
+    ~~~
+
+    Call the above function as part of the `setup()` for `roomName`.
+
+  # You should now be able to test the basic chat functionality.
+
+  # Ensure that `#chat-msgs` is not displaying more than `MAX_MSGS`
+    messages.  Specifically, use its
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount>
+    ".childElementCount" property to determine the current number of
+    messages.  If the `MAX_MSGS` limit will be exceeded, use its
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild>
+    ".removeChild()" method to remove its
+    .<https://developer.mozilla.org/en-US/docs/Web/API/Node/firstChild>
+    ".firstChild" (corresponding to the oldest message).
+
+
+  # At this point, you should be done.  Test thoroughly.  Point
+    multiple browsers to your chat application and test as in
+    the .<https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS>
+    "provided video".
+    
+  # Iterate until you meet all requirements. 
+
+  # Use the .<../working/working.html#complete> "generic instructions"
+    to complete and submit your project.
+
+
+
+    

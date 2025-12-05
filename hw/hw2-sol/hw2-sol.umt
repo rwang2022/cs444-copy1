@@ -1,0 +1,502 @@
+		      H o m e w o r k   2    S o l u t i o n
+
+*Due*: 10/16 before midnight;				*Max. Points*: 100 .;
+*No late submissions*
+
+To be turned in as a *single PDF* via submission link on gradescope.
+Specifically, when you access the submission link on gradescope, you
+will need to upload a single PDF and indicate the page within your
+upload where your answer to each question is located.
+
+*Important Reminder*: As per the course
+.<../../misc/academic-honesty/academic-honesty-policy.html>
+"Academic Honesty Policy", cheating of any kind will minimally
+result in your letter grade for the entire course being reduced by one
+level.
+
+*Please justify all answers*.
+
+*It may be the case that some questions cannot be answered as
+ requested.*
+
+
+  # Many websites need to support multiple languages. Such
+    .<https://en.wikipedia.org/wiki/Internationalization_and_localization>
+    internationalization (i18n) requirements can be supported by
+    having separate message files per language:
+    
+
+    .code(lang=ts)
+    ~~~
+    //in file msgs_en_us.mjs
+    const MSGS = {
+      ...
+      'msg.hello': 'Hello',
+      ...
+    };
+    export default MSGS;
+    ~~~
+
+
+    .code(lang=ts)
+    ~~~
+    //in file msgs_fr_ca.mjs
+    const MSGS = {
+      ...
+      'msg.hello': 'Bonjour',
+      ...
+    };
+
+    export default MSGS;
+    ~~~
+
+    During early development, a developer may hardcode the use of US
+    English messages:
+
+    ~~~
+    import MSGS from 'msgs_en_us';
+
+    console.log(MSGS['msg.hello']); //hello
+    ~~~
+
+    A large website may support tens of locales with a separate
+    message table for each locale.  Since such a table may have tens
+    of thousands of messages, it would be wasteful to upload tables
+    for all possible locales to a browser.  So once the code in a
+    browser has determined the user's locale as some `localeStr`
+    like `en_us` or `fr_ca`, it should `import` only the table for
+    that specific locale.
+
+    Show the code for importing only the module for `localeStr`.
+    "5-points"
+
+    Since the locale is not known until runtime, the browser code
+    will need to use a dynamic `import`, something like:
+
+    .code(lang=js)
+    ~~~
+    const MSGS = (await import(`msgs_${localeStr}`)).default;
+    ~~~
+
+  # A website depends on an external service accessed using an `async`
+    function `getService()`.  To facilitate development, a developer
+    uses a local instance of that service running on their laptop.
+    This results in a great .<https://microsoft.github.io/code-with-engineering-playbook/developer-experience/> dev-ex, but at some point the developer
+    would like to experience a more realistic
+    .<https://en.wikipedia.org/wiki/User_experience> UX by adding
+    random delays to the locally running service.
+
+    Show code which will wrap `getService()` within a random
+    parameterizable time delay. "15-points"
+
+    The runnable code in .<code/delay-fn-call.mjs?lang=js>
+    delay-fn-call.mjs provides a general delaying wrapper function:
+
+    .include("code/delay-fn-call.mjs")
+
+    The wrapper function immediately returns a `Promise` whose
+    executor function creates a timer.  When the timer goes off,
+    it `resolve`'s the promise with the result of calling
+    the service function.
+
+    The execution is shown in the following log:
+
+    with log:
+
+    ```
+    ./delay-fn-call.mjs 
+    calling first  @  5:42:13 PM
+    service(first)  @  5:42:18 PM
+    first returned
+    calling again  @  5:42:18 PM
+    service(again)  @  5:42:19 PM
+    again returned
+    $
+    ```
+
+  # Critique and fix the following code (where the specs should be
+    obvious from the function names):
+
+    .code(lang=js)
+    ~~~
+    //no problem here
+    async function getImage(imgUrl) { ... }
+
+    async function getAllImages(imgUrls) {
+      return await imgUrls.map(async u => await getImage(u));
+    }
+    ~~~
+
+    Besides correctness, performance is also important. "10-points"
+
+    The problem with the implementation of `getAllImages()` is
+    that `map()` will not return a `Promise`, so the first `await`
+    in `getAllImages()` is largely useless.  The functions mapped
+    over do return promises, so that the `getAllImages()` function
+    will return an array of *pending* promises.
+
+    This is easy to see by using the following simulation of
+    `getImage()` using a `setTimeout()`:
+
+    .include("code/get-images.mjs", begin=".1.", end=".2.")
+
+    Using the provided function, we get the output:
+
+    ```
+    'FETCH using getAllImages()'
+    'GOT '
+    [ Promise { <pending> }, Promise { <pending> }, Promise { <pending> } ]
+    9:05:51 PM
+    'fetching image-1'
+    9:05:51 PM
+    'fetching image-2'
+    9:05:51 PM
+    'fetching image-3'
+    ```
+
+    We see that the `getAllImages()` function did indeed return with
+    an array of pending promises.  The images were indeed subsequently
+    fetched, but were never seen by the `getAllImages()` function
+    which had already completed.
+
+    An attempt to fix this uses a `for` loop to ensure that
+    we wait for each image to be fetched before returning:
+
+    .include("code/get-images.mjs", begin=".3.", end=".4.")
+
+    with output:
+
+    ```
+    'FETCH using getAllImagesLoop()'
+    9:10:10 PM
+    'fetching image-1'
+    9:10:12 PM
+    'fetching image-2'
+    9:10:14 PM
+    'fetching image-3'
+    'GOT '
+    [ 'fetched image-1', 'fetched image-2', 'fetched image-3' ]
+    ```
+
+    In this case we see that our program is working correctly with
+    `getAllImagesLoop()` not returning until all the images have
+    been fetched. However, the timestamps show that the images
+    were fetched sequentially.
+
+    Since the image URLs are independent, we could get better
+    performance by fetching them in parallel.
+
+    A solution which is both correct and does the fetches
+    in parallel is a small modification of our original
+    functions which uses `Promise.all` to do all the
+    fetches in parallel.
+
+    .include("code/get-images.mjs", begin=".4.", end=".5.")
+
+    with log:
+
+    ```
+    'FETCH using getAllImagesPromiseAll()'
+    9:15:05 PM
+    'fetching image-1'
+    9:15:05 PM
+    'fetching image-2'
+    9:15:05 PM
+    'fetching image-3'
+    'GOT '
+    [ 'fetched image-1', 'fetched image-2', 'fetched image-3' ]
+    ```
+
+    We see the images being fetched in parallel. Note also
+    that since `getAllImagesPromiseAll()` does not use
+    `await` directly, we declare it without `async`.  We can however
+    call it using `await` since the function is already set up
+    to return a `Promise`.
+
+  # A novice programmer is asked to fix a bug in a JavaScript
+    codebase.  While fixing the bug, they notice some anonymous
+    functions defined using the `function` keyword and other anonymous
+    functions defined using the fat-arrow `=>`.  They prefer the
+    pleasanter syntax of the fat-arrow function, and having just read
+    a recent blog post on "Code Consistency", they decide to replace
+    all functions defined using `function` with functions defined
+    using fat-arrow.  Why did they just break the codebase?
+    "5-points"
+
+    The problem is that there are differences between functions
+    implemented using the `function` keyword and one implemented
+    using fat-arrow `=>`.
+
+      + The treatment of `this`  is different.
+
+      + The `arguments` pseudo-variable can be used within
+        a function declared using `function` but does not have
+	special meaning within a fat-arrow function.
+
+    So casually changing all `function` functions to fat-arrow
+    functions is very likely to break the codebase.
+
+  # A legacy library has a large set of asynchronous functions all of
+    which take a callback as their last argument:
+
+    Pseudo TS syntax:
+
+    ~~~
+    function someLegacyFn(
+      ...someArgs,
+      callBackFn: (succ: any, error: any) => void)
+    {
+      //do some async operation; if operation fails call
+      //callBackFn with a non-null error value; otherwise
+      //call callBackFn with success value as succ.
+      ...
+    }
+    ~~~
+
+    Show code for a function `makeAsyncAwait(Fn)` which takes a legacy
+    function `Fn` and returns a function which can be called using
+    modern `async` / `await` syntax. "10-points"
+
+    The specs for this function are very similar to the specs
+    for node's .<https://nodejs.org/dist/latest-v8.x/docs/api/util.html#util_util_promisify_original> util.promisify().  In fact, `promisify()` is
+    arguably a better name, but I wanted you to see the resemblance
+    for yourselves.
+
+    A possible implementation:
+
+    .code(lang=js)
+    ~~~
+    makeAsyncAwait(fn) {
+      return (...args) => {
+	return new Promise((resolve, reject) => {
+	  //call fn with our own callback
+	  fn(...args, (succ, err) => {
+	    if (err) {
+	      reject(err);
+	    }
+	    else {
+	      resolve(succ);
+	    }
+	  });
+	}
+      };
+    }
+    ~~~
+
+
+  # What code would you add at the line `add code here` to make
+    the rest of the code work with the output shown? "5-points"
+
+    .code(lang=js)
+    ~~~
+    > obj1 = { a: 22 }
+    { a: 22 }
+    > obj2 = { a: 33 }
+    { a: 33 }
+    // add code here
+    > obj1.f()
+    33
+    > f = obj1.f
+    //output not shown    
+    > f()
+    33
+    > obj2.a = 44
+    44
+    > obj1.f()
+    44
+    > f()
+    44
+    ~~~
+
+    Define `f()` as a bound function bound to `obj2`.
+
+    .code(lang=js)
+    ~~~
+    > f = (function () { return this.a; }).bind(obj2)
+    [Function: bound ]
+    > obj1.f = f
+    [Function: bound ]
+    ~~~
+
+  # In JavaScript, a common error is to forget to call an `async` function
+    using an `await`, as illustrated in the following REPL log:
+
+    .code(lang=js)
+    ~~~
+    > async function f() { return { fn: () => 22 }; }
+    undefined
+    > (await f()).fn()  //correct call
+    22
+    > f().fn()          //incorrect call
+    Uncaught TypeError: f(...).fn is not a function
+    >    
+    ~~~
+
+    Why is this kind of error less likely in a TypeScript
+    program? "5-points"
+
+    Since TypeScript knows that an `async` function will always
+    return a promise, it can produce a type error at compile
+    time specifying that a `Promise` does not have a `fn`
+    property.  This would avoid the irritating runtime error.
+
+  # An `async` function `asyncFn()` calls a synchronous function
+    `syncFn()` with an unnecessary await in front of it.
+
+    .code(lang=js)
+    ~~~
+    function syncFn() { return 22; }
+
+    async function asyncFn() {
+      //some other code which really needs await
+      const v = await syncFn();
+      return v;
+    }
+    ~~~
+
+    How does the unnecessary `await` affect the operation of the
+    program? "10-points"
+
+    This will affect the control flow of the program.  Specifically,
+    when control reaches `await syncFn()` the call will be suspended and
+    it will not be called until the rest of the code has
+    completed (``"run-to-completion").  If the `await` is omitted,
+    then the `syncFn()` will not be suspended.
+
+    This difference in behavior is illustrated by running
+    the .<code/await-on-sync.mjs?lang=js> await-on-sync.mjs
+    program.
+
+    .include("code/await-on-sync.mjs", begin=".1.")
+
+    When run without any arguments, it will run
+    an instrumented version of the provided `asyncFn()`
+    with the log shown below:
+
+    ```
+    async function entry
+    exiting main
+    async function exit
+    main: async function returned 22
+    ```
+    
+    When run with one-or-more arguments, it runs
+    `asyncFnNoAwait()` where `syncFn()` is called without
+    an `await` with log shown below:
+
+    ```
+    async function entry
+    async function exit
+    exiting main
+    main: async function returned 22
+    ```
+
+    The different log shows that removing the unnecessary
+    `await` does remove the suspension of `syncFn()`.
+
+  # Write a function .~fact(n)~ which can be used as in
+
+    ~~~
+    for (f of fact(6)) console.log(f);
+    ~~~
+
+    to print out successive factorials 1, 2, 6, 24, 120, 720.
+    The return value of `fact()` is not allowed to be a collection
+    type like an array, `Set` or `Map` "10-points"
+
+    Use generators:
+
+    ~~~
+    function* fact(n) {
+      let f = 1;
+      for (i = 1; i <= n; i++) { f *= i; yield f; }
+    }
+    ~~~
+
+  # Assuming no earlier variable declarations:
+
+    ~~~
+    x = 1;
+    obj1 = { x: 2, f: function() { return this.x; } }
+    obj2 = { x: 3, f: function() { return this.x; } }
+    f = obj1.f.bind(obj2);
+    console.log(obj1.f() - obj2.f() + f());
+    ~~~
+
+    Explain why the output of the above JavaScript code when run in
+    non-strict mode is 2.  "10-points"
+
+    The call to `obj1.f()` has `this` set to `obj1`; hence it will
+    return `obj1.x` which is 2. The call to `obj2.f()` has `this` set
+    to `obj2`; hence it will return `obj2.x` which is 3.  Finally,
+    the `f()` call has `this` bound to `obj2`, so it will return
+    `obj2.x` which is 3.  Hence the value printed will be `2 - 3 + 3`
+    which is `2`.
+
+  # Discuss the validity of the following statements. "15-points"
+
+      # `this` for a fat-arrow function can be changed using `apply()`.
+
+      # In modern JavaScript, having both `call()` and `apply()` are
+        redundant; i.e. each one can be implemented in terms of the
+        other.
+
+      # It is impossible to wrap an asynchronous function within
+        a synchronous function.
+
+      # The return value of a `then()` is always a promise.
+
+      # The promise returned by `Promise.all()` will become settled
+        after a minimum time which is the sum of the times required
+        for settlement of each of its individual argument promises.
+
+    The answers follow:
+
+      # For a fat-arrow function, `this` is always the value which was
+        captured lexically within the scope in which the fat-arrow function
+	was defined and it is not possible to change it using `apply()`.
+
+        ~~~
+	> x = 11
+	11
+	//in this.x below, this refers to global context
+	> obj1 = { x: 22, f: () => () => this.x }
+	{ x: 22, f: [Function: f] }
+	> g = obj1.f() //g is returned fat-arrow function
+	[Function]
+	> g() //calling it returns global x
+	11
+	> obj2 = { x: 5 } //create another object
+	{ x: 5 }
+	> g.apply(obj2) //still refers to global x
+	11
+	>
+	~~~
+
+	So the statement is *false*.
+
+      # `fn.call(obj, a1, a2, ...)` can be
+        implemented as a function with header `call(obj, ...args)`
+        with body which simply does `apply(obj, args)`.  OTOH,
+        `apply(obj, args)` can simply be implemented as `call(obj,
+        ...args)`.  Since both can be implemented in terms of
+	the other, the statement is *true*. 
+      
+      # Once we have an asynchronous function it is impossible
+        to obtain its result in a purely synchronous function
+	(note that `async` and `await` allow a synchronous
+	*style* but still using asynchronous functions).  Hence
+	the statement is *true*.
+
+      # `then()` will always return a promise.  This is true even if
+        its body throws an exception in which case it will return a
+        rejected promise.  Hence the statement is *true*.
+
+      # The statement seems to imply that `Promise.all()` runs its
+        argument promises sequentially.  However it runs them in
+        parallel and the returned promise will become settled after a
+        minimum time which is the maximum of the times required for
+        settlement of each of its individual argument promises.  Hence
+	the statement is *false*.
+
+  

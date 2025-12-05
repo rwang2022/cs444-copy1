@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>DOM Events</title>
+    <link rel="stylesheet" href="/cs544/assets/styles/article.css">
+  </head>
+  <body>
+    <h1>DOM Events</h1>
+    <form class="grid-form">
+
+      <label id="input-label" for="input" class="mouse-key">
+	Mouse &amp; keyboard events:
+      </label>
+      <input class="mouse-key" id="input">
+
+      <label class="click" id="click-label" for="button">Click events:</label>
+      <a href="#" id="anchor" class="click">Linked 
+	<button class="click" type="button" id="button">
+	  <strong id="text" class="click">Some text within a</strong>
+	  button
+	</button>
+      </a>
+
+      <label>Propagate Event
+	<input id="propagate" type="checkbox" checked>
+      </label>
+      <button id="clear">Clear Output</button>
+	      
+    </form>
+    </p>
+    <p id="display"></p>
+    <script>
+      (function() {
+	let doPropagate = true;
+	function setup() {
+	  const display = document.getElementById('display');
+	  [ 'change', 'mouseenter', 'mouseleave', 'focus', 'blur', 'keyup', ].
+	    forEach(ev => {
+	      document.querySelectorAll('.mouse-key')
+		.forEach(el => el.addEventListener(ev, listen));
+	    });
+
+	  document.querySelectorAll('.click').forEach(el => {
+	    el.addEventListener('click', listen);
+	  });
+
+	  document.querySelector('#clear')
+	    .addEventListener('click', () => display.innerHTML = '');
+	  document.querySelector('#propagate')
+	    .addEventListener('change', ev => doPropagate = !!ev.target.checked);
+	}
+
+	function listen(event) {
+	  const {type, target, currentTarget} = event;
+          let msg =
+	      `event ${type} at target #${target.id}; ` +
+	      `currentTarget #${currentTarget.id}`;
+	  if (event instanceof MouseEvent) {
+	    for (const t of [ 'client', 'offset', 'page' ]) {
+	      const [x, y] = [ event[`${t}X`], event[`${t}Y`] ];
+	      msg += ` ${t} coords: (${x}, ${y});`;
+	    }
+	  }
+	  if (!doPropagate) event.stopPropagation();
+	  const display = document.getElementById('display');
+	  display.innerHTML = display.innerHTML + `${msg}<br>`;
+	}
+
+	setup();
+	  
+      })();
+    </script>
+  </body>
+</html>

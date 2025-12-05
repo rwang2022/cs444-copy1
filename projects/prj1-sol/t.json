@@ -1,0 +1,252 @@
+{
+  "testsuite": [
+    {
+      "name": "Chat",
+      "time": 19.412388,
+      "disabled": 0,
+      "errors": 0,
+      "tests": 5,
+      "failures": 1,
+      "skipped": 1,
+      "hostname": "zdu",
+      "testsuite": [
+        {
+          "name": "users",
+          "time": 2.921813,
+          "disabled": 0,
+          "errors": 0,
+          "tests": 6,
+          "failures": 2,
+          "skipped": 2,
+          "hostname": "zdu",
+          "testcase": [
+            {
+              "name": "ensure created user returns an id",
+              "time": 0.646323,
+              "classname": "test",
+              "failure": [
+                {
+                  "inner": "\nError [ERR_TEST_FAILURE]: expected 'string' to equal 'string1'\n    at async Promise.all (index 0)\n    at async Promise.all (index 0) {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error [AssertionError]: expected 'string' to equal 'string1'\n      at TestContext.<anonymous> (file:///home/umrigar/projects/25f-cs444p/projects/prj1-sol/dist/test/tst-chat.js:35:34)\n      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n      at async Test.run (node:internal/test_runner/test:1113:7)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1516:7)\n      at async Promise.all (index 0)\n      at async Suite.run (node:internal/test_runner/test:1516:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    actual: 'string',\n    expected: 'string1',\n    showDiff: true,\n    operator: 'strictEqual'\n  }\n}\n\t\t\t\t",
+                  "type": "testCodeFailure",
+                  "message": "expected 'string' to equal 'string1'"
+                }
+              ]
+            },
+            {
+              "name": "ensure created user can be retrieved",
+              "time": 0.555758,
+              "classname": "test",
+              "failure": [
+                {
+                  "inner": "\n[Error [ERR_TEST_FAILURE]: some error] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'some error' }\n\t\t\t\t",
+                  "type": "testCodeFailure",
+                  "message": "some error"
+                }
+              ]
+            },
+            {
+              "name": "ensure multiple created users can be retrieved",
+              "time": 0.000503,
+              "classname": "test",
+              "skipped": [
+                {
+                  "type": "skipped",
+                  "message": "true"
+                }
+              ]
+            },
+            {
+              "name": "ensure cannot retrieve user with bad id",
+              "time": 0.56694,
+              "classname": "test",
+              "skipped": [
+                {
+                  "type": "todo",
+                  "message": "true"
+                }
+              ]
+            },
+            {
+              "name": "ensure cannot insert user with duplicate email",
+              "time": 0.580025,
+              "classname": "test"
+            },
+            {
+              "name": "ensure cannot insert user with duplicate chatName",
+              "time": 0.570523,
+              "classname": "test"
+            }
+          ]
+        },
+        {
+          "name": "update users",
+          "time": 1.690303,
+          "disabled": 0,
+          "errors": 0,
+          "tests": 3,
+          "failures": 0,
+          "skipped": 0,
+          "hostname": "zdu",
+          "testcase": [
+            {
+              "name": "ensure can update user email",
+              "time": 0.570804,
+              "classname": "test"
+            },
+            {
+              "name": "ensure can singly update all NameX fields",
+              "time": 0.559944,
+              "classname": "test"
+            },
+            {
+              "name": "ensure can update all user fields",
+              "time": 0.559198,
+              "classname": "test"
+            }
+          ]
+        },
+        {
+          "name": "chat rooms",
+          "time": 3.103374,
+          "disabled": 0,
+          "errors": 0,
+          "tests": 5,
+          "failures": 0,
+          "skipped": 0,
+          "hostname": "zdu",
+          "testcase": [
+            {
+              "name": "ensure created room returns an id",
+              "time": 0.548499,
+              "classname": "test"
+            },
+            {
+              "name": "ensure created room can be retrieved",
+              "time": 0.588633,
+              "classname": "test"
+            },
+            {
+              "name": "ensure multiple created rooms can be retrieved",
+              "time": 0.602896,
+              "classname": "test"
+            },
+            {
+              "name": "ensure cannot retrieve room with bad id",
+              "time": 0.66721,
+              "classname": "test"
+            },
+            {
+              "name": "ensure cannot insert room with duplicate roomName",
+              "time": 0.695161,
+              "classname": "test"
+            }
+          ]
+        },
+        {
+          "name": "Chat Messages",
+          "time": 11.044656,
+          "disabled": 0,
+          "errors": 0,
+          "tests": 15,
+          "failures": 0,
+          "skipped": 0,
+          "hostname": "zdu",
+          "testcase": [
+            {
+              "name": "can add chat messages for existing users and rooms",
+              "time": 0.704769,
+              "classname": "test"
+            },
+            {
+              "name": "can search chat messages by id and roomName",
+              "time": 0.676658,
+              "classname": "test"
+            },
+            {
+              "name": "search by bad roomName gets E_NOT_FOUND",
+              "time": 0.755502,
+              "classname": "test"
+            },
+            {
+              "name": "search by bad chatName gets E_NOT_FOUND",
+              "time": 0.735054,
+              "classname": "test"
+            },
+            {
+              "name": "can search chat messages by roomName and chatName",
+              "time": 0.75679,
+              "classname": "test"
+            },
+            {
+              "name": "can search chat messages by roomName",
+              "time": 0.747947,
+              "classname": "test"
+            },
+            {
+              "name": "must respect offset and limit search params",
+              "time": 0.764113,
+              "classname": "test"
+            },
+            {
+              "name": "chat messages by roomName are sorted by time",
+              "time": 0.70922,
+              "classname": "test"
+            },
+            {
+              "name": "search must respect latest",
+              "time": 0.641505,
+              "classname": "test"
+            },
+            {
+              "name": "search must respect earliest",
+              "time": 0.841773,
+              "classname": "test"
+            },
+            {
+              "name": "search must respect earliest and latest",
+              "time": 0.79025,
+              "classname": "test"
+            },
+            {
+              "name": "must match word in words",
+              "time": 0.621013,
+              "classname": "test"
+            },
+            {
+              "name": " partial word must not match",
+              "time": 0.801999,
+              "classname": "test"
+            },
+            {
+              "name": "non-existent word must not match",
+              "time": 0.740653,
+              "classname": "test"
+            },
+            {
+              "name": "must find any match in words",
+              "time": 0.756519,
+              "classname": "test"
+            }
+          ]
+        },
+        {
+          "name": "user updates must be reflected in chat messages",
+          "time": 0.651484,
+          "disabled": 0,
+          "errors": 0,
+          "tests": 1,
+          "failures": 0,
+          "skipped": 0,
+          "hostname": "zdu",
+          "testcase": [
+            {
+              "name": "chatName update must be reflected in chat msgs",
+              "time": 0.651273,
+              "classname": "test"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

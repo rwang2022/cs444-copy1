@@ -1,0 +1,70 @@
+{
+  "users": [
+    { "firstName": "Joe",
+      "lastName": "Doe",
+      "email": "joe@zzz.com",
+      "chatName": "joe"
+    },
+    { "firstName": "Jane",
+      "lastName": "Doe",
+      "email": "jane@zzz.com",
+      "chatName": "jane"
+    },
+    { "firstName": "Sue",
+      "lastName": "Kerry",
+      "email": "sue@zzz.com",
+      "chatName": "sue"
+    }
+  ],
+  "rooms": [
+    { "roomName": "ts",
+      "descr": "All Things TypeScript"
+    },
+    { "roomName": "js",
+      "descr": "JavaScript Chat"
+    }
+  ],
+  "msgs": [
+    { "roomName": "ts",
+      "chatName": "joe",
+      "msg": "It's a great day here; high of 70 and sunny"
+    },
+    { "roomName": "ts",
+      "chatName": "jane",
+      "msg": "It's freezing here!! Waht do you know about type narrowing?"
+    },
+    { "roomName": "ts",
+      "chatName": "joe",
+      "msg": "Not too much ... conditions help the compiler infer types?"
+    },
+    { "roomName": "ts",
+      "chatName": "joe",
+      "msg": "Do you understand how one can program with types in TS?"
+    },
+    { "roomName": "ts",
+      "chatName": "jane",
+      "msg": "Functional programming with types as fns and generics as params"
+    },
+    { "roomName": "js",
+      "chatName": "joe",
+      "msg": "It's a great day here; high of 70 and sunny"
+    },
+    { "roomName": "js",
+      "chatName": "sue",
+      "msg": "It's freezing here!! Waht do you know about generators?"
+    },
+    { "roomName": "js",
+      "chatName": "joe",
+      "msg": "Not too much ... helps implement iterators?"
+    },
+    { "roomName": "js",
+      "chatName": "joe",
+      "msg": "Can one add types in JS?"
+    },
+    { "roomName": "js",
+      "chatName": "sue",
+      "msg": "Sort of ... many current JS systems ignore (but do not check) type annotations"
+    }    
+    
+  ]
+}

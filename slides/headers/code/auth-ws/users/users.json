@@ -1,0 +1,64 @@
+[
+  { "loginId": "zerksis",
+    "password": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "loginId": "umrigar",
+    "password": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "loginId": "jsmith11",
+    "password": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "loginId": "jsmith12",
+    "password": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "loginId": "jsmith13",
+    "password": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "loginId": "jsmith14",
+    "password": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "loginId": "jsmith15",
+    "password": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "loginId": "ssmith11",
+    "password": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "loginId": "ssmith12",
+    "password": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "loginId": "ssmith13",
+    "password": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "loginId": "ssmith14",
+    "password": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "loginId": "ssmith15",
+    "password": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  }  
+]
+
+

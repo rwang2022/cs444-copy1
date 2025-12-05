@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>React useRef() Canvas</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+    <style>
+      canvas {
+	border: 3px solid black;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>React useRef() Canvas</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      function Canvas(props) {
+	const [ isDown, setIsDown ] = React.useState(false);
+	const [ pos, setPos ] = React.useState({x: 0, y: 0});
+	const canvasRef = React.useRef(null);
+	const draw = ev => {
+	  //ev is a react synthetic event; use DOM event to get offset[XY].
+	  const {offsetX: x, offsetY: y } = ev.nativeEvent;
+	  if (isDown) {
+	    const ctx = canvasRef.current.getContext('2d');
+	    ctx.beginPath();
+	    ctx.moveTo(...Object.values(pos));
+	    ctx.lineTo(x, y);
+	    ctx.stroke();
+	  }
+	  setPos({x, y});
+	};
+	return (
+	    <canvas ref={canvasRef} 
+                    onPointerMove={draw}
+   	            onPointerDown={ev => setIsDown(true)}
+   	            onPointerUp={ev => setIsDown(false)}
+  	            onPointerLeave={ev => setIsDown(false)}
+	            onPointerEnter={ev => setIsDown(ev.buttons === 1)}
+             />
+	);
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(<Canvas />);
+    
+    </script>
+  </body>
+</html>
+

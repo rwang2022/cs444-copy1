@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Web   Security</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Web   Security</h1><section data-level="h2"><h2>Overview</h2><ul><li><p>Technical details of a web exploit.
+</p></li><li><p>Importance of validating data.
+</p></li><li><p>Cross-site scripting.
+</p></li><li><p>Same-origin policy and CORS
+</p></li><li><p>Cross-site request forgery.
+</p></li><li><p>Authentication.
+</p></li></ul></section><section data-level="h2"><h2>HB Gary Hack Background</h2><ul><li><p>WikiLeaks gained world-wide prominence in 2010 with releasing, among
+    other dumps, US State Department emails in Nov 2010.
+</p></li><li><p>At end of 2010, bowing to political pressure, major payment processors 
+    stopped processing donations to WikiLeaks.  
+</p></li><li><p>The <em>hacktivist</em> group <strong>Anonymous</strong> mounted
+    <em>distributed-denial-of-service</em> attacks on web sites of payment
+    processors.
+</p></li><li><p>At beginning of 2011, CEO Aaron Barr of security company <strong>HBGary
+    Federal</strong> publicized the fact that he could reveal the identity of
+    Anonymous.
+</p></li><li><p>Anonymous took down the HBGary Federal website, extraced 40K emails from
+    email server, deleted 1TB of backup data.
+</p></li></ul><p>Links:  <a href="http://www.nytimes.com/2011/02/12/us/politics/12hackers.html?scp=1&amp;sq=hbgary&amp;st=cse">New York Times</a>,
+ <a href="http://arstechnica.com/tech-policy/news/2011/02/anonymous-speaks-the-inside-story-of-the-hbgary-hack.ars/">Ars Technica Story</a>,  <a href="http://arstechnica.com/tech-policy/news/2012/03/the-hbgary-saga-nears-its-end.ars">sequel</a> and  <a href="http://arstechnica.com/security/2013/02/how-anonymous-accidentally-helped-expose-two-chinese-hackers/">follow-up.</a>
+</p></section><section data-level="h2"><h2>Details of Break-In</h2><ul><li><p>HBGary Federal website was running a proprietary <em>content-management
+    system</em> which has an <em>SQL injection flaw</em>.  By providing specially
+    crafted inputs, attackers were able to run arbitrary queries against
+    database, and accessed login and password table.
+</p></li><li><p>Passwords were hashed using a fast hash algorithm (MD5) without any
+    <em>salt</em>, making them amenable to a <em>rainbow-table attack</em> (comparing the
+    hashed password with a table of precomputed hashes for passwords).
+</p></li><li><p>CEO and COO had passwords which were cracked.  Same passwords were
+    used on other machines and email, twitter, etc.
+</p></li><li><p>Used COO password to access Linux support machine which was accessed
+    using password-based ssh (rather than public/private key access).
+</p></li><li><p>Linux system had not been patched and contained a well-known
+    security flaw which allowed access as root!  Deleted backups and
+    research data.
+</p></li></ul></section><section data-level="h2"><h2>Details of Break-In Continued</h2><ul><li><p>Barr's password allowed access to Google Apps as <strong>administrator</strong>.
+    Allowed attackers to examine email archives.
+</p></li><li><p>Email contained root password for another machine <code>rootkit</code>!.  But remote
+    root access not possible.
+</p></li><li><p>With access to email account, anonymous sent an email to system
+    administrator requesting ssh access be allowed (gave possible root
+    passwords in email!).  Administrator set things up, changed
+    password to <code>changeme123</code> and verified user-name!!
+</p></li><li><p>Attackers dumped user database for all users who ever registered
+    on <code>rootkit.com</code>.  Contained crackable passwords.
+</p></li></ul></section><section data-level="h2"><h2>Sequel</h2><ul><li><p>Extremely poor security practices for a commercial company and even
+    worse for a security company.
+</p></li><li><p>Anonymous members arrested 2012 (ringleader was arrested in 2011
+    and was cooperating with the FBI).
+</p></li><li><p>HBGary received additional business!!
+</p></li><li><p>HBGary purchased by defense contractor ManTech.
+</p></li><li><p>CEO Barr stepped down from HBGary.  Took position as
+    <em>cybersecurity director</em> at another federal contractor.  Fired
+    2012 for concentrating on social media and Anonymous.
+</p></li><li><p>In 2013, list of <code>rootkit.com</code> user-names/passwords allowed possible
+    identification of Chinese hackers suspected in other hacking incidents.
+</p></li></ul></section><section data-level="h2"><h2>The Security Problem</h2><ul><li><p>A user (person or program) with limited authorization interacts with
+    a program which has or may (temporarily) get different authorization.
+</p></li><li><p>By choosing certain inputs or interacting with the program in a
+    certain way, the user forces the program to take an unintended action
+    using the program's authorization.
+</p></li><li><p>Ultimate exploit is to spawn a shell with program's authorization.
+</p></li></ul></section><section data-level="h2"><h2>Types of Malicious Programs</h2><dl><dt>Trojan Horse</dt><dd><p>
+    A program which provides normal useful functionality while also
+    performing hidden malicious activity.  Eg. a <code>login</code> program which
+    allows users to login normally, while storing plaintext passwords in a
+    file.
+</p></dd><dt>Worm</dt><dd><p>    A program that propagates itself over a network, reproducing itself as
+    it goes.
+</p></dd><dt>Virus</dt><dd><p>    A program that searches out other programs and <em>infects</em> them by
+    embedding a copy of itself in them, so that they become Trojan
+    horses. When these programs are executed, the embedded virus is executed
+    too, thus propagating the <em>infection</em>. This normally happens invisibly
+    to the user. Unlike a worm, a virus cannot infect other computers
+    without assistance. It is propagated by vectors such as humans trading
+    programs with their friends.
+</p></dd></dl></section><section data-level="h2"><h2>Principle of Least Privilege</h2><ul><li><p>Always use lowest possible privilege.
+</p></li><li><p>When running programs using a privileged program, use privileged
+    user only for portions of execution where it is strictly
+    necessary, reverting to non-privileged user wherever possible.
+</p></li><li><p>When done with privileged operations, revert to non-privileged user
+    permanently.
+</p></li><li><p>Typically use a user with very limited privileges to run
+    externally accessed programs like web servers.  Typical user for
+    Unix web servers is <code>nobody</code> or <code>www-data</code> with very limited
+    privileges.
+</p></li></ul></section><section data-level="h2"><h2>Program Bugs Which Affect Security</h2><ul><li><p>Buffer overflows.  No checking on whether a buffer overflows
+    .... hence specially crafted inputs can overflow the buffer
+    overwriting other memory, which can compromise security.
+    Notorious in C/C++ programs.  Can be avoided by using safe
+    programming languages like JavaScript, Java or Perl, but still
+    susceptible because of the use of libraries implemented using
+    memory unsafe languages.
+</p></li><li><p>Not validating untrusted data.  Can be used for SQL injection,
+    script injection or even to execute other programs using <code>eval()</code>
+    and <code>Function()</code> constructor.
+</p></li><li><p>Environment variables.
+</p></li><li><p>Race conditions.  Program checks something and then acts based on the
+    result of the check.  The check and act are not atomic, allowing a
+    malicious user to change the result of the check before the act.
+</p></li><li><p>Randomness.  Cryptographic schemes often depend on a source of
+    randomness.  If the source of randomness is compromised, then the
+    security of the cryptographic scheme is also compromised.
+</p></li><li><p>Denial of service.
+</p></li><li><p>In general, any bug can affect security because the program can
+    enter an unanticipated state which can be exploited.
+</p></li></ul></section><section data-level="h2"><h2>Validating Data</h2><p><img src="./figs/xkcd-sql-inject.png">
+</p></section><section data-level="h2"><h2>Not Validating Data</h2><p>This  <a href="code/inject.html">page</a> allows attacker to run arbitrary JavaScript
+on page.
+</p><ul><li><p>Input not validated; hence attacker can input arbitrary HTML, including
+    scripts.
+</p></li><li><p>Shows <code>innerHTML</code> is unsafe; use <code>innerText</code> or <code>textContent</code>
+    instead.
+</p></li><li><p>Consider what would happen if this &quot;name<code></code>&quot; was stored in a db and
+    then output on the page of another user, say Mary with a request:
+    like &quot;john would like to chat with you<code></code>&quot;.
+</p></li><li><p>Script would have access to Mary's session.
+</p></li></ul></section><section data-level="h2"><h2>Web Programming Errors</h2><ul><li><p>Cross-site scripting (XSS).
+</p></li><li><p>Code injection (SQL, JavaScript, PHP, etc).
+</p></li><li><p>Force unintended execution of code.
+</p></li><li><p>Unintended memory access: buffer overflows or other methods.
+</p></li><li><p>Reveal site info: data, paths.
+</p></li></ul></section><section data-level="h2"><h2>Cross-Site Scripting</h2><ol><li><p>A script from an attacker domain is injected into the scripts for
+    the subject domain being attacked.
+</p></li><li><p>Injected script is executed as though it originated from
+    the subject domain.
+</p></li></ol><p>Typical Scenario:
+</p><ol><li><p>Alice is logged into bank and visits Mallory's website.
+</p></li><li><p>Mallory's website loads an &quot;<code>&lt;img></code>&quot; from bank with <code>src</code>
+    set to a URL which tranfers funds from Alice's bank account to Mallory's
+    bank account.
+</p></li><li><p>Browser submits authentication cookies, bank has no way of knowing that
+    request was not made by Alice and transfers funds.
+</p></li></ol></section><section data-level="h2"><h2>Same Origin Policy</h2><ul><li><p>Cookies are often used to retain authentication state; i.e. once a
+    user has authenticated with a web site, that web site gives the
+    browser a cookie set to a special authentication token specifying
+    a authenticated session.
+</p></li><li><p>Whenever the browser sends a request to that web site domain it
+    will include that cookie to indicate that the user is authenticated.
+</p></li><li><p>It is possible that the JavaScript loaded from a third-party web
+    site also makes a request to the original web site.  If this is
+    permitted then the browser would send the authentication token
+    and the third-party web site would have authenticated access
+    to the original web site.
+</p></li><li><p>To prevent such attacks, browsers enforce <strong>the same origin policy</strong>:
+    JavaScript loaded from one web site cannot make requests to
+    another web site.
+</p></li><li><p>Same-origin means identical protocol (i.e. <code>http</code>, <code>https</code>), domain
+    and port.
+</p></li></ul></section><section data-level="h2"><h2>Same Origin Policy Continued</h2><ul><li><p>Browser permits scripts originating from some <strong>origin server</strong>
+    to access data only if the data has the same <strong>origin</strong>.
+</p></li><li><p>Origin includes protocol (like <code>http</code>, <code>https</code>), <code>domain</code> (like
+    <code>www.binghamton.edu</code>), and port (like <code>1234</code>, <code>443</code>).
+</p></li></ul></section><section data-level="h2"><h2>Cross-Origin Resource Sharing</h2><ul><li><p>Acronym CORS.
+</p></li><li><p>Allows relaxing same origin policy.
+</p></li><li><p>
+    <a href="https://en.wikipedia.org/wiki/Cross-origin_resource_sharing">Cross-Origin Resource Sharing</a> uses <code>Access-Control-Origin</code> HTTP
+    headers to specify authorized origins (wildcard for any).
+</p></li><li><p>To allow mashup web pages where a page includes contents from
+    multiple web sites, the standards make it possible to relax the
+    same-origin policy.
+</p></li><li><p>A web site can whitelist other domains to access its services.
+</p></li><li><p>For non-sensitive services, all domains can be whitelisted.
+</p></li><li><p> <a href="../../projects/prj3-sol/src/lib">Project web services</a> use
+     <a href="https://www.npmjs.com/package/cors">cors</a> package to whitelist
+    all domains and allow selected headers.
+</p></li></ul></section><section data-level="h2"><h2>Cross Site Request Forgery (CSRF)</h2><p>Third party attacker website tricks user into making a hidden request
+to targeted website; the request will automatically include the user's
+cookies for the targeted
+website. 
+<a href="https://cs.binghamton.edu/~umrigar/cs444/slides/security/code/csrf-demo.html">CSRF Demo</a>.
+</p><ul><li><p>Can be prevented using randomly generated CSRF tokens.
+</p></li><li><p>Every form submission contains a HTTP header or hidden field
+    specifying CSRF token.
+</p></li><li><p>CSRF Token also submitted using <code>Secure</code> cookie.
+</p></li><li><p>Server compares submitted CSRF field value with CSRF cookie value.
+    Request rejected if they do not match.
+</p></li><li><p>No server state involved in prevention.
+</p></li><li><p>Depends on fact that 3rd party attacker website cannot submit a
+    cookie to the targeted website.
+</p></li><li><p>Vulnerable to subdomains setting cookie or <em>man-in-the-middle</em> MITM
+    attacks.
+</p></li></ul></section><section data-level="h2"><h2>Session Fixation</h2><p> <a href="https://owasp.org/www-community/attacks/Session_fixation">Session fixation</a>.
+</p><ol><li><p>Application assigns session at first contact with anonymous user.
+</p></li><li><p>User authenticates; application does not change session when user
+    authenticates.
+</p></li><li><p>Attacker creates their own session.
+</p></li><li><p>Attacker tricks user into authenticating using the attacker's session. 
+    Possibilities include using the session token in a URL argument, 
+    hidden form field or cookie.
+</p></li><li><p>Attacker exploits authenticated session.
+</p></li></ol></section><section data-level="h2"><h2>Session Hijacking</h2><ul><li><p>Attacker intercepts or guesses session ID token identifying
+    authenticated session.
+</p></li><li><p>Session ID tokens should not be predictable.
+</p></li><li><p>Session ID tokens should never be transmitted unsecurely over
+    HTTP; always use HTTPS.
+</p></li><li><p>Do not transmits session ID tokens as part of GET/POST parameters.
+    Always use secure cookies.
+</p></li><li><p>Make cookie <code>HttpOnly</code> to avoid XSS browser attacks from reading
+    cookie using <code>document.cookie</code>.
+</p></li></ul></section><section data-level="h2"><h2>Secure Programming</h2><ol><li><p>Try to avoid using CORS to relax the same origin policy.
+</p></li><li><p>Do not allow <code>GET</code> for non-safe requests (like funds transfer).
+</p></li><li><p>Always validate all input.
+</p></li><li><p>Escape any untrusted input (using escaping mechanisms dependent on the 
+    context).
+</p></li><li><p>Make sensitive cookies <code>HttpOnly</code> and <code>SameSite=strict</code>.
+</p></li><li><p>Do not send sensitive information like passwords or credit
+    card numbers to browser.
+</p></li></ol></section><section data-level="h2"><h2>RegEx Denial of Service</h2><p> <a href="https://en.wikipedia.org/wiki/ReDoS">Wikipedia</a>
+</p><pre class="hljs language-javascript">> function time(fn) {
+    t0 = Date.now(); fn(); return Date.now() - t0;
+  }
+> re = /^(a|aa)+$/
+/^(a|aa)+$/
+> time(() => ('a'.repeat(30) + 'c').match(re))
+18
+> time(() => ('a'.repeat(40) + 'c').match(re))
+1835
+> time(() => ('a'.repeat(46) + 'c').match(re))
+32408
+>
+</pre><p>Example:
+
+<a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/">2019 Cloudflare RegEx DoS</a> caused by backtracking regex <code>.*.*-.*</code>.
+</p><p>Mitigation: use linear time regex engines like Google's
+ <a href="https://github.com/google/re2">re2.</a>
+</p></section><section data-level="h2"><h2>Cryptographic Technologies</h2><ul><li><p><strong>Hashing</strong>: map variable length content to some fixed-size hash.
+    Cryptographically strong hashing algorithms should make it extremely
+    difficult to synthesize the content which generates a particular
+    hash.
+</p></li><li><p>Unlike hashing, encryption is reversible.
+</p></li><li><p><strong>Encryption</strong> converts <em>plain text</em> into <em>cypher text</em> based on
+    some algorithm and <em>key</em>.
+</p></li><li><p><strong>Decryption</strong> converts cipher text into plain text based on
+    some algorithm and key.
+</p></li><li><p><strong>Symmetric encryption</strong>: uses the same <strong>secret</strong> key for encryption
+    and decryption.  Example algorithms include Blowfish, RC4, AES.
+</p></li><li><p><strong>Asymmetric encryption</strong>: uses different keys for encryption and
+    decryption.  Often slower than symmetric encryption.
+</p></li><li><p><strong>Public-Key Encryption</strong>: Asymmetric algorithm.  Has a public and
+    private key pair.  Either key can be used for encryption with the
+    other used for decryption.  It is supposedly impractical to derive
+    the private key from the public key (based on 1-way functions like
+    prime factorization of large numbers).  Example algorithms include
+    RSA, ECC.
+</p></li><li><p><strong>Signature</strong>: encrypt hash of content using secret or private key.
+    To verify, decrypt hash using secret or public key and verify
+    decrypted hash matches hash of content.
+</p></li></ul></section><section data-level="h2"><h2>HTTPS</h2><ul><li><p>HTTP over Transport Layer Security (TLS).
+</p></li><li><p>Provides authentication of remote web site based on certificate
+    signed by a trusted certificate authority.  Certificate provides
+    proof of ownership over a public key.
+</p></li><li><p>Uses public key cryptography to securely setup a 
+    session key which is used to symmetrically encrypt the
+    rest of the session.  Specifically:
+</p><ol><li><p>Client creates a random session key which is then sent
+        securely to the server using the server's public key.
+</p></li><li><p>Once server decrypts the session key both client and server
+       share the same session key.
+</p></li><li><p>All subsequent communition are encrypted using a symmetric
+        encryption algorithm using the session key.
+</p></li></ol></li></ul></section><section data-level="h2"><h2>Basic Authentication</h2><p>Note that &quot;client<code></code>&quot; below is often a browser.
+</p><ol><li><p>Client sends a request for some resource which requires authentication.
+</p></li><li><p>Server replies with a 403 <code>UNAUTHORIZED</code> status and a <code>WWW-Authenticate</code>
+    header with value <code>Basic</code>.
+</p></li><li><p>Client retrieves user-id and password from its credential cache;
+    if not found in its credential cache, it will prompt the user.
+</p></li><li><p>Client resends original request, but with an additional <code>Authorization</code>
+    header which contains <code>Basic</code> along with a base-64 encoding of
+    <em>UserId</em>  <code>:</code>   <code>Password</code>; i.e a base64 encoding of the
+    concatenation of the provided <em>UserId</em>, a single colon character <code>:</code>,
+    and the provided <em>Password</em>.
+</p></li></ol></section><section data-level="h2"><h2>Basic Authentication Properties</h2><ul><li><p>Since HTTP is a stateless protocol, <code>Authorization</code> header must
+    be sent with each request.
+</p></li><li><p>Client (browser) will cache the authorization for a particular
+    realm so that it can send that authorization whenever it receives
+    a 403 <code>UNAUTHORIZED</code> challenge without needing to reprompt the
+    user for user-id and password.
+</p></li><li><p>Base64 is an encoding, not encryption.  Hence the password can be
+    read by any intermediary.  So basic authentication by itself is
+    not secure and should only be used over HTTPS which provides
+    encryption.
+</p></li></ul></section><section data-level="h2"><h2>WWW-Authenticate Header</h2><p><code>WWW-Authenticate</code> <em>type</em> <code>realm=</code>  <code>Realm</code>
+</p><dl><dt> <em>type</em></dt><dd><p>    Specifies authentication scheme.  Posibilities include
+    <code>Basic</code>, <code>Digest</code> (extension of basic with nonce and
+    MD5 hashing), <code>Bearer</code> (OAuth 2.0 token).
+</p></dd><dt> <em>realm</em></dt><dd><p>    An opaque string specifying the resources being protected.
+    Examples could include <code>&quot;production server&quot;</code>, <code>&quot;CGI scripts&quot;</code>.
+</p></dd></dl></section><section data-level="h2"><h2>OAuth2</h2><p>OAuth2 is a delegation protocol for delegating authorization (often
+used for authentication when combined with OpenID).  Specifically, a
+user can delegate authority to a client app to access a resource owned
+by the user, without sharing secrets (like a password) with the app.
+</p><ul><li><p>A <strong>resource server</strong> contains resources owned by a <strong>user</strong>.
+</p><p>    An example server would be a photo storage service <code>photo-storage</code>
+    storing photos owned by a user <code>Alice</code>.
+</p></li><li><p>The user authorizes a <strong>client</strong> (an app or third-party web site) to
+    access these resources on her behalf.
+</p><p>    Hence <code>Alice</code> could authorize a <code>photo-print</code> client to read
+    selected photos on <code>photo-storage</code> for a limited period of time in
+    order to print them out.  She may not want to allow <code>photo-print</code>
+    to read all stored photos; she definitely would not want
+    <code>photo-print</code> to be able to delete stored photos.
+</p></li><li><p>OAuth2 is used to set up this authorization.
+</p></li></ul></section><section data-level="h2"><h2>OAuth2 Protocol Overview</h2><p>In order for a human <strong>user</strong> to give access to <strong>server</strong> resources to
+some <strong>client</strong> app:
+</p><ol><li><p>The client sends the user to a page which requests the user to
+    authorize access to the server resources.
+</p></li><li><p>The user interacts with the server to authorize the request.
+</p></li><li><p>The user is redirected to the client with an <em>authorization
+    token</em>.
+</p></li><li><p>The client sends the authorization token to the server.
+</p></li><li><p>The server returns an <em>access token</em> to the client.
+</p></li><li><p>The client uses the access token to access user resources on
+    the server.
+</p></li></ol></section><section data-level="h2"><h2>OAuth2 Prerequisites</h2><ul><li><p>Client must preregister with server.  When registering, it must
+    provide a set of <em>callback URLs</em>.
+</p></li><li><p>After registration, server provides client with a <code>CLIENT_ID</code>
+    (which is public) and a <code>CLIENT_SECRET</code> which is private.
+</p></li></ul></section><section data-level="h2"><h2>OAuth2 Flow with PKCE</h2><p><strong>PKCE</strong>: <em>Proof Key for Code Exchange</em>
+</p><p>Mouse-over transitions for details.
+</p><p><iframe style="border: none;"
+        src="figs/oauth2-svg/index.html" width="1000" height="1000"></iframe>
+</p></section><section data-level="h2"><h2>JSON Web Tokens (JWT)</h2><ul><li><p>A JWT contains a <strong>Header</strong>, <strong>Payload</strong> and <strong>Signature</strong>.
+</p><dl><dt> Header </dt><dd><p>      Identifies signature algorithm.
+</p></dd><dt> Payload </dt><dd><p>      Contains a set of <em>claims</em> (there are seven standard claim
+      fields).
+</p></dd><dt> Signature </dt><dd><p>      Uses header signature algorithm to sign
+      <code>base64(header).base64(payload)</code>.
+</p></dd></dl></li><li><p>Parts are base-64 encoded and concatenated using a <code>.</code> separator.
+</p></li><li><p>OAuth2 access token may be a JWT.
+</p></li></ul></section><section data-level="h2"><h2>References</h2><p>John Viega, Gary McGraw, <em>Building Secure Software</em>, Addison-Wesley, 2002.
+</p><p>Peter Bright, <em>Anonymous speaks: the inside story of the HBGary hack</em>,
+Ars-Technica,  strongly recommended.   <a href="http://arstechnica.com/tech-policy/news/2011/02/anonymous-speaks-the-inside-story-of-the-hbgary-hack.ars/">Link.</a>
+</p><p>Peter Bright, <em>With arrests, HBGary hack saga finally ends</em>, Ars-Technica.
+ <a href="http://arstechnica.com/tech-policy/news/2012/03/the-hbgary-saga-nears-its-end.ars">Link.</a>
+</p><p>Nate Anderson, <em>How Anonymous accidentally helped expose two Chinese
+hackers</em>, Ars-Technica.
+ <a href="http://arstechnica.com/security/2013/02/how-anonymous-accidentally-helped-expose-two-chinese-hackers/">Link.</a>
+</p><p>Main-stream press coverage of HBGary hack in the New York Times.
+Eric Lipton and Charles Savage, <em>Hackers Reveal Offers to Spy on Corporate
+Rivals</em>, New York Times, Feb 11, 2011.
+ <a href="http://www.nytimes.com/2011/02/12/us/politics/12hackers.html?scp=1&amp;sq=hbgary&amp;st=cse">Link.</a>
+</p><p> <a href="https://portswigger.net/web-security">Port Swigger Labs</a>: free
+online security labs.
+</p></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

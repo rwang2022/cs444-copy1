@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+
+	document.querySelector('[name=n]')
+	  .addEventListener('blur', function () {
+	    document.querySelector('#results').innerHTML = `
+	      getAttribute('value') = ${this.getAttribute('value')};
+	      defaultValue = ${this.defaultValue};
+              value = ${this.value}
+            `;
+	  });
+      });
+    </script>
+  </head>
+  <body>
+    <form>
+      <input name="n" value="John">
+    </form>
+    <p id="results"></p>
+  </body>
+</html>

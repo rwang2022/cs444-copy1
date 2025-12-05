@@ -1,0 +1,610 @@
+  		      P r o j e c t   4
+
+
+*Due*: Dec 5, before midnight. .;
+.!important! *No late submissions, no extensions.*
+
+*Important Reminder*: As per the course .<../../misc/academic-honesty/academic-honesty-policy.html> "Academic Honesty Statement",
+cheating of any kind will minimally result in your letter grade
+for the entire course being reduced by one level.
+
+This document first describes the aims of this project followed by a
+brief overview.  It then lists the requirements as explicitly as
+possible.  It discusses alternatives for the design.
+Finally, it provides some hints as to how the project requirements can
+be met.
+
+
+
+			Aims
+			====
+
+The aims of this project are as follows:
+
+  + To expose you to using .<https://react.dev> React.
+    
+
+			.=require= Requirements
+			=======================
+
+You must push a zip file to gradescope which unpacks into a `prj4-sol`
+directory.  Typing `npm ci` within that directory followed by `tsc`
+and `npm start` should start a web server on `localhost` at port 2346.
+This server should provide access to a *single-page app* which has
+similar functionality as your .<../prj3/prj3.html> "previous
+project".
+
+The project should work as follows:
+
+  # When started up, it should display a select box for selecting
+    a user from the hardcoded `chatName`s `jane`, `joe` and `sue`
+    and another select box for selecting a chat-room from the
+    hardcoded `roomName`s `js` and `ts`.
+
+  # When a chat-room is selected, the project should display
+    up to 5 most recent messages from that chat-room.
+
+  # When both a user and chat-room are selected, the project should
+    display a chat-box which allows the specified user to send
+    a message to the specified chat-room.
+
+The project must implement basic chat functionality; i.e. the messages
+displayed for a chat-room must be automatically updated when any
+browser adds a message to that chat-room.
+
+The following .=screenshot= screenshot shows what the GUI should look like:
+
+.image(src="figs/screenshot.png", width=600)
+
+A major implementation restriction is that *all* the application
+functionality must use *hooks-based functional React components
+implemented using TypeScript*.
+
+  + You should not access the DOM directly, so no uses of
+    `createElement()` or `addEventListener()`.
+
+  + You may not use any libraries other than those which are already
+    specified in the provided .<./prj4-sol/package.json?lang=json>
+    package.json.
+
+
+.=video=The operation of the app is 
+illustrated in this
+.<https://binghamton.zoom.us/rec/share/phvMbCG6ku7Fesiagsklkt7ADScVlFKTC8WpaxmP3RxkLLkljrefC5Mg46QQpYXp.Ig0hZ52C2mCqFGdW>
+video.
+
+
+	     	 	 Provided Files
+			 ==============
+
+The .<prj4-sol> prj4-sol directory contains a start for your project.
+It contains the following files:
+
+    : .<./prj4-sol/src/components/app.tsx?lang=tsx> app.tsx: The
+      top-level of your React app.  It uses the `Chat` component which
+      you will be implementing.  It creates an instance of the client
+      web services.  You should not need to change this file.
+      
+    : .<./prj4-sol/src/components/chat.tsx?lang=tsx> chat.tsx: This
+      is the file where you will be doing most of your development.
+
+    : .<./prj4-sol/src/lib/chat-ws.ts?lang=ts> chat-ws.ts : This will
+      be the interface to the .<../prj2/prj2.html> "Project 2" and
+      .<../prj3/prj3.html> "Project 3" web services.  The provided
+      code includes a `doHTTP()` method which does most of the work,
+      but you will need to add small wrapper methods which call it.
+
+    : .<./prj4-sol/src/lib/index.js?lang=js> index.js: The top level
+      JavaScript file which gets a non-default URL from the query
+      parameters and then creates the application.  You should not
+      need to change this file.
+
+    : .<./prj4-sol/src/lib/chat-types.ts?lang=ts> chat-types.ts,
+      .<./prj4-sol/src/lib/zod-utils.ts?lang=ts> zod-utils.ts and
+      .<./prj4-sol/src/lib/response-envelopes.ts?lang=ts>
+      response-envelopes.ts : Files copied over unchanged from your
+      previous project.  These files allow recovering the types from
+      the server.  You should not need to change these files.
+
+    : .<./prj4-sol/src/statics/index.html?lang=html> index.html: This
+      is the main entry page for the application.  It simply provides the
+      page heading and a container into which the app is dynamically
+      rendered.  You should not need to modify this file.
+
+    : .<./prj4-sol/src/statics/style.css?lang=css> style.css : A crude
+      stylesheet for the project referenced by
+      .<./prj4-sol/src/statics/index.html?lang=html> index.html.  This
+      is very similar to that provided for your previous project. You
+      should not need to change it.
+          
+    : .<./prj4-sol/package.json?lang=json> package.json: A
+      `package.json` file for this project which lists all necessary
+      npm scripts and dependencies.  It is similar to that from your
+      previous project except that it includes `parcel`, `react` and
+      `react-dom` dependencies.  You should not need to modify this
+      file.
+
+    : .<./prj4-sol/tsconfig.json?lang=json> tsconfig.json: A
+      configuration file for the `tsc` TypeScript compiler.  You
+      should not need to modify this file.  It is similar to
+      that from your previous project.
+
+    : `.gitignore`: A file telling git the paths which should not be
+      committed to the repository.  You should not need to modify this
+      file.
+
+    : .<./prj4-sol/.zipignore> ".zipignore": A file specifying files
+      and directories which should be ignored when zipping up your
+      project for submission using the provided
+      .<../../bin/do-zip.sh?lang=sh> do-zip.sh script.
+
+    : .<./prj4-sol/README> README:
+      A README file which must be submitted along with your project.
+      It contains an initial header which you must complete (replace
+      the dummy entries with your name, B-number and email address at
+      which you would like to receive project-related email).  After
+      the header you may include any content which you would like read
+      during the grading of your project.
+
+The .<extras> extras directory (which should not be submitted) contains:
+
+  : .<extras/captured-html.html?lang=html> captured-html.html :
+     A capture of the HTML generated for the project.  This was
+     captured from the Chrome debugger's `Elements` tab and formatted
+    using .<https://www.html-tidy.org/> "HTML Tidy".
+
+
+      	     	 	 .=react-tips= React Tips
+			 ========================
+
+  + .=jsx-well-formed= Recall that JSX is XML, hence it must be
+    well-formed.  Hence void HTML elements must be written as
+    self-closed elements.  So instead of `<br>` and `<input
+    ...>` you will need to use `<br/>` and `<input .../>` respectively.
+
+  + .=html-jsx= Just as when working with the DOM, it is necessary to
+    replace HTML attribute names which clash with reserved JavaScript
+    identifiers.  Hence use `className` instead of `class` and
+    `htmlFor` instead of `for`.
+
+  + .=react-key= Note that React requires that every element in a list
+    of React components have a unique `key` attribute.
+
+  + One of the problems with transitioning web development from
+    JavaScript to TypeScript is that JavaScript APIs are documented
+    without types whereas TypeScript requires types.  IDEs provide
+    invaluable assistance with technologies like IntelliSense, but it
+    is sometimes useful to look at documentation. A good starting
+    point for creating React apps in TypeScript is the
+    .<https://react.dev/learn/typescript> "Using TypeScript" page on
+    the React website.
+
+  + You will need to declare types for the `props` of a component.
+    .<https://www.totaltypescript.com/react-props-typescript> "This
+    article" discusses alternatives.  I prefer to declare a separate
+    `type` for the `props` of each component; i.e. the alternative the
+    article calls "Type Aliases".
+
+  + If a handler is defined directly on a typed element, then
+    TypeScript can figure out the type of the corresponding
+    event.  OTOH, if the handler is defined separately, then
+    you need to help TypeScript figure out the types.  One
+    alternative suggested in .<https://www.totaltypescript.com/event-types-in-react-and-typescript> "this article" is to use `React.ComponentProps` as
+    illustrated below:
+
+    .code(lang=ts)
+    ~~~
+    const doKeyPress: React.ComponentProps<'textarea'>['onKeyPress'] =
+      async ev => { ... };
+    ~~~
+
+  + Usually when a React state is declared using the `useState()` hook
+    as `const [ state, setState ] = useState(val)`, TypeScript can
+    infer the type of `state` using the type of the initial value
+    `val`.  However, when `val` is a literal like `null` which is
+    ambiguously typed, then TypeScript will need help.  This can be
+    provided by calling `useState()` with a generic type parameter as in
+
+    .code(lang=ts)
+    ~~~
+    const [ errors, setErrors ] = React.useState<ErrMsg[]>([])
+    ~~~
+
+    and/or cast the ambiguous initializer.
+
+  + .=parent-state= Recollect that state migrates to the lowest common
+    ancestor of all the components which need access to that state.
+    If a child component needs to update the state stored in an
+    ancestor, then the ancestor should pass down some kind of setter
+    function prop to the child component.
+
+  + .=use-effect= Recall the usage of the second argument to the `useEffect()` hook:
+
+     : *Not provided* :
+       The effect is run after every render.
+
+     : *Provided as* `[]` :
+       The effect is run only after the first render.  Typically,
+       this is used for initialization.
+
+     : *Provided as a non-empty list of values* :
+       The effect is run after a render only if some value in the list
+       has changed since the previous render.
+
+  + .=async-effect= The `useEffect()` hook is often used to perform
+    external operations like accessing web services which are
+    typically asynchronous.  So one would think that the function
+    passed to `useEffect()` should be `async` so as to permit using an
+    `await` within it.  Unfortunately, this is wrong as
+    `useEffect(async () => {...}, ...)` means that the effect handling
+    function must return a `Promise`.  However, the specifications for
+    a `useEffect()` handler require that if it returns a value, then
+    that value is required to be a cleanup handler.  Hence making the
+    handler `async` will result in a TypeScript error.
+
+    The usual fix is to call the `async` function inside the
+    `useEffect()` handler using an `async` IIFE as in
+
+    .code(lang=js)
+    ~~~
+    useEffect(() => {
+      (async () => {
+         ...
+       })();
+    }, ...);
+    ~~~
+
+    or more indirectly as:
+
+    .code(lang=js)
+    ~~~
+    useEffect(() => {
+      const fn = async () => {
+         ...
+       };
+       fn();
+    }, ...);
+    ~~~
+
+    So the above has a fire-and-forget use of the asynchronous action.
+    This is exactly what is needed for an *effect*.
+
+    Note that the `fn` can also be defined outside the `useEffect()`, but
+    watch out for stale closures!
+
+  + In normal TypeScript, setting up an anonymous function having a
+    generic type parameter will use the syntax `<T>(...) => ...`.
+    Unfortunately, the `<T>` construct is ambiguous in the presence of
+    JSX.  The workaround is to follow the `T` with a comma as in
+    `<T,>(...) => ...`.
+
+			Project 3 Changes
+			=================
+
+In .<../prj3/prj3.html> "Project 3", the SSE messages sent by the
+`/api/chats` service consisted of `{ chatName, msg }`.  While listing
+the messages within a list in React, it is necessary to ensure that
+each element of the list have .<#react-key> "distinct keys".  To
+facilitate this, the SSE messages sent by the `/api/chats` service now
+also contain an `id` to result in a `DisplayMsg` containing `{ id,
+chatName, msg }`.
+
+    		     Parcel Bundler
+		     ==============
+
+This project uses the .<https://parceljs.org/> parcel bundler to
+bundle multiple JavaScript, HTML and CSS files together and serve them
+to the browser in a single bundle.  Parcel is pointed to the root of
+an app like an `index.html` page and bundles together all direct and
+indirect dependencies.  It also provides a development server with
+.<https://parceljs.org/features/development/#hot-reloading> "Hot
+Module Replacement" HMR which makes the development experience
+reasonably pleasant.
+
+Parcel's HMR is not 100% reliable.  If you are getting behavior which
+does not make sense, it is probably a good idea to stop the parcel
+server, remove the `dist`, `target` and `.parcel-cache` directories
+and restart with a clean slate.  You can do this easily by using `npm
+run clean`.
+
+If you have syntax errors in your code, the browser displays the
+errors on a black background. Again, if those errors don't make sense,
+it is a good idea to try a clean restart of the parcel server to see
+if they disappear.
+
+Parcel handles TypeScript and `tsx` files pretty seamlessly.  However,
+it is important to realize that like many JavaScript runtimes like
+node and bun, parcel merely strips off all type declarations without
+doing any type checking.  Hence it is a very good idea to run `tsc` on
+your code to catch type errors.  This can be done by using either the
+`build` or `watch` scripts in the provided
+.<prj4-sol/package.json?lang=json> package.json which run `tsc` with
+the `--noEmit` option to simply check types and not produce any code.
+
+			Runtime Setup
+			=============
+
+In this project you will be interacting with three programs shown
+in the following block diagram:
+
+.image(src="figs/arch.png", width="400")
+
+The project involves two servers:
+
+  + A server which implements grades web services.
+    Essentially, this is the server you implemented in your previous
+    project.  You should use a server running locally on your VM at
+    `https://localhost:2345`.
+
+  + A development server run by the .<https://parceljs.org/> "parcel
+    bundler" on port 2346 which makes it possible to load all your
+    project files into a browser.  Note that this server is not used
+    once the project has been loaded into your browser, making the
+    project a .<https://developer.mozilla.org/en-US/docs/Glossary/SPA>
+    "Single-Page App".
+
+All the code you implement in this project will run entirely within a
+browser, which typically will be running on your VM.  The JavaScript
+code will be loaded into the browser from the parcel server.  Once
+loaded into the browser, this code will make direct requests to the
+web services server using the
+.<https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch>
+fetch API.  Once loaded into the browser, it will not have any
+interactions with the `2346` server at all.
+
+
+	     	         .=design= Design
+			 ================
+
+A React application is composed out of components.  Looking at the
+earlier .<#screenshot> screenshot and .<#video> video, a possible
+decomposition of the top-level `Chat` component is as follows:
+
+  + The `Chat` component directly contains the select widgets for
+    selecting the user and chat-room as well as the heading
+    providing the description of the chat-room.
+
+  + It contains a nested `ChatMsgs` component containing the
+    messages for the currently selected chat-room.
+
+  + It contains a nested `ChatBox` component allowing the currently
+    selected user to post messages to the currently selected chat-room.
+
+  + Less obviously, it should also contain a nested `Errors` component
+    to allow it to display application errors.
+
+This decomposition is shown below along with possible state constituents,
+dependencies and effects.
+
+.image(src="figs/design.svg", width=800)
+
+  # Changes in the select widgets result in updates to the `chatName`
+    and `roomName` state constituents.
+
+  # Any change in `roomName` should trigger an effect which fetches
+    the chat-room details using the .<../prj2/prj2.html#get-room-by-query>
+    "Get Chat-Room by Query" web service and updating the `chatRoom` web
+    component.
+
+  # The chat-room heading is updated since it depends on the `chatRoom` state
+    consituent.
+
+  # When the `roomName` `prop` for the `<ChatMsgs>` component changes,
+    it triggers an effect which fetches up to 5 of the most recent
+    messages using the .<../prj2/prj2.html#find-msgs> "Find
+    Chat-Messages* web service and updates the `msgs` state
+    constituent.
+
+  # A change in the `roomName` `prop` should also register a new
+    `evtSource` using the new "SSE Connection" web service implemented
+    in the previous project.
+
+  # Any changes made by the user in the `textarea` within the
+    `<ChatBox>` should be reflected in its `msg` state constituent.
+
+  # When the user presses `Enter` in the `textarea`, the message
+    should be posted to web services using the
+    .<../prj2/prj2.html#make-msg> "Make Chat-Message" web service.
+
+  
+  # Adding the message should trigger an update on the connected SSE
+    connection.  This should result in the `msgs` state constituent of
+    the `<ChatMsgs>` component being updated.
+
+    			    Hints
+			    =====
+
+The following points are worth noting:
+
+
+  + You may choose to implement all your components within the single
+    `chat.tsx` file or you can choose to implement them in separate
+    files while still keeping related components together in the same
+    file.
+
+  + You should not bother with styling your application.  Your
+    application should look similar to the provided .<#screenshot>
+    screenshot and .<#video> video if you use the appropriate HTML
+    `class` and `id` attributes.  You can discover the necessary
+    attributes by looking at this
+    .<extras/captured-html.html?lang=html> HTML captured from the
+    Chrome debugger's `Elements` tab.
+
+  + Since you are implementing this project in TypeScript, use the
+    typing tips provided in the earlier .<#react-tips> "React Tips"
+    section to write types in your declarations.  You may need to
+    take extra care for typing dummy initial values like `''` or
+    `null`.
+
+  + HTTP responses are not typed.  The web service wrappers you
+    implement in `src/lib/chat-ws.ts` should restore the types by
+    using the `<T>` generic parameter for `doHTTP()`.  Those types can
+    be pulled out of the provided `src/lib/chat-types.ts` which is
+    unchanged from your previous project.
+
+The following steps are not prescriptive in that you may choose to
+ignore them as long as you meet all project requirements.
+
+
+  # Review the .<../../slides/reactjs/reactjs.html> React slides.  In
+    particular, look at the
+    .<../../slides/reactjs/reactjs.html#course-schedule> "Course
+    Schedule", .<../../slides/reactjs/reactjs.html#pie-chart> "Pie
+    Chart Form Demo" and
+    .<../../slides/reactjs/reactjs.html#clocked-counter> "Clocked
+    Counter" example programs.
+
+  # Read the project .<#require> requirements thoroughly.  Look at the
+    .<https://binghamton.zoom.us/rec/share/phvMbCG6ku7Fesiagsklkt7ADScVlFKTC8WpaxmP3RxkLLkljrefC5Mg46QQpYXp.Ig0hZ52C2mCqFGdW>
+    video to make sure you understand the necessary behavior.
+
+  # Review the earlier .<#design> Design section as these hints are
+    based on that design.
+
+  # Set up your project directory as described in the
+    .<../working/working.html#start> "generic start up directions".
+    Note that you should not create a new `package.json` as the the
+    provided `prj4-sol` starter directory already contains a
+    `package.json`.
+    
+  # Install all dependencies using `npm install` within your newly
+    created `prj4-sol` directory.
+
+  # Start up a .<../prj3/prj3.html> "Project 3 server" on your VM
+    as in your previous project.  Within either your solution directory
+    or the directory for the provided solution:
+
+    .code(lang=sh)
+    ~~~
+    $ ./dist/index.js config.mjs ~/cs444/projects/prj3/extras/chat-data.json
+    listening on port 2345
+    ~~~
+
+    Make sure that you have set up your browser to accept its
+    self-signed certificates.
+
+  # You should now be able to run the project:
+
+      # In one terminal run `npm run watch` within your `prj4-sol`
+        directory. This will run `tsc` with a `watch` option for
+        automated type checking.  You should monitor this terminal for
+        errors as you develop your project.
+
+      # In another terminal run `npm start` within your `prj4-sol`
+        directory.  This will run the parcel developmental server on
+        port 2346.
+
+    If you point your browser to .<http://localhost:2346> "", you
+    should see a page which contains a heading, but is otherwise
+    `TODO`.  
+
+  # To start with, simply render the starting GUI for
+    .<../prj3/prj3.html> "Project 3".  Specifically. copy over the
+    entire `<form>` element from
+    .<../prj3/extras/public/index.html?lang=html> index.html as the
+    return value of the `Chat()` function in `src/components/chat.tsx`
+    file.  Remove the `<button>` element. Do not forget to
+    .<#html-jsx> "replace HTML attribute names" which clash with
+    JavaScript reserved words.
+
+    You should now see the form displayed.
+
+  # Reflect the values of the `chatName` and `roomName` select widgets
+    into the state of your `Chat` component by having an `onChange`
+    handler on each widget call a state setter.
+
+    Verify using the Chrome debugger.
+
+  # Add an `errors: E.ErrMsg[]` state constituent to your `Chat`
+    component to track errors.  Render those errors by adding an
+    instance of the provided `Errors` component into your rendering
+    before the `form` as `<Errors errors={errors}/>`.
+
+    Test by hardcoding a call to the setter for your `errors`
+    state constituent.
+
+  # Add a `getChatRoomByRoomName()` method to your
+    `src/lib/chat-ws.ts`.  This should be a simple wrapper which
+    dispatches to the .<../prj2/prj2.html#get-room-by-query> "Get
+    Chat-Room by Query" web service by calling `doHTTP()` with the
+    correct URL and `roomName` packaged up in the `data` parameter.
+
+  # Add a `chatRoom` state constituent to your `Chat` component and an
+    .<#use-effect> effect to update that state constituent by calling
+    the above web service wrapper whenever the `roomName` state
+    constituent changes.  Check the web service `Result` within
+    the effect and use your `errors` setter to update the `Errors`
+    component when there is an error.  In addition to updating
+    the `chatRoom` state constituent when the web service is
+    successful, ensure that the `errors` are set to `[]` (to clear
+    out previous errors).
+
+  # Now add a `<h2 id="roomHead">{chatRoom?.descr}</h2>` to your
+    rendering to render the room name in a heading.  The heading
+    should now reflect the selected room.  Ensure that things work
+    even when you change from a selected chat-room to no selected
+    chat-room.
+
+     Also verify your error handling by changing the room with
+     your Project 3 `2345` server turned off.
+
+  # Start implementing the `<ChatBox>` component and have it returned
+    as part of the rendering of the `<Chat>` component.  Have
+    `<ChatBox>` render the `<textarea>` only if both `roomName` and
+    `chatName` have been selected.  Create a `msg` state constituent
+    and tie it to the `<textarea>` content using an `onChange` handler.
+
+  # Create a wrapper method for the .<../prj2/prj2.html#make-msg>
+    "Make Chat-Message" web service in `ChatWs`.
+
+  # Add an `Enter` handler for the `<textarea>` in a manner similar to
+    your previous project. Have it fire off a request to the above web
+    service.  Handle any errors by calling the `setErrors()` `prop`.
+   
+  # Set things up so that any change in the `<textarea>` is reflected
+    in the `msg` state consituent of the `<ChatBox>` component.
+
+  # Create a wrapper method for the "Find Chat-Message" web service
+    in `ChatWs`.
+
+  # Start implementing the `<ChatMsgs>` component and have it returned
+    as part of the rendering of the `<Chat>` component.  Create a
+    `msgs` state constituent.  Create an effect dependent on the
+    `roomName` `prop` and have it fire off a request to the above web
+    service with `limit` set to `MAX_MSGS`, updating the `msgs` state
+    constituent with the result.  Handle any errors by calling the
+    `setErrors()` `prop`.
+
+    You should now see the latest messages for a chat-room when you
+    select that chat-room.
+
+  # Create a method for `ChatWs` which simply returns a new
+    `EventSource` for a particular `roomName`.  You will not need to
+    call `doHTTP()` since creating an `EventSource` does not involve a
+    `fetch()`.
+
+  # Create an `evtSource` state constituent for `ChatMsgs` and have
+    it updated using an effect dependent on the `roomName` `prop`.
+    Within the effect first call `evtSource.close()` if it is already
+    open.  Then call the above web service to get a new `EventSource`
+    for the current `roomName`.
+
+  # Set up a `onmessage` handler for the new `EventSource` to take
+    an `ev: MessageEvent` and append the `DisplayMsg` in `ev.data`
+    to the `msgs` state constituent, taking care to respect `MAX_MSGS`
+    and avoiding stale closures.
+
+  # Verify operation of the basic chat functionality of your app.
+
+  # Ensure that your GUI looks like that shown in the .<#screenshot>
+    screenshot and .<#video> video.  Fix any display discrepancies
+    by comparing your generated HTML (viewed in the Chrome debugger's
+    "Elements" tab) with the .<extras/captured-html.html?lang=html>
+    "provided sample".
+
+  # Cleanup your code.  Update your `README` if necessary.
+
+
+  # Use the .<../working/working.html#complete> "generic instructions"
+    to complete and submit your project.
+

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Users   Web  Services</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Users   Web  Services</h1><section data-level="h2"><h2>Server Side Web Frameworks</h2><p>Functionality provided by server-side web frameworks may include the
+following:
+</p><ul><li><p>Tying dynamic functionality to specific URLs.
+</p></li><li><p>Support for the basic HTTP request-response lifecycle.
+</p></li><li><p>Some kind of application context.
+</p></li><li><p>Integration with a templating framework.
+</p></li><li><p>Support for a persistence layer.
+</p></li></ul></section><section data-level="h2"><h2>Typical Site Architecture</h2><p><img src="./figs/site-arch.png" height="600px">
+</p></section><section data-level="h2"><h2>Storing State</h2><dl><dt>Persistence</dt><dd><p>    Persistence layer like a database, used for storing long-term
+    information which may be shared by multiple application servers.
+</p></dd><dt>Application</dt><dd><p>    Global to entire application.  Good place to remember information
+    like database connections and read-only info like configuration.
+</p></dd><dt>Session</dt><dd><p>    Information associated with a user (often tied to user via
+    a cookie).  Problematic if only in memory; avoid except
+    for non-critical information.
+</p></dd><dt>Request</dt><dd><p>    Context associated with an individual request-response cycle.
+    Can often store this information in some kind of request object.
+</p></dd><dt>Client</dt><dd><p>    Information stored on client.  Could be stored in client
+    application memory, in the DOM, cookies or browser storage.
+    Browsers provide local storage (survives browser restarts) and
+    session storage (does not survive browser restarts).
+</p></dd></dl></section><section data-level="h2"><h2>Express.js Overview</h2><ul><li><p> <a href="https://expressjs.com/en/4x/api.html">Express.js</a> is built on top
+    of nodejs HTTP facilities (which means that you may need to refer
+    to nodejs HTTP docs).
+</p></li><li><p>Allows dispatching HTTP requests based on a modular routing
+    framework.
+</p></li><li><p>Allows inserting <em>middleware</em> into the application's
+    request-response cycle.
+</p></li><li><p>Allows plugging in multiple <strong>template engines</strong> to generate
+    dynamic content.
+</p></li></ul></section><section data-level="h2"><h2>Routing</h2><ul><li><p>A  <a href="https://expressjs.com/en/4x/api.html#router">router</a> allows
+    specifying that a <strong>handler</strong> function (single or multiple) be run
+    when the URL for a web request matches a particular route and
+    method.
+</p></li><li><p>Matching route can be a fixed string or a pattern or a regular expression.
+</p><p>    Example routes:
+</p><pre class="hljs language-js">    '/api/grades'        // fixed string
+
+    // pattern route:
+    // matches /api/users/tom, /api/users/sue, etc
+    '/api/users/:userId' 
+</pre></li><li><p>Routes set up using
+</p><pre class="hljs language-javascript">    //invoked for all requests
+    app.use(HANDLER);
+
+    //invoked for all requests with URL
+    //matching PATTERN
+    app.use(PATTERN, HANDLER1,...);
+
+    //invoked for request having METHOD
+    //(get, post, etc) with URL matching PATTERN
+    app.METHOD(PATTERN, HANDLER1, ...)
+</pre></li><li><p>Routes are <strong>tried in order</strong> and first matching route chosen.
+    Hence order of routes matter.  The order in 
+</p><pre class="hljs language-javascript">    app.get('/users', ...);
+    app.get('/users/:userId', ...);
+</pre><p>    is wrong; the second route will never be used.
+</p></li></ul></section><section data-level="h2"><h2>Handler Functions</h2><p>Express refers to handler functions as <strong>middleware</strong> as they
+sit in the &quot;middle<code></code>&quot; of a request-response cycle.
+</p><ul><li><p>Handler function takes a
+     <a href="https://expressjs.com/en/4x/api.html#req">req</a> and
+     <a href="https://expressjs.com/en/4x/api.html#res">res</a> argument to access
+    the incoming HTTP request and outgoing HTTP response as objects.
+</p></li><li><p><code>req.query</code> used to return value of a query parameter.  Example,
+    <code>req.query.id</code> will return <code>&quot;1234&quot;</code> for url <code>/users?id=1234</code>.
+</p></li><li><p><code>req.params</code> used to return route parameter in pattern route.  For
+    example, given route <code>/users/:userId</code> and url <code>/users/tom</code>,
+    <code>req.params.userId</code> will return <code>&quot;tom&quot;</code>.
+</p></li><li><p>Optionally, handler functions can also take a <code>next</code> argument;
+    calling <code>next()</code> allows chaining to the next set of handlers for a
+    route which matches the request URL.
+</p></li><li><p>If method and pattern matches a particular handler which does not
+    call <code>next()</code>, then subsequent matching handler will never be
+    called.
+</p></li><li><p>Special error hander which must be declared with four arguments
+    <code>err</code>, <code>req</code>, <code>res</code> and <code>next</code>.
+</p></li></ul></section><section data-level="h2"><h2>Playing with Express</h2><ul><li><p>Code in  <a href="code/express-play/index.mjs?lang=js">index.mjs</a>
+</p></li><li><p>Log in  <a href="code/express-play/LOG.sh?lang=sh">LOG.sh</a>
+</p></li></ul></section><section data-level="h2"><h2>Users Web Services Specs</h2><ul><li><p>All code in  <a href="code/users-ws">users-ws</a> project. Builds on earlier
+     <a href="../users-auth/users-auth.html">User Authentication</a> code.
+</p></li><li><p>Allow CRUD functionality for user information.
+</p><dl><dt> <strong>Create</strong> <code>POST /users</code> </dt><dd><p>       Create user specified by JSON request body.  
+</p></dd><dt> <strong>Read</strong> <code>GET /users/</code><em>userId</em> </dt><dd><p>       Retrieve user having <code>userId</code> equal to <em>userId</em>.
+</p></dd><dt> <strong>Update</strong> <code>PATCH /users/</code><em>userId</em> </dt><dd><p>       Update user having <code>userId</code> equal to <em>userId</em> with updates
+       specified by JSON request body.
+</p></dd><dt> <strong>Delete</strong> <code>DELETE /users/</code><em>userId</em> </dt><dd><p>       delete user having <code>userId</code> equal to <em>userId</em>.
+</p></dd></dl></li><li><p>Allow paged searching of users using <code>GET /users</code> with query
+    parameters specifying <code>index</code> and <code>count</code> paging parameters
+    as well as parameters to filter user.
+</p></li></ul></section><section data-level="h2"><h2>Users Web Services Implementation</h2><dl><dt>  <a href="code/users-ws/LOG?lang=sh">LOG</a> </dt><dd><p>    Annotated fake log.
+</p></dd><dt> 
+    <a href="code/users-ws/src/lib/response-envelopes.ts?lang=ts">src/lib/response-envelopes.ts</a> </dt><dd><p>Define response envelopes.
+</p></dd><dt>  <a href="code/users-ws/src/lib/users-ws.ts?lang=ts">src/lib/users-ws.ts</a> </dt><dd><p>    Implementation of web services.
+</p></dd><dt>  <a href="code/users-ws/src/test/users-ws.ts?lang=ts">test/lib/users-ws.ts</a> </dt><dd><p>    Tests for web services using 
+    <a href="https://www.npmjs.com/package/supertest">supertest.</a>
+</p></dd></dl></section><section data-level="h2"><h2>Building and Running Users Web Services</h2><ul><li><p>Depends on previously covered 
+    <a href="../users-auth/code/users-auth">users-auth</a> implementation.
+</p></li><li><p>Dependency uses a relative path to <code>users-auth</code> code directory.
+</p></li><li><p>The <code>users-auth</code> project must have been previous built in its
+    <code>dist</code> directory, before building <code>users-ws</code> project.
+</p></li><li><p>Once <code>users-ws</code> is built, the tests can be run using <code>npm test</code>
+    and the command-line program can be run using <code>./dist/index.js</code>
+    (see the  <a href="code/users-ws/LOG?lang=sh">LOG</a> for typical arguments).
+</p></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

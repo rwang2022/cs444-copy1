@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Homework  2   Solution</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-article>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Homework  2   Solution</h1><p><strong>Due</strong>: 10/16 before midnight;				<strong>Max. Points</strong>: 100 <br>
+<strong>No late submissions</strong>
+</p><p>To be turned in as a <strong>single PDF</strong> via submission link on gradescope.
+Specifically, when you access the submission link on gradescope, you
+will need to upload a single PDF and indicate the page within your
+upload where your answer to each question is located.
+</p><p><strong>Important Reminder</strong>: As per the course
+
+<a href="../../misc/academic-honesty/academic-honesty-policy.html">Academic Honesty Policy</a>, cheating of any kind will minimally
+result in your letter grade for the entire course being reduced by one
+level.
+</p><p><strong>Please justify all answers</strong>.
+</p><p><strong>It may be the case that some questions cannot be answered as
+ requested.</strong>
+</p><ol><li><p>Many websites need to support multiple languages. Such
+    
+    <a href="https://en.wikipedia.org/wiki/Internationalization_and_localization">internationalization</a> (i18n) requirements can be supported by
+    having separate message files per language:
+</p><pre class="hljs language-ts">    //in file msgs_en_us.mjs
+    const MSGS = {
+      ...
+      'msg.hello': 'Hello',
+      ...
+    };
+    export default MSGS;
+</pre><pre class="hljs language-ts">    //in file msgs_fr_ca.mjs
+    const MSGS = {
+      ...
+      'msg.hello': 'Bonjour',
+      ...
+    };
+
+    export default MSGS;
+</pre><p>    During early development, a developer may hardcode the use of US
+    English messages:
+</p><pre class="hljs language-javascript">    import MSGS from 'msgs_en_us';
+
+    console.log(MSGS['msg.hello']); //hello
+</pre><p>    A large website may support tens of locales with a separate
+    message table for each locale.  Since such a table may have tens
+    of thousands of messages, it would be wasteful to upload tables
+    for all possible locales to a browser.  So once the code in a
+    browser has determined the user's locale as some <code>localeStr</code>
+    like <code>en_us</code> or <code>fr_ca</code>, it should <code>import</code> only the table for
+    that specific locale.
+</p><p>    Show the code for importing only the module for <code>localeStr</code>.
+    <em>5-points</em>
+</p><p>    Since the locale is not known until runtime, the browser code
+    will need to use a dynamic <code>import</code>, something like:
+</p><pre class="hljs language-js">    const MSGS = (await import(`msgs_${localeStr}`)).default;
+</pre></li><li><p>A website depends on an external service accessed using an <code>async</code>
+    function <code>getService()</code>.  To facilitate development, a developer
+    uses a local instance of that service running on their laptop.
+    This results in a great  <a href="https://microsoft.github.io/code-with-engineering-playbook/developer-experience/">dev-ex,</a> but at some point the developer
+    would like to experience a more realistic
+     <a href="https://en.wikipedia.org/wiki/User_experience">UX</a> by adding
+    random delays to the locally running service.
+</p><p>    Show code which will wrap <code>getService()</code> within a random
+    parameterizable time delay. <em>15-points</em>
+</p><p>    The runnable code in 
+    <a href="code/delay-fn-call.mjs?lang=js">delay-fn-call.mjs</a> provides a general delaying wrapper function:
+</p><pre class="hljs language-mjs">#!/usr/bin/env node
+
+function delayFnCall(maxMillisDelay, fn, ...args) {
+  return new Promise((resolve, reject) => {
+    const timeoutMillis = Math.random() * maxMillisDelay;
+
+    setTimeout(async () => resolve(await fn(...args)),
+               timeoutMillis);
+  });
+}
+
+const MAX_SERVICE_DELAY_MILLIS = 5000;
+async function delayedService(arg) {
+  return await delayFnCall(MAX_SERVICE_DELAY_MILLIS,
+			   getService, arg);
+}
+
+//code to exercise above
+const p = console.log;
+function t(msg) {
+  p(msg, ' @ ', new Date().toLocaleTimeString());
+}
+
+async function getService(msg) {
+  t(`service(${msg})`);
+  return `${msg} returned`;
+}
+
+t('calling first');
+p(await delayedService('first'));
+
+t('calling again');
+p(await delayedService('again'));
+</pre><p>    The wrapper function immediately returns a <code>Promise</code> whose
+    executor function creates a timer.  When the timer goes off,
+    it <code>resolve</code>'s the promise with the result of calling
+    the service function.
+</p><p>    The execution is shown in the following log:
+</p><p>    with log:
+</p><pre>    ./delay-fn-call.mjs 
+    calling first  @  5:42:13 PM
+    service(first)  @  5:42:18 PM
+    first returned
+    calling again  @  5:42:18 PM
+    service(again)  @  5:42:19 PM
+    again returned
+    $
+</pre></li><li><p>Critique and fix the following code (where the specs should be
+    obvious from the function names):
+</p><pre class="hljs language-js">    //no problem here
+    async function getImage(imgUrl) { ... }
+
+    async function getAllImages(imgUrls) {
+      return await imgUrls.map(async u => await getImage(u));
+    }
+</pre><p>    Besides correctness, performance is also important. <em>10-points</em>
+</p><p>    The problem with the implementation of <code>getAllImages()</code> is
+    that <code>map()</code> will not return a <code>Promise</code>, so the first <code>await</code>
+    in <code>getAllImages()</code> is largely useless.  The functions mapped
+    over do return promises, so that the <code>getAllImages()</code> function
+    will return an array of <strong>pending</strong> promises.
+</p><p>    This is easy to see by using the following simulation of
+    <code>getImage()</code> using a <code>setTimeout()</code>:
+</p><pre class="hljs language-mjs">//simulate getImage()
+const TIMEOUT_MILLIS = 2000;
+function getImage(imgUrl) {
+  const imgFn = (url) => {
+    t(`fetching ${url}`); return `fetched ${url}`;
+  };
+  return new Promise(resolve =>
+    setTimeout(() => resolve(imgFn(imgUrl)),
+	       TIMEOUT_MILLIS));
+}
+</pre><p>    Using the provided function, we get the output:
+</p><pre>    'FETCH using getAllImages()'
+    'GOT '
+    [ Promise { &lt;pending> }, Promise { &lt;pending> }, Promise { &lt;pending> } ]
+    9:05:51 PM
+    'fetching image-1'
+    9:05:51 PM
+    'fetching image-2'
+    9:05:51 PM
+    'fetching image-3'
+</pre><p>    We see that the <code>getAllImages()</code> function did indeed return with
+    an array of pending promises.  The images were indeed subsequently
+    fetched, but were never seen by the <code>getAllImages()</code> function
+    which had already completed.
+</p><p>    An attempt to fix this uses a <code>for</code> loop to ensure that
+    we wait for each image to be fetched before returning:
+</p><pre class="hljs language-mjs">
+async function getAllImagesLoop(imgUrls) {
+  const results = [];
+  for (const imgUrl of imgUrls) {
+    results.push(await getImage(imgUrl));
+  }
+  return results;
+}
+
+</pre><p>    with output:
+</p><pre>    'FETCH using getAllImagesLoop()'
+    9:10:10 PM
+    'fetching image-1'
+    9:10:12 PM
+    'fetching image-2'
+    9:10:14 PM
+    'fetching image-3'
+    'GOT '
+    [ 'fetched image-1', 'fetched image-2', 'fetched image-3' ]
+</pre><p>    In this case we see that our program is working correctly with
+    <code>getAllImagesLoop()</code> not returning until all the images have
+    been fetched. However, the timestamps show that the images
+    were fetched sequentially.
+</p><p>    Since the image URLs are independent, we could get better
+    performance by fetching them in parallel.
+</p><p>    A solution which is both correct and does the fetches
+    in parallel is a small modification of our original
+    functions which uses <code>Promise.all</code> to do all the
+    fetches in parallel.
+</p><pre class="hljs language-mjs">function getAllImagesPromiseAll(imgUrls) {
+  return Promise.all(imgUrls.map(async u => await getImage(u)));
+}
+</pre><p>    with log:
+</p><pre>    'FETCH using getAllImagesPromiseAll()'
+    9:15:05 PM
+    'fetching image-1'
+    9:15:05 PM
+    'fetching image-2'
+    9:15:05 PM
+    'fetching image-3'
+    'GOT '
+    [ 'fetched image-1', 'fetched image-2', 'fetched image-3' ]
+</pre><p>    We see the images being fetched in parallel. Note also
+    that since <code>getAllImagesPromiseAll()</code> does not use
+    <code>await</code> directly, we declare it without <code>async</code>.  We can however
+    call it using <code>await</code> since the function is already set up
+    to return a <code>Promise</code>.
+</p></li><li><p>A novice programmer is asked to fix a bug in a JavaScript
+    codebase.  While fixing the bug, they notice some anonymous
+    functions defined using the <code>function</code> keyword and other anonymous
+    functions defined using the fat-arrow <code>=></code>.  They prefer the
+    pleasanter syntax of the fat-arrow function, and having just read
+    a recent blog post on <em>Code Consistency</em>, they decide to replace
+    all functions defined using <code>function</code> with functions defined
+    using fat-arrow.  Why did they just break the codebase?
+    <em>5-points</em>
+</p><p>    The problem is that there are differences between functions
+    implemented using the <code>function</code> keyword and one implemented
+    using fat-arrow <code>=></code>.
+</p><ul><li><p>The treatment of <code>this</code>  is different.
+</p></li><li><p>The <code>arguments</code> pseudo-variable can be used within
+        a function declared using <code>function</code> but does not have
+	special meaning within a fat-arrow function.
+</p></li></ul><p>    So casually changing all <code>function</code> functions to fat-arrow
+    functions is very likely to break the codebase.
+</p></li><li><p>A legacy library has a large set of asynchronous functions all of
+    which take a callback as their last argument:
+</p><p>    Pseudo TS syntax:
+</p><pre class="hljs language-javascript">    function someLegacyFn(
+      ...someArgs,
+      callBackFn: (succ: any, error: any) => void)
+    {
+      //do some async operation; if operation fails call
+      //callBackFn with a non-null error value; otherwise
+      //call callBackFn with success value as succ.
+      ...
+    }
+</pre><p>    Show code for a function <code>makeAsyncAwait(Fn)</code> which takes a legacy
+    function <code>Fn</code> and returns a function which can be called using
+    modern <code>async</code> / <code>await</code> syntax. <em>10-points</em>
+</p><p>    The specs for this function are very similar to the specs
+    for node's  <a href="https://nodejs.org/dist/latest-v8.x/docs/api/util.html#util_util_promisify_original">util.promisify().</a>  In fact, <code>promisify()</code> is
+    arguably a better name, but I wanted you to see the resemblance
+    for yourselves.
+</p><p>    A possible implementation:
+</p><pre class="hljs language-js">    makeAsyncAwait(fn) {
+      return (...args) => {
+	return new Promise((resolve, reject) => {
+	  //call fn with our own callback
+	  fn(...args, (succ, err) => {
+	    if (err) {
+	      reject(err);
+	    }
+	    else {
+	      resolve(succ);
+	    }
+	  });
+	}
+      };
+    }
+</pre></li><li><p>What code would you add at the line <code>add code here</code> to make
+    the rest of the code work with the output shown? <em>5-points</em>
+</p><pre class="hljs language-js">    > obj1 = { a: 22 }
+    { a: 22 }
+    > obj2 = { a: 33 }
+    { a: 33 }
+    // add code here
+    > obj1.f()
+    33
+    > f = obj1.f
+    //output not shown    
+    > f()
+    33
+    > obj2.a = 44
+    44
+    > obj1.f()
+    44
+    > f()
+    44
+</pre><p>    Define <code>f()</code> as a bound function bound to <code>obj2</code>.
+</p><pre class="hljs language-js">    > f = (function () { return this.a; }).bind(obj2)
+    [Function: bound ]
+    > obj1.f = f
+    [Function: bound ]
+</pre></li><li><p>In JavaScript, a common error is to forget to call an <code>async</code> function
+    using an <code>await</code>, as illustrated in the following REPL log:
+</p><pre class="hljs language-js">    > async function f() { return { fn: () => 22 }; }
+    undefined
+    > (await f()).fn()  //correct call
+    22
+    > f().fn()          //incorrect call
+    Uncaught TypeError: f(...).fn is not a function
+    >    
+</pre><p>    Why is this kind of error less likely in a TypeScript
+    program? <em>5-points</em>
+</p><p>    Since TypeScript knows that an <code>async</code> function will always
+    return a promise, it can produce a type error at compile
+    time specifying that a <code>Promise</code> does not have a <code>fn</code>
+    property.  This would avoid the irritating runtime error.
+</p></li><li><p>An <code>async</code> function <code>asyncFn()</code> calls a synchronous function
+    <code>syncFn()</code> with an unnecessary await in front of it.
+</p><pre class="hljs language-js">    function syncFn() { return 22; }
+
+    async function asyncFn() {
+      //some other code which really needs await
+      const v = await syncFn();
+      return v;
+    }
+</pre><p>    How does the unnecessary <code>await</code> affect the operation of the
+    program? <em>10-points</em>
+</p><p>    This will affect the control flow of the program.  Specifically,
+    when control reaches <code>await syncFn()</code> the call will be suspended and
+    it will not be called until the rest of the code has
+    completed (<code></code><em>run-to-completion</em>).  If the <code>await</code> is omitted,
+    then the <code>syncFn()</code> will not be suspended.
+</p><p>    This difference in behavior is illustrated by running
+    the  <a href="code/await-on-sync.mjs?lang=js">await-on-sync.mjs</a>
+    program.
+</p><pre class="hljs language-mjs">
+function syncFn() {
+  return 22;
+}
+
+async function asyncFn() {
+  p('async function entry');
+  const v = await syncFn();
+  p('async function exit');
+  return v;
+}
+
+async function asyncFnNoAwait() {
+  p('async function entry');
+  const v = syncFn();
+  p('async function exit');
+  return v;
+}
+
+function main() {
+  const fn = (process.argv.length === 2) ? asyncFn : asyncFnNoAwait;
+  fn().then(v => {
+    p(`main: async function returned ${v}`);
+  });
+  p('exiting main');
+}
+
+main();
+
+function p(...args) { console.log(...args); }
+</pre><p>    When run without any arguments, it will run
+    an instrumented version of the provided <code>asyncFn()</code>
+    with the log shown below:
+</p><pre>    async function entry
+    exiting main
+    async function exit
+    main: async function returned 22
+</pre><p>    When run with one-or-more arguments, it runs
+    <code>asyncFnNoAwait()</code> where <code>syncFn()</code> is called without
+    an <code>await</code> with log shown below:
+</p><pre>    async function entry
+    async function exit
+    exiting main
+    main: async function returned 22
+</pre><p>    The different log shows that removing the unnecessary
+    <code>await</code> does remove the suspension of <code>syncFn()</code>.
+</p></li><li><p>Write a function <code class="hljs language-javascript">fact(n)</code> which can be used as in
+</p><pre class="hljs language-javascript">    for (f of fact(6)) console.log(f);
+</pre><p>    to print out successive factorials 1, 2, 6, 24, 120, 720.
+    The return value of <code>fact()</code> is not allowed to be a collection
+    type like an array, <code>Set</code> or <code>Map</code> <em>10-points</em>
+</p><p>    Use generators:
+</p><pre class="hljs language-javascript">    function* fact(n) {
+      let f = 1;
+      for (i = 1; i &lt;= n; i++) { f *= i; yield f; }
+    }
+</pre></li><li><p>Assuming no earlier variable declarations:
+</p><pre class="hljs language-javascript">    x = 1;
+    obj1 = { x: 2, f: function() { return this.x; } }
+    obj2 = { x: 3, f: function() { return this.x; } }
+    f = obj1.f.bind(obj2);
+    console.log(obj1.f() - obj2.f() + f());
+</pre><p>    Explain why the output of the above JavaScript code when run in
+    non-strict mode is 2.  <em>10-points</em>
+</p><p>    The call to <code>obj1.f()</code> has <code>this</code> set to <code>obj1</code>; hence it will
+    return <code>obj1.x</code> which is 2. The call to <code>obj2.f()</code> has <code>this</code> set
+    to <code>obj2</code>; hence it will return <code>obj2.x</code> which is 3.  Finally,
+    the <code>f()</code> call has <code>this</code> bound to <code>obj2</code>, so it will return
+    <code>obj2.x</code> which is 3.  Hence the value printed will be <code>2 - 3 + 3</code>
+    which is <code>2</code>.
+</p></li><li><p>Discuss the validity of the following statements. <em>15-points</em>
+</p><ol><li><p><code>this</code> for a fat-arrow function can be changed using <code>apply()</code>.
+</p></li><li><p>In modern JavaScript, having both <code>call()</code> and <code>apply()</code> are
+        redundant; i.e. each one can be implemented in terms of the
+        other.
+</p></li><li><p>It is impossible to wrap an asynchronous function within
+        a synchronous function.
+</p></li><li><p>The return value of a <code>then()</code> is always a promise.
+</p></li><li><p>The promise returned by <code>Promise.all()</code> will become settled
+        after a minimum time which is the sum of the times required
+        for settlement of each of its individual argument promises.
+</p></li></ol><p>    The answers follow:
+</p><ol><li><p>For a fat-arrow function, <code>this</code> is always the value which was
+        captured lexically within the scope in which the fat-arrow function
+	was defined and it is not possible to change it using <code>apply()</code>.
+</p><pre class="hljs language-javascript">	> x = 11
+	11
+	//in this.x below, this refers to global context
+	> obj1 = { x: 22, f: () => () => this.x }
+	{ x: 22, f: [Function: f] }
+	> g = obj1.f() //g is returned fat-arrow function
+	[Function]
+	> g() //calling it returns global x
+	11
+	> obj2 = { x: 5 } //create another object
+	{ x: 5 }
+	> g.apply(obj2) //still refers to global x
+	11
+	>
+</pre><p>	So the statement is <strong>false</strong>.
+</p></li><li><p><code>fn.call(obj, a1, a2, ...)</code> can be
+        implemented as a function with header <code>call(obj, ...args)</code>
+        with body which simply does <code>apply(obj, args)</code>.  OTOH,
+        <code>apply(obj, args)</code> can simply be implemented as <code>call(obj,
+        ...args)</code>.  Since both can be implemented in terms of
+	the other, the statement is <strong>true</strong>. 
+</p></li><li><p>Once we have an asynchronous function it is impossible
+        to obtain its result in a purely synchronous function
+	(note that <code>async</code> and <code>await</code> allow a synchronous
+	<strong>style</strong> but still using asynchronous functions).  Hence
+	the statement is <strong>true</strong>.
+</p></li><li><p><code>then()</code> will always return a promise.  This is true even if
+        its body throws an exception in which case it will return a
+        rejected promise.  Hence the statement is <strong>true</strong>.
+</p></li><li><p>The statement seems to imply that <code>Promise.all()</code> runs its
+        argument promises sequentially.  However it runs them in
+        parallel and the returned promise will become settled after a
+        minimum time which is the maximum of the times required for
+        settlement of each of its individual argument promises.  Hence
+	the statement is <strong>false</strong>.
+</p></li></ol></li></ol></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

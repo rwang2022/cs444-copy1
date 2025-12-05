@@ -1,0 +1,1191 @@
+# This is a FAKE log, produced using the command:
+#
+#   ~/cs444/bin/do-cmd-log.mjs log-cmds.mjs 
+
+# Assume server started earlier with many users preloaded using command:
+# ./dist/index.js config.mjs users/users.json
+
+# show contents of users/users.json file which was loaded
+# into server on startup.
+$ cat 'users/users.json'
+[
+  { "email": "zerksis@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "email": "umrigar@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  },
+  { "email": "jsmith11@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith12@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith13@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith14@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "jsmith15@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "john",
+    "lastName": "smith"
+  },
+  { "email": "ssmith11@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith12@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith13@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith14@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  },
+  { "email": "ssmith15@example.com",
+    "password": "Abcd1234!",
+    "confirmPassword": "Abcd1234!",
+    "firstName": "sue",
+    "lastName": "smith"
+  }  
+]
+
+
+
+
+# search for user having email 'zerksis@example.com'
+#
+# curl options:
+#  -s:  silent, avoids progress indicators
+#  -k:  accept self-signed certificates
+#  -D /dev/stderr: print response headers on stderr
+#  -H HEADER: send HTTP request header HEADER
+#  -d @FILE: send HTTP request body from FILE (induces POST method)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?email=zerksis@example.com' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 280
+ETag: W/"118-Ubc8rwwgyyVLU3qDNQwaWzB8uYc"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?email=zerksis@example.com"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/1_98"
+        }
+      },
+      "id": "1_98",
+      "email": "zerksis@example.com",
+      "firstName": "zerksis",
+      "lastName": "umrigar"
+    }
+  ]
+}
+
+# Use userId '1_98' from previous result to directly access
+# same user without doing a search.
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users/1_98' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 208
+ETag: W/"d0-7XiborAo1TMREATPl/XZF5olrFM"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/users/1_98"
+      }
+    },
+    "id": "1_98",
+    "email": "zerksis@example.com",
+    "firstName": "zerksis",
+    "lastName": "umrigar"
+  }
+}
+
+# Use invalid userId '1_98x' from to show result when accessing
+# a non-existent user.
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users/1_98x' \
+    | jq .
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 116
+ETag: W/"74-lnQnta6L67sreT6s4/Wh/Syx/a0"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 404,
+  "errors": [
+    {
+      "message": "no user for id '1_98x'",
+      "options": {
+        "code": "E_NOT_FOUND"
+      }
+    }
+  ]
+}
+
+# search for users having lastName 'umrigar' (should return 2 users)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=umrigar' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 412
+ETag: W/"19c-MZglmbhjBuciK64mdRvB3+Amaqo"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=umrigar"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/2_94"
+        }
+      },
+      "id": "2_94",
+      "email": "umrigar@example.com",
+      "firstName": "zerksis",
+      "lastName": "umrigar"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/1_98"
+        }
+      },
+      "id": "1_98",
+      "email": "zerksis@example.com",
+      "firstName": "zerksis",
+      "lastName": "umrigar"
+    }
+  ]
+}
+
+# search for users having lastName 'user' (should return no users)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=user' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 128
+ETag: W/"80-fWYwPbw7XAOMNv7mYlcDbvO2++c"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=user"
+    }
+  },
+  "result": []
+}
+
+# show contents of users/user1.json file.
+$ cat 'users/user1.json'
+{ "email": "user1@example.com",
+  "password": "Abcd1234!",
+  "confirmPassword": "Abcd1234!",
+  "firstName": "user-one",
+  "lastName": "user"
+}
+
+
+# create user using data from users/user1.json
+#
+# curl options:
+#  -H HEADER: send HTTP request header HEADER
+#  -d @FILE: send HTTP request body from FILE (induces POST method)
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@users/user1.json' \
+       'https://localhost:1234/users' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /users/13_70
+Content-Type: application/json; charset=utf-8
+Content-Length: 206
+ETag: W/"ce-FNd3O1wnGEK8YKv/l2j9JPyLBgA"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 201,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/users/13_70"
+      }
+    },
+    "id": "13_70",
+    "email": "user1@example.com",
+    "firstName": "user-one",
+    "lastName": "user"
+  }
+}
+
+# search again for users having lastName 'user' 
+# (should return newly added user)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=user' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 266
+ETag: W/"10a-QxUNCGF84UqsT2SohYxMhpQsUOc"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=user"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/13_70"
+        }
+      },
+      "id": "13_70",
+      "email": "user1@example.com",
+      "firstName": "user-one",
+      "lastName": "user"
+    }
+  ]
+}
+
+# Use userId '13_70' from previous result to directly access
+# same user without doing a search.
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users/13_70' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 206
+ETag: W/"ce-EqfOzo/7YKKFX/jPIuSd+8JNoGQ"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/users/13_70"
+      }
+    },
+    "id": "13_70",
+    "email": "user1@example.com",
+    "firstName": "user-one",
+    "lastName": "user"
+  }
+}
+
+# attempt to add user using data from users/user1.json once again
+# (expect attempt to fail with a CONFLICT error)
+#
+# curl options:
+#  -H HEADER: send HTTP request header HEADER
+#  -d @FILE: send HTTP request body from FILE (induces POST method)
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@users/user1.json' \
+       'https://localhost:1234/users' \
+    | jq .
+HTTP/1.1 409 Conflict
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 136
+ETag: W/"88-HJqWYv46/6r4bV0IaMSwZ09G07M"
+Date: Fri, 24 Oct 2025 22:25:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 409,
+  "errors": [
+    {
+      "message": "user email 'user1@example.com' already exists",
+      "options": {
+        "code": "E_EXISTS"
+      }
+    }
+  ]
+}
+
+# change last name of user with userId '13_70 from 
+# 'user' to 'User'.
+#
+# curl options:
+#  -d DATA: send HTTP request body DATA
+$ curl -s -k -X PATCH -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{"lastName": "User"}' \
+       'https://localhost:1234/users/13_70' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 206
+ETag: W/"ce-LexSLQ09a1xTJwdm2TWsickcKTY"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/users/13_70"
+      }
+    },
+    "id": "13_70",
+    "email": "user1@example.com",
+    "firstName": "user-one",
+    "lastName": "User"
+  }
+}
+
+# Retrieve user with userId '13_70' again to verify change
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users/13_70' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 206
+ETag: W/"ce-LexSLQ09a1xTJwdm2TWsickcKTY"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/users/13_70"
+      }
+    },
+    "id": "13_70",
+    "email": "user1@example.com",
+    "firstName": "user-one",
+    "lastName": "User"
+  }
+}
+
+# Delete user with userId '13_70'
+$ curl -s -k -X DELETE -D /dev/stderr \
+       'https://localhost:1234/users/13_70' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 61
+ETag: W/"3d-4qBcQjArGZEqpn4r95T/HrHaMHw"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 200,
+  "baseType": "undefined"
+}
+
+# Retrieve user with userId '13_70' again; expect NOT_FOUND
+# (database should be back to what is was when server started).
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users/13_70' \
+    | jq .
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 116
+ETag: W/"74-feQCPqetgqngGSjf4KTkbbhGwZM"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 404,
+  "errors": [
+    {
+      "message": "no user for id '13_70'",
+      "options": {
+        "code": "E_NOT_FOUND"
+      }
+    }
+  ]
+}
+
+# Retrieve all users having lastName 'smith'
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=smith&limit=999999' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 1514
+ETag: W/"5ea-PtZp+v7auclUZHxikoM0BW6vqew"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=smith&limit=999999"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/3_81"
+        }
+      },
+      "id": "3_81",
+      "email": "jsmith11@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/4_78"
+        }
+      },
+      "id": "4_78",
+      "email": "jsmith12@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/5_31"
+        }
+      },
+      "id": "5_31",
+      "email": "jsmith13@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/6_26"
+        }
+      },
+      "id": "6_26",
+      "email": "jsmith14@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/7_85"
+        }
+      },
+      "id": "7_85",
+      "email": "jsmith15@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/81.00"
+        }
+      },
+      "id": "81.00",
+      "email": "ssmith11@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/9_87"
+        }
+      },
+      "id": "9_87",
+      "email": "ssmith12@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/10_05"
+        }
+      },
+      "id": "10_05",
+      "email": "ssmith13@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/11_32"
+        }
+      },
+      "id": "11_32",
+      "email": "ssmith14@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/12_33"
+        }
+      },
+      "id": "12_33",
+      "email": "ssmith15@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    }
+  ]
+}
+
+# Retrieve first page of users having lastName 'smith'
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=smith' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 883
+ETag: W/"373-Aeqd5dK4a0wcSZroYzmyhiHW/PE"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=smith"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/users?lastName=smith&offset=5&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/3_81"
+        }
+      },
+      "id": "3_81",
+      "email": "jsmith11@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/4_78"
+        }
+      },
+      "id": "4_78",
+      "email": "jsmith12@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/5_31"
+        }
+      },
+      "id": "5_31",
+      "email": "jsmith13@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/6_26"
+        }
+      },
+      "id": "6_26",
+      "email": "jsmith14@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/7_85"
+        }
+      },
+      "id": "7_85",
+      "email": "jsmith15@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    }
+  ]
+}
+
+# use next link '/users?lastName=smith&offset=5&limit=5'
+# from previous command to retrieve next page of results
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=smith&offset=5&limit=5' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 903
+ETag: W/"387-qd3SwMml55iO7h2FOoQwtAOgsuE"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=smith&offset=5&limit=5"
+    },
+    "prev": {
+      "rel": "prev",
+      "href": "/users?lastName=smith&offset=0&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/81.00"
+        }
+      },
+      "id": "81.00",
+      "email": "ssmith11@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/9_87"
+        }
+      },
+      "id": "9_87",
+      "email": "ssmith12@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/10_05"
+        }
+      },
+      "id": "10_05",
+      "email": "ssmith13@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/11_32"
+        }
+      },
+      "id": "11_32",
+      "email": "ssmith14@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/12_33"
+        }
+      },
+      "id": "12_33",
+      "email": "ssmith15@example.com",
+      "firstName": "sue",
+      "lastName": "smith"
+    }
+  ]
+}
+
+# use prev link '/users?lastName=smith&offset=0&limit=5'
+# from previous command to retrieve previous page of results
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=smith&offset=0&limit=5' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 900
+ETag: W/"384-8hSVF+Qckfe6QwbPQ45+853ND4s"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=smith&offset=0&limit=5"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/users?lastName=smith&offset=5&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/3_81"
+        }
+      },
+      "id": "3_81",
+      "email": "jsmith11@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/4_78"
+        }
+      },
+      "id": "4_78",
+      "email": "jsmith12@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/5_31"
+        }
+      },
+      "id": "5_31",
+      "email": "jsmith13@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/6_26"
+        }
+      },
+      "id": "6_26",
+      "email": "jsmith14@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/7_85"
+        }
+      },
+      "id": "7_85",
+      "email": "jsmith15@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    }
+  ]
+}
+
+# Retrieve intermediate page of users having lastName 'smith'
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:1234/users?lastName=smith&offset=2&limit=2' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 559
+ETag: W/"22f-RHfIPPlHzl8Yb1hWtMyu1qmFtp0"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "user",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/users?lastName=smith&offset=2&limit=2"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/users?lastName=smith&offset=4&limit=2"
+    },
+    "prev": {
+      "rel": "prev",
+      "href": "/users?lastName=smith&offset=0&limit=2"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/5_31"
+        }
+      },
+      "id": "5_31",
+      "email": "jsmith13@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/users/6_26"
+        }
+      },
+      "id": "6_26",
+      "email": "jsmith14@example.com",
+      "firstName": "john",
+      "lastName": "smith"
+    }
+  ]
+}
+
+#### Various errors ####
+
+# show contents of users/missing-required.json file.
+$ cat 'users/missing-required.json'
+{ "email": "user1@example.com",
+  "firstName": "user1",
+  "lastName": "user"
+}
+
+
+# attempt to create user using data from users/missing-required.json
+# (expect BAD_REQUEST)
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@users/missing-required.json' \
+       'https://localhost:1234/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 354
+ETag: W/"162-WyXXaom6gjiijmKZMarXBQ5xviY"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Invalid string: must match pattern /^[a-zA-Z \\-\\']+$/",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "firstName"
+      }
+    },
+    {
+      "message": "password is required",
+      "options": {
+        "code": "E_MISSING",
+        "widget": "password"
+      }
+    },
+    {
+      "message": "confirmPassword is required",
+      "options": {
+        "code": "E_MISSING",
+        "widget": "confirmPassword"
+      }
+    }
+  ]
+}
+
+# show contents of users/weak-pw.json file.
+$ cat 'users/weak-pw.json'
+{ "email": "user1@example.com",
+  "password": "Abcd1234",
+  "confirmPassword": "Abcd1234!",
+  "firstName": "user1",
+  "lastName": "user"
+}
+
+
+# attempt to create user using data from users/weak-pw.json
+# (expect BAD_REQUEST)
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@users/weak-pw.json' \
+       'https://localhost:1234/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 448
+ETag: W/"1c0-bWDQo/cKDY4bZF3bcz9XPRsmYA4"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Invalid string: must match pattern /^[a-zA-Z \\-\\']+$/",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "firstName"
+      }
+    },
+    {
+      "message": "password must contain at least one lowercase letter, one uppercase letter, one digit and one punctuation character",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "password"
+      }
+    },
+    {
+      "message": "password and confirm password do not match",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": ""
+      }
+    }
+  ]
+}
+
+# attempt to create user using json with syntax error
+# (expect BAD_REQUEST)
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{"email":}' \
+       'https://localhost:1234/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 147
+ETag: W/"93-GNU9M++d9Nrn+/4TFmZS3c3UbvA"
+Date: Fri, 24 Oct 2025 22:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Unexpected token '}', \"{\"email\":}\" is not valid JSON",
+      "options": {
+        "code": "E_SYNTAX"
+      }
+    }
+  ]
+}
+

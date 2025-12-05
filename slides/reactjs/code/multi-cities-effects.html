@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Multiple Selection and Add/Delete Components using Effects</title>
+    <link href="../../../assets/styles/article.css" rel="stylesheet"
+	  type="text/css" /> 
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>Multiple Selection and Add/Delete Components using Effects</h1>
+
+    <p>This app uses custom hooks for two purposes:</p>
+
+    <ol>
+      <li>
+	To resolve the earlier bug.  An effect is run
+	whenever <code>cities</code> changes.  This effect ensures
+	that the invariant <code>selCities</code>
+	&#8838; <code>cities</code> remains true.
+      </li>
+      <li>
+	If the query parameter <code>doLog</code> is specified, then
+	all mounts, unmounts and renders on all components are logged
+	to the console using a effect encapsulated within a custom
+	hook <code>useLog()</code>.
+      </li>
+    <ol>
+
+
+    <h2>App</h2>
+      
+    
+    <div id="root"></div>
+    <script type="text/babel">
+      const INIT_CITIES = [ 'Binghamton', 'Chicago', 'New York' ];
+
+      const doLog = window.location.search.indexOf('doLog') >= 0;
+      
+      function App() { return <CitiesSelect/> }
+
+      function CitiesSelect() {
+	useLog('CitiesSelect');
+	const [cities, citiesUpdate] = useAddDelete(INIT_CITIES);
+	const [selCities, selUpdate] = useAddDelete();
+
+	//effect to ensure that selCities is a subset of cities
+	React.useEffect(() => {
+	  selCities
+	    .filter(c => !cities.includes(c))
+	    .forEach(c => selUpdate(c, false));
+	}, [cities]);
+
+	//could use <>...</> but not accepted by babel
+	return <React.Fragment>
+	  <h4>Cities</h4>
+	  <MultiSelect choices={cities} updateFn={selUpdate}/>
+
+	  <h4>Add Delete Cities</h4>
+          <AddDelete updateFn={citiesUpdate}/>
+
+          <h4>Selected Cities</h4>
+          {[...selCities].sort().join(', ')}<br/>
+        </React.Fragment>;
+      }
+
+      //custom hook
+      function useAddDelete(initList=[]) {
+	const [ list, setList ] = React.useState(initList);
+	const updateFn = (value, doAdd) => {
+	  const list1 = new Set(list);
+	  if (doAdd) list1.add(value); else list1.delete(value);
+	  setList([...list1].sort());
+	};
+	return [ list, updateFn ];
+      }
+
+      //custom hook for logging component lifecycle
+      function useLog(component) {
+	const log = (...args) => console.log(new Date().toISOString(), ...args);
+	React.useEffect(() => {
+	  if (doLog) {
+	    log(`${component} mounted`);
+	    return () => log(`${component} unmounted`);
+	  }
+	}, []);
+	React.useEffect(() => {
+	  if (doLog) log(`${component} rendered`);
+	});
+      }
+      
+      function AddDelete({updateFn}) {
+	useLog('AddDelete');
+	const [isAdd, setIsAdd] = React.useState(true);
+	const label = (isAdd) ? 'Add' : 'Remove';
+	const [value, setValue] = React.useState('');
+	return <React.Fragment>
+	  <label>
+     	     <input type="checkbox" checked={isAdd}
+	            onChange={ev => setIsAdd(!!ev.target.checked)}/>
+            {label}
+ 	  </label>
+	  <input onChange={ev => setValue(ev.target.value)}/>
+	  <button onClick={() => updateFn(value, isAdd)}>Do {label}</button>
+          <br/>
+        </React.Fragment>
+      }
+
+      function MultiSelect({choices, updateFn}) {
+	useLog('MultiSelect');
+	return <React.Fragment>
+	  {choices.map(c => <SingleSelect key={c} label={c}
+        		                  updateFn={updateFn}/>)}
+	</React.Fragment>
+      }
+	
+      function SingleSelect({label, value, updateFn}) {
+	useLog('SingleSelect');
+	const onChange = ev => updateFn(ev.target.value, !!ev.target.checked);
+	return <React.Fragment>
+	  <label>
+     	    <input type="checkbox" value={value || label} onChange={onChange}/>
+   	    {label}
+          </label>
+	  <br/>
+        </React.Fragment>;
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(
+          <React.StrictMode>    
+            <App/>
+          </React.StrictMode>
+       );
+
+    </script>
+  </body>
+</html>

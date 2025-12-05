@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CS 444/544 Cookie Play</title>
+    <link rel="stylesheet"
+	  href="https://zdu.binghamton.edu/cs544/assets/styles/projects.css"/>
+  </head>
+  <body>
+    <h1>CS 444/544 Cookie Play</h1>
+
+    <h2>${scheme}://${host}/${path}</h2>
+
+    <p>No validation!!</p>
+    
+    <form class="grid-form cookie-form">
+      <label for="name">Name</label>
+      <input type="text" name="name" id="name" value="some-cookie-name">
+      
+      <label for="value">Value</label>
+      <input type="text" name="value" id="value" value="42">
+
+      <label for="domain">Domain</label>
+      <input type="text" name="domain" id="domain">
+
+      <label for="path">Path</label>
+      <input type="text" name="path" id="path">
+
+      <label for="max-age">Max-Age</label>
+      <input type="number" name="maxAge" id="max-age">
+
+      <label for="secure">Secure</label>
+      <input type="checkbox" name="secure" id="secure">
+
+      <label for="httpOnly">HttpOnly</label>
+      <input type="checkbox" name="httpOnly" id="httpOnly">
+
+      <label for="go"></label>
+      <div>
+	<button id="go">Set Cookie</button>
+      </div>
+    </form>
+
+    <div>
+      <h2>Cookie Header Sent from Browser to Server</h2>
+      <p>${cookies}</p>
+    </div>
+
+    <div>
+      <h2>Set-Cookie Header Sent from Server to Browser</h2>
+      <span id="set-cookie"></span>
+    </div>
+    <script>
+      
+      (function() {
+	function setup() {
+	  const form = document.querySelector('.cookie-form');
+	  form.addEventListener('submit', async ev => {
+	    ev.preventDefault();
+	    await postForm(form);
+	  });
+	}
+
+	async function postForm(form) {
+	  const obj = Object.fromEntries([...new FormData(form).entries()]);
+	  //<https://developer.mozilla.org/
+	  //   en-US/docs/Web/API/Fetch_API/Using_Fetch>
+	  const response = await fetch('/set-cookie', {
+	    method: "POST", // *GET, POST, PUT, DELETE, etc.
+	    mode: "same-origin", // no-cors, *cors, same-origin
+	    // *default, no-cache, reload, force-cache, only-if-cached
+	    cache: "no-cache",
+	    //use include to ensure set-cookie works
+	    credentials: "include", // include, *same-origin, omit
+	    headers: {
+	      "Content-Type": "application/json",
+	      // 'Content-Type': 'application/x-www-form-urlencoded',
+	    },
+	    redirect: "follow", // manual, *follow, error
+	    // no-referrer, *no-referrer-when-downgrade, origin,
+	    // origin-when-cross-origin, same-origin, strict-origin,
+	    // strict-origin-when-cross-origin, unsafe-url
+	    referrerPolicy: "no-referrer",
+	    // body data type must match "Content-Type" header
+	    body: JSON.stringify(obj), 
+	  });
+	  console.log('headers', response.headers);
+	  console.log('names', [ ...response.headers.keys() ]);
+	  const setCookie = response.headers.get('x-set-cookie');
+	  console.log('set-cookie', setCookie);
+	  document.querySelector('#set-cookie').innerHTML = setCookie;
+	}
+	
+	setup();
+      })();
+    </script>
+  </body>
+</html>

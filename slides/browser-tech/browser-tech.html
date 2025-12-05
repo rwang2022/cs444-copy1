@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Browser   Technologies</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Browser   Technologies</h1><section data-level="h2"><h2>Topics</h2><ul><li><p>HTML.
+</p></li><li><p>CSS selectors.
+</p></li><li><p>DOM.
+</p></li><li><p>Fetch API.
+</p></li></ul></section><section data-level="h2"><h2>Browser Technologies</h2><p>Numerous   <a href="https://platform.html5.org/">browser technologies</a>.
+</p><ul><li><p>HTML is the most essential browser technology.
+</p></li><li><p><strong>JavaScript</strong>: used for scripting other browser technologies.
+</p></li><li><p><strong>Cascading Style Sheets CSS</strong>: used to style documents.
+</p></li><li><p><strong>Document Object Model DOM</strong>: API for accessing documents.
+</p></li><li><p><strong>Fetch</strong>: aynchronous fetching of resources.
+</p></li><li><p><strong>Cookies</strong>: permits browser and server to cooperatively store
+    key-value pairs within browser.
+</p></li><li><p><strong>Storage</strong>: allows storing of key-value pairs within browser.
+</p></li><li><p><strong>Canvas</strong> and <strong>SVG</strong>: allows graphics within browers.
+</p></li><li><p><strong>WebGL</strong>: provides access to local graphics hardware.
+</p></li></ul></section><section data-level="h2"><h2>HTML Overview</h2><ul><li><p>HTML stands for <strong>HyperText Markup Language</strong>.
+</p></li><li><p>The idea of <em>hypertext</em> goes back to Paul Otlet, a Belgian bibliographer
+    in the 1930's.
+</p></li><li><p>Structured text with explicit markup denoted within
+    <code>&lt;</code> and <code>></code> delimiters.
+</p></li><li><p>Not <em>what-you-see-is-what-you-get</em> (WYSIWYG) like MS word.
+</p></li><li><p>Similar to other text markup languages like <code>latex</code>.
+</p></li></ul></section><section data-level="h2"><h2>HTML Evolution</h2><ul><li><p>HTML was designed as an application of IBM's <em>Standard Generalized
+    Markup Language</em> SGML.
+</p></li><li><p>HTML 1.0: used <code>href</code> for hyperlinks.
+</p></li><li><p>Evolution added support for tables, client-side image maps.
+</p></li><li><p>Evolution even added support for presentation elements like font,
+    color.
+</p></li><li><p>Modern HTML removes support for presentation elements; moved
+    presentation into CSS.
+</p></li><li><p>HTML documents are often sloppily marked up; standards define
+    explicit behavior for some bad mark up.
+</p></li></ul></section><section data-level="h2"><h2>HTML Example</h2><p>  Simple example document  <a href="code/html-example.html">html-example.html:</a>
+</p><pre class="hljs language-html">&lt;!DOCTTYPE html>
+&lt;html lang=en>
+  &lt;head>
+    &lt;title>HTML Example&lt;/title>
+  &lt;/head>
+  &lt;body>
+    &lt;h1>HTML Example&lt;/h1>
+    &lt;p>Hello, world&lt;/p>
+  &lt;/body>
+&lt;/html>
+</pre></section><section data-level="h2"><h2>HTML Structure</h2><p>Ignoring formatting whitespace:
+</p><p><img src="figs/html-example.png">
+</p><p>DOM allows access to this tree structure consisting of <strong>element nodes</strong>,
+<strong>text nodes</strong> and <strong>attributes</strong>.
+</p></section><section data-level="h2"><h2>HTML Markup</h2><ul><li><p>A HTML document consists of a tree of HTML elements.
+</p></li><li><p>A HTML element delimited between a start tag like
+    <code>&lt;a></code> and an end-tag like <code>&lt;/a></code>.
+</p></li><li><p>There may be text or other tags between the start tag
+    and end tag.  This is referred to as <strong>element content</strong>.
+</p></li><li><p>The start tag may contain attributes, like <code>&lt;a href=&quot;submit.cgi&quot;></code>.
+</p></li><li><p>The set of allowed attributes for any element are predefined with
+    one exception: any element can have attributes with names starting
+    with <code>data-</code>.  Allows extensible attributes.
+</p></li><li><p>Some attributes like <code>id</code> and <code>class</code> are permitted on all elements;
+    these are referred to as <strong>global attributes</strong>.
+</p></li></ul></section><section data-level="h2"><h2>Void Elements</h2><ul><li><p> <span id="void">Tags</span> which <strong>cannot</strong> have any content are referred to as
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Glossary/Empty_element">void</a> elements.  They should be denoted as simply <code>&lt;br></code> or <code>&lt;input
+    type=&quot;text&quot;></code>.  They can also be denoted as simply <code>&lt;br/></code> or
+    <code>&lt;input type=&quot;text&quot;/></code>.  They are not allowed to use a closing tag
+    as in <code>&lt;input type=&quot;text&quot;>&lt;/input></code>.
+</p></li><li><p>Do not confuse void elements with those which just happen to have
+    empty content; do not denote an empty <code>div</code> as <code>&lt;div id=&quot;app&quot;/></code>,
+    use <code>&lt;div id=&quot;app&quot;>&lt;/div></code>.
+    
+    <a href="https://www.456bereastreet.com/archive/201005/void_empty_elements_and_self-closing_start_tags_in_html/">A good discussion</a>.
+</p></li></ul></section><section data-level="h2"><h2>Boolean Attributes</h2><ul><li><p>Boolean attributes are specified strangely: they are not specified
+    as <code>&quot;true&quot;</code> or <code>&quot;false&quot;</code>; if the attribute is mentioned within the tag,
+    then it is <strong>true</strong>, otherwise <strong>false</strong>.  For example, any of the
+    following alternatives specify <code>checked</code> as <strong>true</strong>:
+</p><pre class="hljs language-html">    &lt;input type=&quot;radio&quot; name=&quot;sex&quot; value=&quot;female&quot;
+           checked=&quot;checked&quot;>
+    &lt;input type=&quot;radio&quot; name=&quot;sex&quot; value=&quot;female&quot;
+           checked>
+</pre><p>    whereas it is the omission of <code>checked</code> in the following which
+    specifies it as <strong>false</strong>:
+</p><pre class="hljs language-html">    &lt;input type=&quot;radio&quot; name=&quot;sex&quot; value=&quot;male&quot;>
+</pre></li><li><p>Do not confuse with enumerated attributes which happen to include
+    <code>&quot;true&quot;</code> and <code>&quot;false&quot;</code> among their enumerated values.
+</p><p>    For example, <code>contenteditable</code> is a global attribute with possible
+    values of <code>&quot;true&quot;</code>, <code>&quot;false&quot;</code> and <code>&quot;plaintext-only&quot;</code>.
+    The following alternatives are equivalent:
+</p><pre class="hljs language-html">    &lt;div contenteditable=&quot;true&quot;>&lt;/div>
+    &lt;div contenteditable>&lt;/div>
+</pre><p>    Unlike boolean attributes, we need to specify the <code>&quot;false&quot;</code> value
+    explicitly:
+</p><pre class="hljs language-html">    &lt;div contenteditable=&quot;false&quot;>&lt;/div>
+</pre></li></ul></section><section data-level="h2"><h2>HTML vs eXtensible Markup Language XML</h2><ul><li><p>The set of HTML tags and attributes are predefined with the
+    notable exception of <code>data-</code> attributes.  In XML, the set of tags
+    and attributes are not predefined.
+</p></li><li><p>XML documents must start with an xml declaration
+    <code>&lt;?xml version=&quot;1.0&quot;?></code>.  HTML documents must start
+    with a DTD declaration, currently <code>&lt;!DOCTYPE html></code>.
+</p></li><li><p>XML documents must be <strong>well-formed</strong>: i.e., elements must
+    be properly nested.  That need not be the case with HTML.
+</p></li><li><p>Empty XML elements must be denoted as either <code>&lt;tag>&lt;/tag></code> or
+    <code>&lt;tag/></code>.  This need not be the case with HTML which permits
+    void elements to be denoted simply as <code>&lt;br></code>.
+</p></li><li><p>The tags and attributes of an XML document can be constrained
+    using an external specification language like <strong>XML-Schema</strong>
+    or <strong>RELAX NG</strong>.  If an XML document meets this external
+    specification, then it is said to be <strong>valid</strong>.
+</p></li></ul></section><section data-level="h2"><h2>Absolute and Relative URLs</h2><ul><li><p>Absolute URLs are complete URLs containing scheme, hostname and path.
+    Example: <code>href=&quot;https://developer.mozilla.org/en-US/docs/Web/JavaScript&quot;</code>.
+</p></li><li><p>Relative URLs can omit parts of the URL which are filled in
+    from the referring document:
+</p><dl><dt>Use current scheme</dt><dd><p>        Use same scheme as current document.  Example:
+	<code>href=&quot;//developer.mozilla.org/en-US/docs/Web/JavaScript&quot;</code>.
+</p></dd><dt>Use current scheme and  host</dt><dd><p>        Same scheme and host as current document.  Example:
+	<code>href=&quot;/en-US/docs/Web/JavaScript&quot;</code>
+</p></dd><dt>Use current scheme, host and path</dt><dd><p>         Example: <code>href=&quot;Reference/Global_Objects/Array&quot;</code> or
+	 <code>href=&quot;../HTML&quot;</code>.
+</p></dd><dt>Use current URL</dt><dd><p>         Example: different fragment in current document
+	 <code>href=&quot;#frag&quot;</code>.
+</p></dd></dl></li></ul></section><section data-level="h2"><h2>Page-Level HTML Elements</h2><dl><dt> <code>&lt;html></code> </dt><dd><p>    A single <code>&lt;html></code> element must be present enclosing entire content.
+</p></dd><dt> <code>&lt;head></code> </dt><dd><p>    Contains meta-content like <code>&lt;title></code> (displays title in browser
+    window bar), <code>&lt;link></code> for loading CSS stylesheets, <code>&lt;script></code>
+    for loading JavaScript files.
+</p></dd><dt> <code>&lt;body></code> </dt><dd><p>    Encloses actual document content.
+</p></dd></dl></section><section data-level="h2"><h2>Block-Level Markup</h2><dl><dt> <code>&lt;h1></code>, \(\;\ldots\), <code>&lt;h6></code> </dt><dd><p>    Headings at different levels.
+</p></dd><dt> <code>&lt;section></code> </dt><dd><p>    Delimits a section of the document.  Usually followed by a
+    <code>&lt;h</code>\(i\) <code>></code> element.
+</p></dd><dt> <code>&lt;nav></code> </dt><dd><p>    Used for delimiting content used for site navigation.
+</p></dd><dt> <code>&lt;div></code> </dt><dd><p>    Used for delimiting general block content.  Usually used
+    to attach style or behavior to a block using <code>id</code> or <code>class</code>
+    attributes.
+</p></dd><dt> <code>&lt;p></code> </dt><dd><p>    Used for delimiting paragraphs.
+</p></dd></dl></section><section data-level="h2"><h2>List Markup</h2><dl><dt>Unordered Lists</dt><dd><p>    Denoted using
+</p><pre>    &lt;ul>
+      &lt;li>...&lt;/li>
+      ...
+    &lt;/ul>
+</pre></dd><dt>Ordered Lists</dt><dd><p>    Denoted using 
+</p><pre>    &lt;ol>
+      &lt;li>...&lt;/li>
+      ...
+    &lt;/ol>
+</pre></dd><dt>Definition Lists</dt><dd><p>    Denoted using
+</p><pre>    &lt;dl>
+      &lt;dt>...&lt;/dt> &lt;dd>...&lt;/dd>
+      ...
+    &lt;/dl>
+</pre></dd></dl></section><section data-level="h2"><h2>Table Markup</h2><ul><li><p>Tables delimited using <code>&lt;table></code> tags.
+</p></li><li><p>Rows within a table are delimited using <code>&lt;tr></code> tags.
+</p></li><li><p>Table entries within a row are delimited using <code>&lt;th</code>> tags
+    (for heading entries) or <code>&lt;td></code> tags (for data entries).
+</p></li><li><p>A table entry can span multiple columns (using attribute
+    <code>colspan</code>) or multiple rows (using attribute <code>rowspan</code>).
+</p></li></ul></section><section data-level="h2"><h2>Inline Markup</h2><dl><dt> <code>&lt;span></code> </dt><dd><p>    Simply used to delimit some content, similar to <code>&lt;div></code>.
+    Example <code>&lt;span class=&quot;keyword&quot;>while&lt;/span></code>.
+</p></dd><dt> <code>&lt;em></code> </dt><dd><p>    Emphasized text.  Example: <code>&lt;em>Important&lt;/em></code>.
+</p></dd><dt> <code>&lt;strong></code> </dt><dd><p>      Strongly emphasized text. Example: <code>&lt;strong
+      class=&quot;alert&quot;>Warning&lt;/strong></code>
+</p></dd><dt> <code>&lt;img></code> </dt><dd><p>    Used to embed an image Example: <code>&lt;img src=&quot;smile-emoji.gif&quot;></code>.
+    Can also be used at the block level.
+</p></dd><dt> <code>&lt;a></code> </dt><dd><p>    Hyperlinks.  Example <code>See &lt;a href=&quot;other-doc.html>other document&lt;/a></code>.
+</p></dd></dl></section><section data-level="h2"><h2>Common HTML Attributes</h2><dl><dt> <code>href</code> </dt><dd><p>    Specifies absolute or relative URL to another resource.
+</p></dd><dt> <code>rel</code> </dt><dd><p>    Specifies the relationship of the linked to resource from
+    the linking resource.
+</p></dd><dt> <code>id</code> </dt><dd><p>    Specifies an ID for element.  The ID must be unique across
+    the entire document.
+</p></dd><dt> <code>class</code> </dt><dd><p>    Value consists of multiple space-separated identifiers.
+    Element class can be used for attaching styling and/or
+    behavior to the element.  
+</p></dd></dl><p><code>class</code> and <code>rel</code> attributes have been used to provide semantics to
+markup using  <a href="https://microformats.org/">microformats</a>
+(<code></code> <a href="https://en.wikipedia.org/wiki/Microformat">wikipedia,</a> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/microformats">MDN</a><code></code>).
+Example microformats: 
+<a href="https://microformats.org/wiki/h-event">hCalendar</a> for events,  <a href="https://microformats.org/wiki/h-card">hCard</a>
+for contact information,
+ <a href="https://microformats.org/wiki/h-geo">geo</a> for
+geographical information.
+</p></section><section data-level="h2"><h2>Forms</h2><pre>&lt;form action=&quot;https://www.google.com/search&quot; method=&quot;get&quot;>
+  Search: &lt;input name=&quot;q&quot;>
+&lt;/form>
+</pre><ul><li><p>Forms need to be set up using <code>&lt;form></code> tags.
+</p></li><li><p><code>action</code> gives URI where form should be submitted.
+</p></li><li><p><code>method</code> can be <code>get</code> (default) or <code>post</code>.  Other HTTP methods are <strong>not
+    supported</strong>.
+</p></li><li><p>Submitting above form with <code>&lt;input></code> filled in as
+    <code>binghamton university</code> will perform a <code>GET</code> request
+     <a href="https://www.google.com/search?q=binghamton+university">&lt;https://www.google.com/search?q=binghamton+university></a>.
+</p></li><li><p><code>enctype</code> used when method is <code>post</code>.  Default is
+    <code>application/x-www-form-urlencoded</code>.  Use <code>multipart/form-data</code>
+    if uploading files.  HTML5 allows <code>text/plain</code>.
+</p></li></ul></section><section data-level="h2"><h2>Form Controls</h2><ul><li><p>All form controls have a <code>name</code> attribute which gives the name
+    by which that control is submitted.
+</p></li><li><p>Usually form controls have to be embedded within a <code>&lt;form></code> element,
+    but HTML5 allows using a <code>form</code> attribute specifying the <code>id</code> of
+    any <code>&lt;form></code> element on that page.
+</p></li><li><p>Form controls can be <code>disabled</code> which makes them inactive.
+</p></li><li><p>Add captions for form controls by putting control inside a <code>&lt;label></code>
+    element or by specifying control <code>id</code> in the <code>for</code> attribute
+    for <code>&lt;label></code>.
+</p></li><li><p>Can group controls together using <code>&lt;fieldset></code>.
+</p></li></ul></section><section data-level="h2"><h2>Form Input Control</h2><p><code>&lt;input type=&quot;</code> <code></code><em>TYPE</em> <code></code><code>&quot;></code>
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input">Live example</a> from MDN.  Less typing using 
+<a href="code/inputs/inputs.html">Local example</a>
+</p><ul><li><p>Main form input field.
+</p></li><li><p><em>TYPE</em> traditionally had values <code>button</code>, <code>checkbox</code>, <code>file</code>,
+    <code>hidden</code>, <code>image</code>, <code>password</code>, <code>radio</code>, <code>reset</code>, <code>submit</code>,
+    <code>text</code> (default).
+</p></li><li><p>HTML5 added many more variants: <code>color</code> for color-picker, 
+    <code>date</code>, <code>datetime-local</code>, <code>time</code>, <code>month</code>, <code>week</code> for date-time,
+    <code>email</code>, <code>tel</code> for contact information, <code>number</code>, <code>range</code> for
+    numeric information, <code>url</code> for URLs.
+</p></li><li><p><code>autocomplete</code> attribute allows browser to fill in information
+    previously saved by user.
+</p></li><li><p><code>pattern</code> attribute is a regex the entire value is matched
+    against.
+</p></li></ul></section><section data-level="h2"><h2>Miscellaneous Form Controls</h2><dl><dt> <code>&lt;select></code> </dt><dd><p>    Provides a menu of options using embedded <code>&lt;option></code> elements.
+    Specify <code>multiple</code> attribute to allow multiple options to be
+    selected.  Can make an option selected by setting its <code>selected</code>
+    attribute. 
+</p></dd><dt> <code>&lt;textarea></code> </dt><dd><p>    Multiline text input.  
+</p></dd></dl></section><section data-level="h2"><h2>Escaping Special HTML Characters</h2><p>HTML metacharacters can be represented by using <em>character references</em>
+with syntax inherited from SGML.
+</p><ul><li><p>Named character references <code>&amp;lt;</code>, <code>&amp;gt;</code>, <code>&amp;quot;</code> and 
+    <code>&amp;amp;</code> can be used to represent the HTML metacharacters
+    <code>&lt;</code>, <code>></code>, <code>&quot;</code> and <code>&amp;</code> respectively.
+</p></li><li><p>Numerous other
+    
+    <a href="https://en.wikipedia.org/wiki/List_of_XML_and_HTML_character_entity_references">named character references</a> in HTML like <code>&amp;lambda;</code>
+    and <code>&amp;Delta;</code> to represent \(\;\lambda\) and \(\;\Delta\) respectively.
+</p></li><li><p>Numeric character references can be used to represent any unicode
+    character using <code>&amp;#</code> <code></code><em>nnnn</em> <code></code><code>;</code> <code>&amp;#x</code> <code></code><em>hhhh</em> <code></code><code>;</code> where
+    <em>nnnn</em> is its code point in decimal and <em>hhhh</em> is its code point
+    in hex.
+</p></li><li><p>Typically, one would depend on a library or framework to perform the
+    escaping and unescaping.
+</p></li></ul></section><section data-level="h2"><h2>An Example HTML Form</h2><pre>&lt;p>Please update your cruise departure date&lt;/p>
+
+&lt;form method=&quot;POST&quot; class=&quot;grid-form&quot; action=&quot;/cgi/echo.mjs&quot;>
+  
+  &lt;label for=&quot;departure-date&quot;>Departure Date&lt;/label>
+  &lt;input type=&quot;date&quot; name=&quot;departure-date&quot; id=&quot;departure-date&quot;>
+
+  &lt;label for=&quot;cruise-line&quot;>Cruise Line&lt;/label>
+  &lt;select id=&quot;cruise-line&quot; name=&quot;cruise-line&quot;>
+    &lt;option value=&quot;&quot;>Select&lt;/option>
+    &lt;option value=&quot;royalCarribean&quot;>Royal Carribean&lt;/option>
+    &lt;option value=&quot;pAndO&quot;>P&amp;amp;O&lt;/option>
+  &lt;/select>
+
+  &lt;label>&lt;/label>
+  &lt;button type=&quot;submit&quot;>Submit&lt;/button>
+
+&lt;/form>
+</pre><p>renders as
+</p><p><p>Please update your cruise departure date </p>
+</p><p><form method="POST" class="grid-form" action="/cgi/echo.mjs">
+  <label for="departure-date">Departure Date </label>
+  <input type="date" name="departure-date" id="departure-date">
+  <label for="cruise-line">Cruise Line </label>
+  <select id="cruise-line" name="cruise-line">
+    <option value="">Select </option>
+    <option value="royalCarribean">Royal Carribean </option>
+    <option value="pAndO">P&amp;amp;O </option>
+  </select>
+  <label> </label>
+  <button type="submit">Submit </button>
+</form>
+</p></section><section data-level="h2"><h2>Stylesheets</h2><ul><li><p>Current best practice is to relegate presentation to stylesheets.
+</p></li><li><p>Can be specified using <strong>external</strong> stylesheets, using <code>&lt;link></code>
+    elements. 
+</p></li><li><p>Can also be specified using <strong>internal</strong> stylesheets using <code>&lt;style></code>
+    elements.
+</p></li><li><p>Can also be specified <strong>inline</strong> for an individual element using
+    <code>style</code> attribute.
+</p></li><li><p>Precedence (in descending order) inline, internal, external.
+</p></li></ul></section><section data-level="h2"><h2>Linking to External Stylesheets</h2><pre> &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;/>
+</pre><ul><li><p><code>&lt;link></code> is a  <a href="#void">void</a> element; the end tag must not be present.
+</p></li><li><p>Stylesheets are accessed synchronously.  Content cannot be rendered
+    until stylesheets available.
+</p></li><li><p><code>&lt;link></code> elements should be within the <code>&lt;head></code> section, though
+    most browsers also allow within <code>&lt;body></code>.
+</p></li><li><p>Various workarounds use JavaScript to load stylesheets
+    asynchronously. 
+</p></li><li><p>Also used with <code>rel=&quot;icon&quot;</code> to load 
+    <a href="https://en.wikipedia.org/wiki/Favicon">favicons.</a>
+</p></li></ul></section><section data-level="h2"><h2>Cascading Style Sheets</h2><ul><li><p><em>Cascading Style Sheets</em> (CSS) specifies priority rules (cascade)
+    between different style declarations which may apply to a
+    element.
+</p></li><li><p>A CSS stylesheet consists of a set of rules.
+</p></li><li><p>A rule consists of a selector followed by a brace delimited 
+    set of CSS declarations separated by <code>;</code>.
+</p><pre class="hljs language-css">    p .highlight {
+     background-color: yellow;
+     color: blue
+    }
+</pre></li><li><p>Will not cover CSS declarations.
+</p></li><li><p>Will cover CSS selectors in depth as <code>document.querySelector()</code>
+    and <code>document.querySelectorAll()</code> allow the use CSS selectors to
+    select HTML elements to manipulate using scripts.
+</p></li></ul></section><section data-level="h2"><h2>Simple CSS Selectors</h2><dl><dt> Universal Selector </dt><dd><p>    An asterisk<code>*</code> selects all elements; usually used in conjunction
+    with other selectors.
+</p></dd><dt> HTML Element Names </dt><dd><p>    Simply specify name of HTML element.  Examples <code>p</code>, <code>a</code>, <code>table</code>.
+</p></dd><dt> Class Selectors </dt><dd><p>    Name of class preceeded by a <code>.</code> (period).  Examples <code>.highlight</code>,
+    <code>.important</code>.
+</p></dd><dt> ID Selectors </dt><dd><p>    ID of element preceeded by <code>#</code>.  Examples include <code>#form1</code>, <code>#table1</code>.
+    Note that ID must be unique in document.
+</p></dd></dl></section><section data-level="h2"><h2>Attribute Selectors</h2><p><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors">Attribute Selectors</a> select elements by attribute value.
+</p><dl><dt> <code>[attr]</code> </dt><dd><p>    Selects all elements having attribute <code>attr</code>.  For example, <code>[href]</code>
+    selects an element having an <code>href</code> attribute),
+</p></dd><dt> <code>[href=VALUE]</code></dt><dd><p>    Selects all elements having <code>href</code> attribute having specific
+    value <code>VALUE</code>.
+</p></dd><dt> <code>[href*=test]</code> </dt><dd><p>    Selects element having <code>href</code> attribute whose value contains <code>test</code>.
+</p></dd><dt> <code>[href^=test]</code> </dt><dd><p>    Selects element having <code>href</code> attribute whose value starts with <code>test</code>.
+</p></dd><dt> <code>[href$=test]</code> </dt><dd><p>    Selects element having <code>href</code> attribute whose value ends with <code>test</code>.
+</p></dd><dt> <code>[class~=KLASS]</code> </dt><dd><p>    Selects an element having a <code>class</code> attribute which is a list
+    of whitesace separated words, one of which matches <code>KLASS</code> exactly.
+</p></dd></dl></section><section data-level="h2"><h2>Combining Selectors</h2><dl><dt> Constrain </dt><dd><p>    Can follow selector by class or id selectors (without spaces).  
+    <code>p.chemical</code> matches <code>p</code> elements having class <code>chemical</code>.
+</p></dd><dt> Descendent </dt><dd><p>    Simply write selectors adjacent to each other separated by a
+    space.  Example: <code>p .chemical</code> selects all elements with class
+    <code>chemical</code> which are descendents of <code>p</code> elements.
+</p></dd><dt> Child </dt><dd><p>    Write selectors separated by a <code>></code>.  Example: <code>p > .chemical</code>
+    selects all elements with class <code>chemical</code> which are direct
+    children of an element <code>p</code> elements.
+</p></dd></dl></section><section data-level="h2"><h2>Combining Selectors Continued</h2><dl><dt> Sibling </dt><dd><p>    Write selectors separated by a <code>~</code>.  Example: <code>.chemical ~ p</code>
+    selects all <code>p</code> elements which follow (not necessarily
+    immediately) an element which has class <code>chemical</code>.
+</p></dd><dt> Adjacent Sibling </dt><dd><p>    Write selectors separated by a <code>+</code>.  Example: <code>.chemical + p</code>
+    selects all <code>p</code> elements which immediately follow an element which
+    has class <code>chemical</code>.
+</p></dd><dt> Multiple </dt><dd><p>    Separate selectors by commas <code>,</code> to have multiple selectors
+    apply to the same set of declarations.
+</p></dd></dl><p>Prefer descendent selectors, as they are less brittle and less likely
+to break if the structure of the document is changed.
+</p></section><section data-level="h2"><h2>DOM Overview</h2><ul><li><p>The <strong>Document Object Model</strong> (DOM) is a programming interface for
+    HTML or XML documents.
+</p></li><li><p>Models document as a tree of nodes.
+</p></li><li><p>Nodes can contain text and other nodes.
+</p></li><li><p>Nodes can have attributes which include style and behavior
+    attributes.
+</p></li><li><p>Possible to get all nodes of a particular type, specific <code>class</code>
+    or <code>id</code>.
+</p></li></ul></section><section data-level="h2"><h2>Document Object Model</h2><ul><li><p>API to access parsed HTML/XML documents.
+</p></li><li><p>Designed to be used from any language, but within browsers the
+    only language supported currently is JavaScript.
+</p></li><li><p>Datatypes include <code>document</code>, <code>element</code>, <code>attribute</code>.
+</p></li><li><p>Global element is <code>window</code>.
+</p></li><li><p>All properties of <code>window</code> object are also available as global
+    variables.
+</p></li></ul></section><section data-level="h2"><h2>Document</h2><ul><li><p>Current
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document">document</a> available as <code>document</code> property of global <code>window</code> (aka
+    <code>self</code>) object.  Hence available simply as <code>document</code>.
+</p></li><li><p>Numerous properties including
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/location">location</a> (URL, giving <code>href</code>, <code>protocol</code>, <code>hostname</code>, <code>port</code>,
+    <code>pathname</code>, <code>search</code>, <code>hash</code>),
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/contentType">contentType,</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/body">body,</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie">cookie</a> (cookie defs separated by <code>;</code>).
+</p></li><li><p>Numerous methods including
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">createElement()</a> and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createAttribute">createAttribute().</a>
+</p></li><li><p>A
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/documentElement">document.documentElement</a> is root <code>Element</code>.
+</p></li></ul></section><section data-level="h2"><h2>Attributes versus Properties</h2><ul><li><p>Distinguish between <strong>attributes</strong> and <strong>properties</strong>.  The former
+    corresponds to the markup, the latter corresponds to properties of
+    the constructed DOM object.  Fairly complex rules govern
+    attribute-property mapping.
+</p></li><li><p>Consider text input <code>&lt;input name=&quot;n&quot; value=&quot;John&quot;></code> accessed as
+    DOM element <code>w</code>.  Initially, <code>w.value</code>, <code>w.defaultValue</code> and
+    <code>w.getAttribute('value')</code> are both equal to <code>John</code>.  However, if
+    <code>input</code> element content is changed to <code>Jane</code>, then <code>w.value</code> is
+    <code>Jane</code> but <code>w.getAttribute('value')</code> remains <code>John</code>;
+    <code>w.defaultValue</code> remains <code>John</code>.   <a href="code/attr-props.html">Running
+    example</a>.
+</p></li></ul></section><section data-level="h2"><h2>Element</h2><ul><li><p>Represents an individual HTML element.
+</p></li><li><p>Properties include global attribute
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/id">id,</a> properties
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/classList">classList,</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML">innerHTML</a> (markup within element),
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/innerText">innerText</a> (human-readable text within element),
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent">textContent</a> (all text within element),
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/attributes">attributes</a> (<code></code>
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/NamedNodeMap">NamedNodeMap</a> map of attributes).
+</p></li><li><p>Methods include
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute">getAttribute(),</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttributeNames">getAttributeNames(),</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/removeAttribute">removeAttribute(),</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute">setAttribute().</a>
+</p></li><li><p>Can search for sub-elements matching CSS selectors using
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector">querySelector()</a> and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll">querySelectorAll().</a>  The latter returns a
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/NodeList">NodeList</a> which is array-like (supports <code>.length</code> and indexing) and
+    also supports <code>forEach</code>.
+</p></li><li><p>Legacy methods: <code>getElementsByTagName()</code>, <code>getElementsByName()</code>,
+    <code>getElementById()</code>, <code>getElementsByClassName()</code>.
+</p></li><li><p>Other notable methods include
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/cloneNode">cloneNode()</a> to make a fresh copy of a node and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData">FormData</a> to get the data from a form.
+</p></li></ul></section><section data-level="h2"><h2>DOM Play</h2><p> <a href="code/dom-play/dom-play.html">dom-play.html</a>
+</p></section><section data-level="h2"><h2>Events</h2><ul><li><p>When browser events (like key presses, mouse clicks, page loads)
+    occur, browser calls a <strong>event handler</strong>.
+</p></li><li><p>Historically, different browsers had different ideas of how
+    a event was propagated between an element and its containing
+    elements.
+</p></li><li><p>DOM level 0 allowed only a <strong>single</strong> handler for each event for an
+    element using syntax like <code>element.onclick = function(event) {
+    ... }</code>.  Problematic in that different scripts may each try to add
+    handlers for the same event.
+</p></li><li><p>In DOM level 0 event bubbles up from leaf element on which event
+    occurs to its parent all the way up the DOM tree.
+</p></li><li><p>DOM level 2 event model has a <em>capture phase</em> (before <em>bubble phase</em>)
+    where event propagated down from the top level of the DOM tree
+    to the leaf element causing the event.
+</p></li><li><p>DOM level 2 allows adding <strong>multiple</strong> handers for an event
+    using <code>addEventListener(eventType, handler, useCapture)</code>.
+</p></li></ul></section><section data-level="h2"><h2>Some DOM Events</h2><p> <a href="https://developer.mozilla.org/en-US/docs/Web/Events">MDN</a>
+</p><ul><li><p><code>DOMContentLoaded</code>: Initial HTML document loaded and parsed;
+    stylesheets, images, asynchronous scripts may still be loading.
+</p></li><li><p><code>load</code>: complete document, including all dependent resources
+    have been loaded.
+</p></li><li><p><strong>Focus events</strong> <code>focus</code>, <code>blur</code>.
+</p></li><li><p><code>submit</code>: a form is being submitted.
+</p></li><li><p><strong>Keyboard events</strong>: <code>keydown</code>, <code>keyup</code>, <code>keypressed</code>; the last
+    fires continuously.
+</p></li><li><p><strong>Mouse events</strong> <code>click</code>, <code>dblclick</code>, <code>contextmenu</code>, <code>mouseenter</code>,
+    <code>mouseleave</code>, <code>mousemove</code> (fires continuously), <code>mouseover</code>,
+    <code>mouseout</code>, <code>mousedown</code>, <code>mouseup</code>.  Use corresponding <code>pointer*</code>
+    events which would work across multiple devices like mouse and
+    phone touch.
+</p></li><li><p><code>change</code>: value of some <code>&lt;input></code>, <code>&lt;select></code> or <code>&lt;textarea></code>
+    element has been changed by the user.
+</p></li></ul></section><section data-level="h2"><h2>Handler Function</h2><ul><li><p>Within handler function <code>this</code> is set to the DOM element on which
+    the handler was registered.
+</p></li><li><p>First argument is an <code>Event</code> object with properties like:
+</p><ul><li><p><code>target</code>: the DOM element on which the event was dispatched.
+</p></li><li><p><code>currentTarget</code>: the DOM element on which the handler was
+        registered.
+</p></li><li><p><code>type</code>: Name of event.
+</p></li><li><p>For keyboard events <code>key</code>: value of active key.
+</p></li><li><p>For mouse events, properties <code>client[XY]</code>, <code>offset[XY]</code>,
+        <code>page[XY]</code>: coordinates of mouse pointer in local coordinates,
+        relative to target node, relative to entire document.
+</p></li><li><p><code>preventDefault()</code>: calling this function cancels event.
+</p></li><li><p><code>stopPropagation()</code>: prevents propagation of event.
+</p></li></ul></li></ul><p> <a href="code/events-play.html">events play</a>
+</p><p>Look at  <a href="code/dom-play">implementation</a> of
+ <a href="code/dom-play/dom-play.html">dom-play.html:</a>  <a href="code/dom-play/dom-play.html?lang=html">dom-play.html,</a>  <a href="code/dom-play/dom-play.js?lang=js">dom-play.js</a> and
+ <a href="code/dom-play/fns.js?lang=js">fns.js.</a>
+</p></section><section data-level="h2"><h2>Completing HTML</h2><p>In some sense, HTML is incomplete:
+</p><ul><li><p>Only subset (<code>GET</code>, <code>POST</code>) of HTTP methods allowed for <code>form</code>s.
+</p></li><li><p>Server requests only result from <code>form</code> submission or clicking on a link.
+</p></li><li><p>A server action results in replacing the entire page.
+</p></li></ul><p> <a href="https://htmx.org/">htmx</a> relaxes these restrictions:
+</p><ul><li><p>Allow any action on any element to result in any HTTP method
+    to server.
+</p></li><li><p>Allow portions of page to be replaced or changed.
+</p></li></ul></section><section data-level="h2"><h2>Linking to JavaScript: Traditional &quot;scripts<code></code>&quot;</h2><pre>&lt;script src=&quot;script.js&quot;>&lt;/script>
+&lt;script>
+  //inline script ...
+&lt;/script>
+</pre><ul><li><p>End tag must be present.
+</p></li><li><p>Without extra attributes, the script is accessed synchronously.
+    Blocks the HTML parser while the script is downloaded and
+    executed.  This is because in the early days of the
+    web 
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/write">document.write()</a> was used to modify the page HTML
+    (this is now strongly discouraged).
+</p></li><li><p>For best efficiency, include after bulk of document body just
+    before <code>&lt;/body></code> tag.
+</p></li><li><p>Can include boolean attribute <code>defer</code>: HTML parsing continues, script
+    loads asynchronously and run after HTML parsing complete.
+</p></li><li><p>Can include boolean attribute <code>async</code>: HTML parsing continues, script
+    runs asynchronously after loading.
+</p></li></ul></section><section data-level="h2"><h2>Linking to JavaScript: Modules</h2><pre>&lt;script type=&quot;module&quot; src=&quot;module.mjs&quot;>&lt;/script>
+</pre><ul><li><p>End tag must be present.
+</p></li><li><p>Module is downloaded in parallel with HTML parsing (as though attribute
+    <code>defer</code> is present within <code>&lt;script></code> tag).
+</p></li><li><p>Module code is executed only after HTML parsing is completed.
+</p></li><li><p>Module can <code>import</code> other modules.
+</p></li><li><p>Module can <code>export</code> JavaScript objects.
+</p></li><li><p>Module code is executed in <code>strict</code> mode turning off problematic
+    JavaScript features.
+</p></li><li><p>Can be included within <code>&lt;head>...&lt;/head></code> section.
+</p></li></ul><p>For more details, see this
+
+<a href="https://gist.github.com/jakub-g/385ee6b41085303a53ad92c7c8afd7a6">gist.</a>
+</p></section><section data-level="h2"><h2>Separation of Concerns</h2><ul><li><p>Presentation relegated entirely to CSS using <strong>external</strong> stylesheets.
+</p></li><li><p>Behavior relegated entirely to  <a href="https://en.wikipedia.org/wiki/Unobtrusive_JavaScript">unobstrusive javascript</a>.
+</p></li><li><p>HTML should specify content in as semantically meaningful
+    a way as possible.
+</p><ul><li><p>Do not use tables for layout, only for information which
+        is naturally tabular in nature.
+</p></li><li><p>Use semantically appropriate HTML tag if possible, minimize
+        use of semantically meaningless <code>div</code> and <code>span</code>.
+</p></li><li><p>Link to external semantics using
+        
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/itemscope">itemscope</a> and friends (a modern way of doing microdata) or
+        
+        <a href="https://www.w3.org/TR/html-rdfa/#extensions-to-the-html5-syntax">HTML + RDFa</a>.
+</p></li></ul></li></ul><p>Modern development practice violates separation of concerns:
+</p><ul><li><p>Frameworks like react build components which depend on intimate
+    intertwining of JS with HTML templates.
+</p></li><li><p>A modern CSS library  <a href="https://tailwindcss.com/">tailwind</a> intentionally
+    violates the above separation of concerns.  It keeps CSS separate from
+    the HTML, but litters the HTML markup with presentation-oriented
+    CSS utility <code>class</code>es.
+</p></li></ul></section><section data-level="h2"><h2>Unobstrusive JavaScript</h2><p>Different technologies used for different concerns:
+</p><dl><dt>Content</dt><dd><p>    HTML used for content.
+</p></dd><dt>Presentation</dt><dd><p>    CSS used for styling.
+</p></dd><dt>Behavior</dt><dd><p>    JavaScript used to specify behavior.
+</p></dd></dl><ul><li><p>Do not mix technologiess within a single file.
+</p></li><li><p>Best practice is to split out into separate <code>*.html</code>, <code>*.css</code> and
+    <code>*.js</code> files.
+</p></li><li><p>Modern technology blurs lines between concerns; CSS 3 contains
+    support for visual behavior traditionally achieved using JavaScript.
+    Nevertheless it remains a good organizational principle.
+</p></li></ul></section><section data-level="h2"><h2>Bad Code</h2><p>In <code>doc.html</code>:
+</p><pre>  &lt;a href=&quot;submit.cgi&quot;
+     onClick=&quot;checkForm(this)&quot;
+     style=&quot;font-weight: bold&quot;>
+    Submit
+  &lt;/a>
+</pre><ul><li><p>Uses CSS and JavaScript code within attributes of HTML elements.
+</p></li><li><p>Maintaining file will require content, presentational and programming
+    skills.
+</p></li></ul></section><section data-level="h2"><h2>Better Code</h2><ol><li><p>In <code>doc.html</code> maintained by content specialist or a <em>Content
+   Management System</em> (CMS):  <code class="hljs language-html">&lt;a href=&quot;submit.cgi&quot;
+   id=&quot;submit&quot;>Submit&lt;/a></code>.
+</p></li><li><p>In <code>doc.css</code> maintained by web designer  <code class="hljs language-css">#submit {
+   font-weight: bold; }</code>.
+</p></li><li><p>In <code>doc.js</code> maintained by front-end programmer:
+   <code class="hljs language-javascript">document.getElementById('submit') .onclick(checkForm(this))</code>.
+</p></li></ol><ul><li><p>Separate concerns, separate files, separate specialists.
+</p></li><li><p><code>doc.html</code> will need to reference <code>doc.css</code> stylesheet and <code>doc.js</code>.
+</p></li><li><p>In practice, single <code>.css</code> stylesheet, <code>.js</code> file shared by multiple
+   html documents.
+</p></li><li><p>Element <code>class</code> and <code>id</code> attributes become the interface between
+   specialists.  Need to be maintained with the same care as a public
+   API.
+</p></li></ul></section><section data-level="h2"><h2>Clocked Counter</h2><p> <a href="code/dom-clocked-counter">dom-clocked-counter.</a>
+ <a href="code/dom-clocked-counter/index.html?lang=html">Code.</a>
+</p></section><section data-level="h2"><h2>Fetch</h2><pre class="hljs language-javascript">fetch(urlOrRequest, options=undefined)
+</pre><ul><li><p>Returns a <code>Promise&lt;Response></code>.  Fails only on network errors.  A
+    <code>Response</code> has an <code>ok</code> property which is true iff the HTTP status
+    is <code>2xx</code>.
+</p></li><li><p>A <code>Response</code> has a <code>text()</code> method which returns <code>Promise&lt;String></code>.
+</p></li><li><p>A <code>Response</code> has a <code>json()</code> methods which returns a
+    <code>Promise&lt;Object></code>.
+</p></li><li><p><code>options</code> can be an object.  Properties include:
+</p><ul><li><p><code>method</code>:  The HTTP method.
+</p></li><li><p><code>headers</code>: a <code>Headers</code> object.
+</p></li><li><p><code>body</code>: the body of the request.  Can be a <code>String</code> or <code>FormData</code>.
+</p></li></ul></li></ul></section><section data-level="h2"><h2>Fetch Examples</h2><pre class="hljs language-javascript">//a GET request for text
+const response = await fetch(url1); //default get
+const html = await response.text(); //assume response.ok
+
+//a GET request for JSON
+const obj = await (await fetch(url2)).json();
+
+//a POST request with JSON request and response
+const data = { ... };
+const result = await
+  (await fetch(url3, {
+     method: 'POST',
+     headers: {'Content-Type': 'application/json', },
+     body: JSON.stringify(data),
+  })).json(); 
+</pre></section><section data-level="h2"><h2>Application Architecture Decisions</h2><ul><li><p>Dumb client, all application interactions involve server.
+</p><p>    First generation web apps.
+</p></li><li><p>Most application interactions done in browser, with server
+    involved only asynchronously.
+</p><p>    Second generation web apps, Single-Page Applications (SPAs).
+</p></li><li><p>Server-side rendering.  Sort of back to the first generation
+    web apps, but using newer technologies on the server.
+</p></li><li><p>Storage decisions:
+</p><ul><li><p>In browser: DOM elements, <code>sessionStorage</code>,
+         <code>localStorage</code>, <code>indexeddb</code>.
+</p></li><li><p>On server: filesystem, relational database, no-sql database.
+</p></li><li><p>Distributed storage: clustering and sharding.
+</p></li></ul></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

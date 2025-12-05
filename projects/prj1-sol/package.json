@@ -1,0 +1,38 @@
+{
+  "name": "prj1-sol",
+  "version": "0.0.1",
+  "main": "dist/main.js",
+  "scripts": {
+    "clean": "shx rm -rf dist",
+    "dist-clean": "shx rm -rf dist node_modules package-lock.json",
+    "build": "npx tsc",
+    "postbuild": "shx test -e dist/index.js && shx chmod a+x dist/index.js || true",
+    "watch": "tsc --watch",
+    "prepack": "npm run clean && npm run build",
+    "postpack": "shx mv *.tgz ..",
+    "pretest": "npm run build",
+    "test": "node dist/test/tst-*.js",
+    "predebug-test": "npm run build",
+    "debug-test": "node --inspect-brk dist/test/tst-*.js"
+  },
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cs444-js-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs444/lib/cs444-js-utils-0.0.1.tgz",
+    "cs444-node-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs444/lib/cs444-node-utils-0.0.1.tgz",
+    "mongodb": "^6.19.0"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.2.2",
+    "@types/node": "^24.3.0",
+    "@types/semver": "^7.7.1",
+    "chai": "^6.0.1",
+    "mockdate": "^3.0.5",
+    "mongodb-memory-server": "^10.2.0",
+    "shx": "^0.4.0",
+    "typescript": "^5.9.2"
+  }
+}

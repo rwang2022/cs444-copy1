@@ -1,0 +1,215 @@
+                    U s e r s    W e b   S e r v i c e s
+
+
+
+	      	    	Server Side Web Frameworks
+			==========================
+
+Functionality provided by server-side web frameworks may include the
+following:
+
+  + Tying dynamic functionality to specific URLs.
+
+  + Support for the basic HTTP request-response lifecycle.
+
+  + Some kind of application context.
+
+  + Integration with a templating framework.
+
+  + Support for a persistence layer.
+
+    	    	  	  Typical Site Architecture
+			  =========================
+
+.image(src="./figs/site-arch.png", height="600px")
+
+    	    	  	    Storing State
+			    =============
+
+  :Persistence:
+    Persistence layer like a database, used for storing long-term
+    information which may be shared by multiple application servers.
+
+  :Application:
+    Global to entire application.  Good place to remember information
+    like database connections and read-only info like configuration.
+
+  :Session:
+    Information associated with a user (often tied to user via
+    a cookie).  Problematic if only in memory; avoid except
+    for non-critical information.
+
+  :Request:
+    Context associated with an individual request-response cycle.
+    Can often store this information in some kind of request object.
+
+  :Client:
+    Information stored on client.  Could be stored in client
+    application memory, in the DOM, cookies or browser storage.
+    Browsers provide local storage (survives browser restarts) and
+    session storage (does not survive browser restarts).
+
+
+
+			Express.js Overview
+			===================
+
+  + .<https://expressjs.com/en/4x/api.html> Express.js is built on top
+    of nodejs HTTP facilities (which means that you may need to refer
+    to nodejs HTTP docs).
+
+  + Allows dispatching HTTP requests based on a modular routing
+    framework.
+
+  + Allows inserting "middleware" into the application's
+    request-response cycle.
+
+  + Allows plugging in multiple *template engines* to generate
+    dynamic content.
+
+			Routing
+			=======
+
+  + A .<https://expressjs.com/en/4x/api.html#router> router allows
+    specifying that a *handler* function (single or multiple) be run
+    when the URL for a web request matches a particular route and
+    method.
+
+  + Matching route can be a fixed string or a pattern or a regular expression.
+
+    Example routes:
+
+    .code(lang=js)
+    ~~~
+    '/api/grades'        // fixed string
+
+    // pattern route:
+    // matches /api/users/tom, /api/users/sue, etc
+    '/api/users/:userId' 
+    ~~~
+
+  + Routes set up using
+
+    ~~~
+    //invoked for all requests
+    app.use(HANDLER);
+
+    //invoked for all requests with URL
+    //matching PATTERN
+    app.use(PATTERN, HANDLER1,...);
+
+    //invoked for request having METHOD
+    //(get, post, etc) with URL matching PATTERN
+    app.METHOD(PATTERN, HANDLER1, ...)
+    ~~~
+
+  + Routes are *tried in order* and first matching route chosen.
+    Hence order of routes matter.  The order in 
+
+    ~~~
+    app.get('/users', ...);
+    app.get('/users/:userId', ...);
+    ~~~
+
+    is wrong; the second route will never be used.
+    
+
+   
+
+    	     	    Handler Functions
+		    =================
+
+Express refers to handler functions as *middleware* as they
+sit in the ."middle``." of a request-response cycle.
+
+  + Handler function takes a
+    .<https://expressjs.com/en/4x/api.html#req> req and
+    .<https://expressjs.com/en/4x/api.html#res> res argument to access
+    the incoming HTTP request and outgoing HTTP response as objects.
+
+  + `req.query` used to return value of a query parameter.  Example,
+    `req.query.id` will return `"1234"` for url `/users?id=1234`.
+
+  + `req.params` used to return route parameter in pattern route.  For
+    example, given route `/users/:userId` and url `/users/tom`,
+    `req.params.userId` will return `"tom"`.
+
+  + Optionally, handler functions can also take a `next` argument;
+    calling `next()` allows chaining to the next set of handlers for a
+    route which matches the request URL.
+
+  + If method and pattern matches a particular handler which does not
+    call `next()`, then subsequent matching handler will never be
+    called.
+
+  + Special error hander which must be declared with four arguments
+    `err`, `req`, `res` and `next`.
+
+    	   	  Playing with Express
+		  ====================
+
+  + Code in .<code/express-play/index.mjs?lang=js> index.mjs
+
+  + Log in .<code/express-play/LOG.sh?lang=sh> LOG.sh
+
+
+                  Users Web Services Specs
+		  ========================
+
+  + All code in .<code/users-ws> users-ws project. Builds on earlier
+    .<../users-auth/users-auth.html> "User Authentication" code.
+
+  + Allow CRUD functionality for user information.
+
+     : *Create* `POST /users` :
+       Create user specified by JSON request body.  
+
+     : *Read* `GET /users/`"userId" :
+       Retrieve user having `userId` equal to "userId".
+
+     : *Update* `PATCH /users/`"userId" :
+       Update user having `userId` equal to "userId" with updates
+       specified by JSON request body.
+
+     : *Delete* `DELETE /users/`"userId" :
+       delete user having `userId` equal to "userId".
+
+  + Allow paged searching of users using `GET /users` with query
+    parameters specifying `index` and `count` paging parameters
+    as well as parameters to filter user.
+
+
+    	     	 Users Web Services Implementation
+		 =================================
+
+
+
+  : .<code/users-ws/LOG?lang=sh> LOG :
+    Annotated fake log.
+
+  : .<code/users-ws/src/lib/response-envelopes.ts?lang=ts>
+    src/lib/response-envelopes.ts : Define response envelopes.
+
+  : .<code/users-ws/src/lib/users-ws.ts?lang=ts> src/lib/users-ws.ts :
+    Implementation of web services.
+
+  : .<code/users-ws/src/test/users-ws.ts?lang=ts> test/lib/users-ws.ts :
+    Tests for web services using .<https://www.npmjs.com/package/supertest>
+    supertest.
+
+
+    	     	 Building and Running Users Web Services
+		 =======================================
+
+  + Depends on previously covered .<../users-auth/code/users-auth>
+    users-auth implementation.
+
+  + Dependency uses a relative path to `users-auth` code directory.
+
+  + The `users-auth` project must have been previous built in its
+    `dist` directory, before building `users-ws` project.
+
+  + Once `users-ws` is built, the tests can be run using `npm test`
+    and the command-line program can be run using `./dist/index.js`
+    (see the .<code/users-ws/LOG?lang=sh> LOG for typical arguments).
+

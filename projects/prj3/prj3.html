@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Project  3</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-article>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Project  3</h1><p><strong>Due</strong>: Nov 22, before midnight
+</p><p><strong>Important Reminder</strong>: As per the course  <a href="../../misc/academic-honesty/academic-honesty-policy.html">Academic Honesty Statement</a>,
+cheating of any kind will minimally result in your letter grade
+for the entire course being reduced by one level.
+</p><p>This document first describes the aims of this project followed by a
+brief overview.  It then lists the requirements as explicitly as
+possible.  It describes the files with which you have been provided.
+Finally, it provides some hints as to how the project requirements can
+be met.
+</p><section data-level="h2"><h2>Aims</h2><p>The aims of this project are as follows:
+</p><ul><li><p>To expose you to the
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model">DOM API</a>.
+</p></li><li><p>To use the
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">fetch API</a>.
+</p></li></ul></section><section data-level="h2"><h2>Requirements</h2><p>You must push a zip file to gradescope which unpacks into a <code>prj3-sol</code>
+directory.  Typing <code>npm ci</code> within that directory followed by <code>npm run build</code>
+should build a server for a chat application.  Once built, the command:
+</p><pre class="hljs language-sh">$ ./dist/index.js config.mjs ~/cs444/projects/prj3/extras/chat-data.json
+</pre><p>should start a server on <code>localhost</code> at port 2345.  Browsers connected
+to this port should get access to a chat application.
+</p><p>The operation of the chat application is illustrated in this
+
+<a href="https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS">video.</a>
+</p></section><section data-level="h2"><h2>Provided Files</h2><p>You are not being provided with a starting <code>prj3-sol</code> directory for
+this project.  Instead you will start with a solution to
+ <a href="../prj2/prj2.html">Project 2</a>: either your solution or the official
+solution in  <a href="../prj2-sol">prj2-sol.</a>
+</p><p> <span id="extras">Instead</span> the  <a href="extras">extras</a> directory contains
+a <code>public</code> directory which will be copied into the <code>src</code>
+directory of your <code>prj3-sol</code> directory.  This directory
+contains the following files:
+</p><dl><dt>  <a href="extras/public/index.html?lang=html">public/index.html</a> </dt><dd><p>    The HTML for the starting page of the chat application.
+    You should not need to modify this file.
+</p></dd><dt>  <a href="extras/public/chat.html?lang=html">public/chat.html</a> </dt><dd><p>    The HTML for the main chat page of the application.
+    You should not need to modify this file.
+</p></dd><dt>  <a href="extras/public/chat.mjs?lang=js">public/chat.mjs</a> </dt><dd><p>    A JavaScript module file for the application.  This
+    is largely empty.  You will be adding code to this file.
+</p></dd><dt>  <a href="extras/public/style.css?lang=css">public/style.css</a> </dt><dd><p>    A stylesheet which provides minimal styling for the application.
+    You should not need to modify this file.
+</p></dd><dt>  <a href="extras/chat-data.json?lang=json">chat-data.json</a> </dt><dd><p>    A data file for reproducing the examples shown in the video.
+</p></dd></dl></section><section data-level="h2"><h2> <span id="APIs">Browser</span> APIs</h2><p>It is a good idea to review some of the browser API's you will
+need for this project:
+</p><section data-level="h3"><h3>Fetch API</h3><p> <span id="fetch">The</span>
+ <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">fetch()</a>
+API will be used in this project to access web services.
+The function call
+</p><pre class="hljs language-javascript">    fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data)
+    })      
+</pre><p>    is used to send an HTTP <code>method</code> request to <code>url</code> sending <code>data</code>
+    as JSON in the request body.  This can be used to call web
+    services as outlined by the following pseudo-code:
+</p><pre class="hljs language-javascript">    try {
+      const response =
+        await fetch(url, { method, headers, body });
+      const data = await response.json();
+      if (data has errors) {
+        return error result;
+      }
+      else {
+        return success result;
+      }
+    }
+    catch (err) {
+      return error result;
+    }
+</pre></section><section data-level="h3"><h3>DOM API</h3><p>To build HTML dynamically in the browser you may find some of the following
+APIs useful:
+</p><ul><li><p>
+    
+    <a id="querySelector" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelector">el.querySelector(sel)</a>: This returns the first element selected by
+    CSS selector <code>sel</code> within element <code>el</code>.
+</p></li><li><p>
+    
+    <a id="querySelectorAll" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/querySelectorAll">el.querySelectorAll(sel)</a>: This returns a <code>NodeList</code> containing all
+    elements selected by CSS selector <code>sel</code> within element <code>el</code>. 
+</p><p>    Note that <code>NodeList</code> is not a full-fledged JavaScript array.
+    Though it does allow iteration using <code>forEach()</code>, it does not
+    support array methods like <code>map()</code> and <code>join()</code>. A <code>nodeList</code> can
+    be converted into a full-fledged array by spreading it into an
+    array using <code>[...nodeList]</code>.
+</p></li><li><p>
+     <a id="addEventListener" href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">addEventListener()</a> can be used to add an event listener to a
+    target element.
+</p><p>    The event listener (aka handler) will be called with an event <code>ev</code>
+    as its first argument.  It is important to distinguish between
+    <code>ev.currentTarget</code> and <code>ev.target</code> as they may not be the same.
+    The former refers to the element which registered the event,
+    whereas the latter refers to the element which initiated the event.
+</p><p>    For example, assume that a <code>&lt;button></code> element contains a <code>&lt;span></code>
+    element and the <code>&lt;button></code> element registers a <code>click</code> event.  If
+    the user clicks on the contained <code>&lt;span></code> element, then <code>ev.target</code>
+    will reference the <code>&lt;span></code> element, whereas <code>ev.currentTarget</code>
+    will reference the <code>&lt;button></code> element.  This is important to keep
+    in mind if the event handler tries to extract some attributes from
+    the event target.  See this
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling#target_and_currenttarget">MDN article</a>.
+</p><p>    It is also important to understand <code>this</code> within an event
+    handler.  If the handler is defined using an arrow function, then
+    as usual, <code>this</code> will be inherited from the context within which
+    it was defined.  OTOH, if the handler is defined using a
+    <code>function</code> keyword, then <code>this</code> will be always be set to
+    <code>ev.currentTarget</code>.
+</p><p>    So if a handler defined as a regular class method needs to refer
+    to the instance of the class, then it will typically be necessary
+    to rebind <code>this</code> for those methods so that it will reference the
+    object instance rather than the DOM element which registered the
+    handler.  This often results in boilerplate like <code>this.handler =
+    this.handler.bind(this)</code> within the constructor.
+</p><p>    OTOH, this boilerplate is not necessary if a handler is defined
+    using a class property initialized to a fat-arrow function since
+    fat-arrow functions inherit <code>this</code> from the surrounding context;
+    i.e. <code>this</code> will reference the object instance.
+</p><p>    If the operation of an event handler requires information
+    other than the event, then possibilities include:
+</p><ul><li><p>If the information can be serialized into a string, then
+        the information can be set as an attribute of a DOM element
+	(typically, the <code>target</code> of the event).
+</p></li><li><p>Can be captured in the closure for the event handler.  This should
+        be used when the information cannot be serialized into a DOM
+	attribute.
+</p><p>        For example, the click handler for a link for scrolling
+        through the search results can capture the URL for the scroll
+        as part of its closure.
+</p></li></ul><p>    It is important to remember to call
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault">ev.preventDefault()</a> and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation">ev.stopPropagation()</a> if necessary.
+</p></li><li><p>
+    
+    <a id="innerHTML" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML">innerHTML</a> is a read/write property representing the serialization
+    of an element's children into HTML.  Note that assigning to this
+    property will dynamically parse the inserted HTML and insert the
+    results of the parse into the DOM.
+</p><p>    In particular, assigning an empty string to the <code>innerHTML</code> property
+    of an element will clear out that element.
+</p></li></ul><ul><li><p>
+    
+    <a id="createElement" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">createElement(tagName):</a> Can be used to create an element.
+</p></li><li><p>
+    
+    <a id="getAttribute" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute">el.getAttribute(name)</a>: This can be used to retrieve attribute
+    <em>name</em> from element <em>el</em>.
+</p></li><li><p>
+    
+    <a id="setAttribute" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute">el.setAttribute(name, value)</a>: This can be used to set attribute
+    <em>name</em> to <em>value</em> for element <em>el</em>.
+</p></li><li><p> <span id="classList">Every</span> element has a
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/classList">classList</a> property which is convenient for manipulating the
+    classes associated with that element using its
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/add">add(),</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/remove">remove(),</a>
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/replace">replace()</a> and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMTokenList/toggle">toggle()</a> methods.  Changing the classes for an element can be used to
+    change the styling associated via those classes for the element.
+</p></li><li><p>
+    
+    <a id="append" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/append">el.append(...elementOrText)</a>: This can be used to append one-or-more
+    elements or text strings to the content of element <code>el</code>.
+</p></li></ul><p>Some of the provided code provides simple wrappers around some of
+the above APIs:
+</p><ul><li><p>The <code>makeElement()</code> function provided in
+    
+    <a href="./extras/public/chat.mjs?lang=js#:~:text=makeElement">public/chat.mjs</a> implements a wrapper around
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">createElement()</a> and
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute">setAttribute(),</a> making it easy to create an element with an
+    initial set of attributes and children.
+</p></li></ul></section><section data-level="h3"><h3>URL</h3><p> <span id="url">The</span>  <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL">URL</a>
+API provides an easy way to build properly escaped URLs.  Of
+particular interest is the
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams">searchParams</a> property which can be used to access query parameters or
+build up properly escaped query parameters.
+</p><p>Note that the URL for the current document specified by
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/Location">document.location</a> supports the URL interface.
+</p><p> <span id="searchParams">The</span> usage will be something like
+</p><pre class="hljs language-javascript">const searchParams = document.location.searchParams;
+// get value of query parameter 'param1'
+const param1 = searchParams.get('param1'); 
+
+// add parameters to
+const someUrl = ...;
+const qParamName = ...;
+const qParamValue = ...;
+someUrl.searchParams.set(qParamName, qParamValue);
+//someUrl.href contains properly escaped URL with ?qParamName=qParamValue
+</pre><p>Instead of
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/set">.set()</a> which clears out any previous values for <code>qParamName</code>, you can
+use
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/append">.append()</a> which appends <code>qParamValue</code> to any previous values for
+<code>qParamName</code>.  This can be useful for setting up <code>qParamName</code> with
+multiple values.
+</p></section></section><section data-level="h2"><h2>Errors</h2><p>You will be handling errors as in your previous projects, but a few
+points are worth making:
+</p><ul><li><p>The web services will return errors using error-envelopes as
+    documented in 
+    <a href="../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts">response-envelopes.ts.</a>  These errors can be detected by
+    checking whether the response has an <code>errors</code> property.  
+</p></li><li><p>When a function detected an error in an earlier project, it simply
+    passed the buck by returning the error to its caller.  However,
+    this project is where the buck-passing stops. When any errors are
+    detected at the GUI level, they must be displayed in the GUI.
+</p></li></ul></section><section data-level="h2"><h2>Transmitting Chat Messages from Browser to Browser</h2><p>When a browser posts a chat message it will do so using the
+ <a href="../prj2/prj2.html#make-msg">Make Chat-Message</a> web service
+from the previous project.  This handler will implement additional
+functionality to emit an event on a nodejs  <a href="https://nodejs.org/en/learn/asynchronous-work/the-nodejs-event-emitter">EventEmitter</a> which will act as
+an event bus for chat events.
+</p><p>When a browser is displaying a page for a particular chat-room, it
+will open a persistent
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events (SSE)</a> <code>event-stream</code> connection to the server.
+The server end-point for the SSE connection will be set up to listen
+to the previously created event bus.  When an event is received on
+the event bus, it will stream the corresponding message over all
+extant SSE connections.
+</p><p>The following figure shows how a message is transmitted from browser
+to browser.
+</p><p><img src="figs/msg-flow.svg" width="800">
+</p><p>It shows two browsers open for chat-room <code>js</code>, with <code>Browser 1</code> having
+user <code>sue</code> and <code>Browser 2</code> having user <code>joe</code>.  When the chat-pages
+were first loaded into the browsers, both of them made persistent SSE
+connections to <code>/api/chats/js</code>.  This means that those connections
+are already open when the following sequence of events occur
+after user <code>sue</code> types a <code>hello</code> message into <code>Browser 1</code>:
+</p><ol><li><p>Browser 1 <code>POST</code>s a new message <code>hello</code> to <code>/api/chat-msgs</code>.
+</p></li><li><p>In response to the <code>POST</code>, the <em>Make Chat-Message</em> handler
+    emits a <code>js</code> event on the event bus (in addition
+    to adding the message to the database via the model).
+</p></li><li><p>The event bus broadcasts the event to all listeners; specifically
+    the SSE handlers which are listening for <code>js</code> events.
+</p></li><li><p>The SSE handlers stream the event data back to the browsers
+    via the persistent SSE connections.
+</p></li><li><p>Each browser receives the event data on the SSE connection
+    and adds the corresponding formatted message to the
+    <code>#chat-msgs</code> element on the page.
+</p></li></ol></section><section data-level="h2"><h2> <span id="hints">Hints</span></h2><p>The following points are worth noting:
+</p><ul><li><p>As in your earlier projects, <code>tsc</code> puts its JavaScript code in
+    the <code>dist</code> directory.  Since this directory contains only generated
+    code, it can safely be deleted and should not be submitted along
+    with the source code for the project.
+</p></li><li><p>The client side code is simple enough that we can write it in
+    JavaScript rather than TypeScript.
+</p></li><li><p>We are not using a bundler but merely copying over files from the
+    <code>public</code> directory.  This makes the building simpler, but does
+    have some disadvantages when using the chrome debugger.
+</p></li></ul><ul><li><p>Since this project will be consuming the results from
+     <a href="../prj2/prj2.html">Project 2 Web Services</a>, review Project 2's
+    
+    <a href="../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts">response envelopes</a>.
+</p></li><li><p> <span id="cleanup">When</span> writing an event handler for an event <code>ev</code>, it is
+    necessary that you take action to set up the proper context for
+    that event.
+</p><ul><li><p>If the event has an undesired default action then you
+        must use <code>ev.preventDefault()</code> to prevent the default action.
+</p></li><li><p>Use <code>ev.stopPropagation()</code> to prevent the event from bubbling.
+</p></li><li><p>You should always clear out all errors from the previous
+        event.  You can do this by calling the provided
+        
+        <a href="extras/public/chat.mjs?lang=js#:~:text=clearErrors">clearErrors()</a> method.
+</p></li></ul></li><li><p>If you have not used the chrome debugger in earlier projects, make
+    sure you use it for this project as it is very convenient
+    to use and extremely useful.  Fire it up using <code>F12</code>:
+</p><ul><li><p>Use the <code>Sources</code> tab to trace your source code with breakpoints.
+</p></li><li><p>Use the <code>Console</code> tab to look at error or <code>console.log()</code>
+        tracing messages.
+</p></li><li><p>Use the <code>Elements</code> tab to view the generated dynamic HTML.
+</p></li><li><p>Use the <code>Network</code> tab to check the result of web service
+        requests.
+</p></li></ul></li></ul><p>The following steps are not prescriptive in that you may choose to
+ignore them as long as you meet all project requirements.
+</p><ol><li><p>Review  <a href="../../slides/browser-tech/browser-tech.html">all the
+    material</a> covered in class.
+</p></li><li><p>Read the project requirements thoroughly.  Look at the
+    
+    <a href="https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS">video</a> to make sure you understand the necessary behavior.
+</p><p>    Glance through the docs for the browser APIs  <a href="#APIs">linked earlier</a>
+    in this document.
+</p></li><li><p>Decide on whether you want to start with your solution or the
+    official solution to  <a href="../prj2/prj2.html">Project 2</a>.
+</p></li><li><p>Make sure that your copy of the <code>cs444</code> course repository is
+    up-to-date:
+</p><pre class="hljs language-sh">    $ cd ~/cs444
+    $ git pull
+</pre></li><li><p>Set up your <code>prj3-sol</code> directory as a copy of a solution directory
+    for   <a href="../prj2/prj2.html">Project 2</a>.  If using your solution:
+</p><pre class="hljs language-sh">    $ cd ~/i444/submit
+    $ cp -pr prj2-sol prj3-sol
+</pre><p>    If using the official solution:
+</p><pre class="hljs language-sh">    $ cd ~/i444/submit
+    $ cp -pr ~/cs444/projects/prj2-sol prj3-sol
+</pre><p>    You will be making minor changes to <code>package.json</code> and
+    <code>tsconfig.json</code>, and more substantial changes to
+    <code>src/lib/chat-ws.ts</code>.  All other files should not be changed.
+</p></li><li><p>Copy over the provided <code>public</code> directory to your <code>src</code> directory:
+</p><pre class="hljs language-sh">    $ cd ~/i444/submit/prj3-sol
+    $ cp -pr ~/cs444/projects/prj3/extras/public src
+</pre><p>    You will be making major changes to the copied <code>public/chat.mjs</code>
+    file.
+</p></li><li><p>Modify your <code>package.json</code>:
+</p><ol><li><p>Change the <code>name</code> entry to <code>prj3-sol</code>.
+</p></li><li><p>Change the entry for the <code>postbuild</code> script to:
+</p><pre class="hljs language-json">    	&quot;postbuild&quot;: &quot;shx test -e dist/index.js &amp;&amp; shx chmod a+x dist/index.js || true; shx cp src/public/*.{css,html} dist/public&quot;,
+</pre><p>        The additional action ensures that all <code>.html</code> and <code>.css</code>
+        files will be copied from your <code>src/public</code> directory to the
+        target <code>dist/public</code> directory.
+</p></li></ol></li><li><p>Install locked dependencies using <code>npm ci</code>.
+</p></li><li><p>Modify your <code>tsconfig.json</code> by removing the line for <code>sourceMap</code>.
+</p><p>    [This avoids problems when using the Chrome debugger on client
+    code, but introduces problems when using the Chrome debugger
+    on server code.  We are making this change since this project
+    requires more client code than server code.]
+</p></li><li><p>Set up additional imports in your <code>src/lib/chat-ws.ts</code>:
+</p><pre class="hljs language-ts">    import { EventEmitter} from 'node:events';
+    import Path from 'node:path';
+    import { fileURLToPath } from 'node:url';
+</pre><p>    <code>EventEmitter</code> will  be used to set up the event bus for chat-events.
+    <code>Path</code> and <code>fileURLToPath</code> will be used in the next step.
+</p></li><li><p>Instruct express to serve static files from the <code>public</code> directory.
+    Specifically, add in the following lines after the <code>cors</code> route in
+    the <code>setupRoutes()</code> function in <code>src/lib/chat-ws.ts</code>:
+</p><pre class="hljs language-ts">    const __filename =
+      fileURLToPath(import.meta.url);
+    const __dirname = Path.dirname(__filename);
+    app.use(Express.static(Path.join(__dirname, '../public')));
+</pre><p>    The first line converts the URL of the current module (given by
+    <code>import.meta.url</code>) to an absolute path.  The second line extracts
+    the absolute directory path from it (the reason for the relatively
+    unusual names <code>__filename</code> and <code>__pathname</code> is that those are the
+    names used by the commonjs module system).
+</p><p>    The third line builds the path to the <code>public</code> directory by using
+    the relative <code>../public</code> path and instructs express to use that
+    directory to serve any unresolved paths.
+</p></li><li><p>You should now be able to run the project:
+</p><ol><li><p>In one terminal, run <code>npm run build</code> followed by <code>npm run
+        watch</code> within your <code>prj3-sol</code> directory.
+</p><ul><li><p>The first command compiles your project and copies over
+  	    <code>*.{html,css}</code> files to the <code>dist</code> directory.
+</p></li><li><p>The second command runs <code>tsc</code> with a <code>watch</code> option for
+            automated recompiles whenever any files within <code>src</code> which
+            are tracked by tsc change.
+</p><p>            Unfortunately, the <code>*.{css.html}</code> files are not tracked by
+            tsc and you will need to manually rebuild if you change
+            them.  This should not be an issue for this project as you
+            should not be changing those files.
+</p></li></ul></li><li><p>In another terminal run the command to start your server:
+</p></li></ol><pre class="hljs language-sh">      $ node --watch ./dist/index.js config.mjs \
+             ~/cs444/projects/prj3/extras/chat-data.json
+</pre><p>      Running node with the <code>--watch</code> option should have your server
+      restart whenever any <code>dist</code> files change.
+</p><p>    You should then see a page containing the application GUI if you
+    point your browser to  <a href="https://localhost:2345">&lt;https://localhost:2345></a> and click
+    through any security warnings.
+</p><p>    Examine the source of the displayed page (you can use either the
+    <em>View page source</em> item from the right-click menu, or the
+    <em>Elements</em> tab from the <code>F12</code> chrome debugger, or look at
+    <code>public/index.html</code> using your editor.  You will see that the page
+    contains a simple HTML form containing two select widgets.  Note
+    in particular, that the <code>method</code> for the <code>form</code> element is set to
+    <code>GET</code> and <code>action</code> set to <code>/chat.html</code>. That means that the page
+    will submit to <code>chat.html</code> with the values of the form widget
+    submitted as query parameters.
+</p><p>    If you select a chat-name and room-name and then click the <em>Chat</em>
+    button, you should see the main <code>chat</code> page served as <code>chat.html</code>.
+    In particular, note the the <code>chatName</code> and <code>roomName</code> query
+    parameters in the URL bar.
+</p><p>    The contents will be largely empty.  Examine its source.  Note that
+    it imports <code>chat.mjs</code>.
+</p></li><li><p>Open your copy of <code>public/chat.mjs</code> in your editor.  Briefly scan
+    the provided code.  In particular, keep <code>makeElement()</code> in mind
+    when you need to create HTML elements.
+</p><p>    Set up a listener for the <code>DOMContentLoaded</code> event.  Specifically,
+    define a function <code>setup</code> which simply logs some message to the
+    console and trigger this function on <code>DOMContentLoaded</code>.
+</p><pre class="hljs language-ts">    document.addEventListener('DOMContentLoaded', setup);
+</pre><p>    Refresh the page in your browser and verify that you do see your
+    message on the browser <code>F12</code> console.
+</p></li><li><p>Now modify your <code>setup()</code> function to extract the <code>chatName</code> and
+    <code>roomName</code> query parameters from the <code>document.location</code> as
+    suggested in the earlier  <a href="#url">URL section</a>.  Verify using
+    the Chrome debugger by adding a breakpoint after the extraction
+    and  then viewing the extracted values within the debugger.
+</p></li><li><p>Use the  <a href="#fetch">Fetch API</a> to write a function which when given
+    a method, URL and optional body for a web service from your
+    previous project, will use the specified method to access the web
+    service at the specified URL with the specified body, parse the
+    response as JSON and return the resulting object.  Ignore errors
+    for now.
+</p><p>    Use this function to use the
+     <a href="../prj2/prj2.html#get-room-by-query">Get Chat Room by Query</a>
+    web service to fetch all the information for the <code>roomName</code> query
+    parameter.  
+</p></li><li><p>Use the room information to populate the heading on the page.
+    Specifically, use  <a href="#querySelector">document.querySelector()</a> to
+    access the <code>#chat-heading</code> element and set its  <a href="#innerHTML">.innerHTML</a>
+    property to the room's <code>descr</code>.
+</p></li><li><p>Use your fetch function to fetch information for the <code>chatName</code>
+    query parameter user using the
+     <a href="../prj2/prj2.html#get-user-by-query">Get User by Query</a> web
+    service.  Use the returned information to populate the
+    <code>#userHeading</code> element.  Note that in this case, use the
+     <a href="#append">.append()</a> method on the element to append the users
+    <code>firstName</code> and <code>lastName</code> to the existing static <code>User:</code> content.
+</p></li><li><p>Repeat for the  <a href="../prj2/prj2.html#find-msgs">Find Chat-Messages</a> web
+    service to retrieve upto <code>MAX_MSGS</code> messages.  Use the provided
+    <code>makeElement()</code> function to format each retrieved message <code>m</code>
+    in a paragraph in the format
+</p><pre>    &lt;p>&lt;span class=&quot;chat-name&quot;>m.chatName&lt;/span>m.msg&lt;/p>
+</pre><p>    Then  <a href="#append">.append()</a> the formatted messages to
+    <code>#chat-msgs</code>.
+</p><p>    Note that the web services will return the messages in decreasing
+    chronological order but they should be displayed in increasing
+    chronological order.
+</p></li><li><p>At this point, it appears that we are ready to start setting up
+    the essential chat functionality.  However, we should first set
+    up error handling.
+</p><p>    The only errors in this project would be those detected by
+    web services.  Hence modify your fetch function to handle errors.
+</p><p>    The response should be a
+     <a href="../prj2/prj2-sol/src/lib/response-envelopes.ts?lang=ts">response
+    envelope</a>.  By looking at the response envelope types, it is clear
+    that an error envelope must have an <code>.errors</code> property.  If one is
+    present, then for each error <code>err</code> in <code>errors</code>, add a <code>li</code> element
+    containing <code>err.message</code> to the <code>#errors</code> element.
+</p><p>    Change the return type of your fetch function to distinguish
+    between sucess and error and make sure that all calls to the
+    fetch function handle both possibilities.
+</p><p>    We do not want errors to accumulate in <code>#errors</code>.  Hence add a
+    call to the provided <code>clearErrors()</code> whenever your fetch function
+    is being called.  
+</p><p>    Verify your error handling by modifying your code to make fetch
+    requests to an incorrect URL or using an incorrect parameter.
+</p></li><li><p>Now set up a handler for the <code>Enter</code> key on the <code>#msg</code> <code>&lt;textarea></code>
+    element <code>msgElement</code> to <code>POST</code> the message to the
+     <a href="../prj2/prj2.html#make-msg">Make Chat-Message</a> service.
+    Something like:
+</p><pre class="hljs language-js">    const chatName = ...;
+    const roomName = ...;
+    msgElement.addEventListener('keyup', async ev => {
+      if (ev.key === 'Enter' &amp;&amp; !ev.shiftKey) {
+        ev.preventDefault();
+        const msg = msgElement.value.trim();
+      	if (msg) {
+	  //POST msg to web-service
+	  msgElement.value = '';  //clear out the &lt;textarea> element
+	}
+    }
+</pre><p>    Verify that hitting <code>Enter</code> within the <code>&lt;textarea></code> does indeed
+    add the message to the server.  You can do this by refreshing the
+    chat page (you should see your newly added message as the last
+    message for the chat-room).
+</p></li><li><p>Create an event bus for chat events on the server by adding an
+    event emitter to your application context.  Specifically, in
+    the <code>serve()</code> function within your <code>src/lib/chat-ws.ts</code> add
+    in a line:
+</p><pre class="hljs language-ts">    app.locals.chatEvent = new EventEmitter();
+</pre><p>    Now modify the handler for the <em>Make Chat-Message</em> service
+    to emit an event on the event bus.  Specifically, extract
+    the <code>chatName</code>, <code>roomName</code> and <code>msg</code> from the request body
+    and then emit a <code>roomName</code> event using:
+</p><pre class="hljs language-ts">    app.locals.chatEvent.emit(roomName, { chatName, msg });
+</pre><p>    Define a type for the emitted messages:
+</p><pre class="hljs language-ts">    type PostedChatMsg = {
+      chatName: string;
+      msg: string;
+    };
+</pre></li><li><p>Add an SSE endpoint to your web service routes which can be used
+    by clients to subscribe to events for a particular chat-room.
+</p><p>    Specifically, add the following route in the <code>setupRoutes()</code> function
+    in your <code>src/lib/chat-ws.ts</code>:
+</p><pre class="hljs language-ts">    app.get(`${base}/chats/:roomName`, doGetChats(app));
+</pre><p>    Then add in a <code>doGetChats()</code> function to generate the handler.
+    This should be similar to the other handler-generating functions,
+    but should result in the connection remaining open so that chat
+    events can be sent to interested client using a
+    <code>text/event-stream</code>.  This can be achieved by sending back
+    suitable headers:
+</p><pre class="hljs language-ts">    res.set('Content-Type', 'text/event-stream')
+     .set('Cache-Control', 'no-cache')
+     .set('Transfer-Encoding', 'Identity')
+     .set('Connection', 'keep-alive');
+</pre><p>    Note that there is no <code>res.send()</code> or <code>res.json()</code> as we want to
+    keep the connection open and those methods would terminate the connection.
+</p><p>    Define a handler for emitted events:
+</p><pre class="hljs language-ts">    const outMsg = (msg: PostedChatMsg) => {
+      const json = JSON.stringify(msg);
+      res.write(`data: ${json}\n\n`);
+    }
+</pre><p>    Note that the <code>res.write()</code> will write out the event on <code>res</code> while
+    keeping <code>res</code> open.
+</p><p>    Finally, hook up the event handler to the event bus:
+</p><pre class="hljs language-ts">    app.locals.chatEvent.on(roomName, outMsg);
+</pre></li><li><p>In your client <code>public/chat.mjs</code>, create a
+    function which sets up a listener for <code>roomName</code> messages from the
+    preceding SSE endpoint.
+</p><pre class="hljs language-js">    const url = `/api/chats/${roomName}`;
+    const evtSource = new EventSource(url);
+    const evtSourceHandler = ev => {
+      const msgData = JSON.parse(ev.data);  //should be of type PostedChatMsg
+      //append formatted msgData to #chat-msgs
+    };
+    evtSource.onmessage = evtSourceHandler;
+    evtSource.onerror = e => console.error(e);
+</pre><p>    Call the above function as part of the <code>setup()</code> for <code>roomName</code>.
+</p></li><li><p>You should now be able to test the basic chat functionality.
+</p></li><li><p>Ensure that <code>#chat-msgs</code> is not displaying more than <code>MAX_MSGS</code>
+    messages.  Specifically, use its
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/childElementCount">.childElementCount</a> property to determine the current number of
+    messages.  If the <code>MAX_MSGS</code> limit will be exceeded, use its
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/removeChild">.removeChild()</a> method to remove its
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/firstChild">.firstChild</a> (corresponding to the oldest message).
+</p></li><li><p>At this point, you should be done.  Test thoroughly.  Point
+    multiple browsers to your chat application and test as in
+    the 
+    <a href="https://binghamton.zoom.us/rec/share/8xXUPYN8KLUIbiSXFpNcxFUggyzOIFrHOrdNQOhIeOUk1FE1fvpXpMxhb9iM90wN.omilaFiUidffWTsS">provided video</a>.
+</p></li><li><p>Iterate until you meet all requirements. 
+</p></li><li><p>Use the  <a href="../working/working.html#complete">generic instructions</a>
+    to complete and submit your project.
+</p></li></ol></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

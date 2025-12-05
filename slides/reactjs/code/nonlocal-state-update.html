@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Non-Local State Update in React: Proof-of-Concept</title>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>Non-Local State Update in React: Proof-of-Concept</h1>
+
+    <p>This <code>App</code> is a proof-of-concept to show how state
+      can be updated within a component without needing <em>prop
+      drilling</em> or <em>context</em>.  It is best suited to a
+      static component tree.  The idea works as follows:
+    </p>
+
+    <ol>
+
+      <li>An ancestor component passes in a registration callback to a
+          descendant component; passing in this registration callback
+          will require prop drilling.
+      </li>
+
+      <li>The descendant calls the registration function after the
+        first render in an effect with empty dependencies.  It will
+        pass in an argument which is an updater function which allows
+        updating selected parts of the descendant's state.  This
+        updater function is recorded within some data structure in the
+        ancestor component.
+      </li>
+
+      <li>When the ancestor component finishes its first render, it 
+        records the data structure within its state (or a ref).
+      </li>
+
+      <li>Subsequently, whenever the ancestor wishes to update the
+       state of the descendant, it simply calls the updated function.
+      </li>
+
+    </ol>
+    
+    This pattern allows an ancestor to update the state of a descendant
+    without requiring re-renders of intermediate nodes.
+
+    <h2>App</h2>
+    <div id="root"></div>
+    <script type="text/babel">
+
+      function App() { return <Ancestor/>; }
+
+      function Ancestor() {		       
+        useLifecycleLog('Ancestor');
+	const [cbFns, setCbFns] = React.useState({});
+	const [val, setVal] = React.useState(42);
+        const [timeoutHandler, setTimeoutHandler] = React.useState(null);
+	const cbFnsAcc = {};
+	const cbFn = React.useCallback((id, fn) => cbFnsAcc[id] = fn); 
+        const kidsFn = () => <Dummy id="1">
+          <Dummy id="2">
+            <Descendant cbFn={cbFn}/>
+          </Dummy>
+        </Dummy>;
+        const kids = React.useMemo(kidsFn, [ cbFn ]);
+        React.useEffect(() => { setCbFns(cbFnsAcc) }, []);
+        let timeout = null;
+	const onChange = ev => {
+          const val = ev.target.value;
+          setVal(val);
+          if (timeoutHandler) clearTimeout(timeoutHandler);
+          //update Descendant state; timeout to verify no intermediate renders
+          setTimeoutHandler(setTimeout(() => cbFns.x(val), 2000));
+        };
+        return <React.Fragment>
+          <input type="number" step="1" value={val} onChange={onChange}/>
+	  {kids}
+        </React.Fragment>;
+      }
+
+      function Descendant({cbFn}) {
+        useLifecycleLog('Descendant');
+	const [val, setVal] = React.useState(22);
+	React.useEffect(() => { cbFn('x', setVal) }, []);
+	return <div>Component state val is {val}</div>;
+      }
+
+      function Dummy({id, children}) {
+        useLifecycleLog(`Dummy ${id}`);
+	const style = {
+	  border: '2px solid green',
+	  margin: '10px',
+	  padding: '10px',
+	};
+	return <div style={style}><strong>Dummy</strong>{children}</div>
+      }
+
+      const DO_LIFECYCLE_LOG = true;
+      function useLifecycleLog(id) {
+        const log = (...args) => console.log(new Date().toISOString(), ...args);
+        if (DO_LIFECYCLE_LOG) {
+          React.useEffect(() => {
+            log(`${id} mounted`);
+            return () => { log(`${id} unmounted`) };
+          }, []);
+          React.useEffect(() => { log(`${id} rendered`) });
+        }
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(
+          <React.StrictMode>    
+            <App/>
+          </React.StrictMode>
+       );
+
+    </script>
+  </body>
+</html>

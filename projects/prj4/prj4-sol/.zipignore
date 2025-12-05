@@ -1,0 +1,8 @@
+*node_modules/*
+*target/*
+*.parcel-cache/*
+.gitignore
+.zipignore
+*~
+*.bak
+*.discarded

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Context Demo</title>
+    <link href="../../../assets/styles/article.css" rel="stylesheet"
+	  type="text/css" /> 
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>Context Demo</h1>
+
+    <p>This <code>App</code> allows the user to select a color.  This
+      color is passed down via context to a nested component without
+      needing <em>prop drilling</em>.
+    
+
+    <h2>App</h2>
+    <div id="root"></div>
+    <script type="text/babel">
+
+      const COLORS = [ 'red', 'blue', 'green' ];
+      const DEFAULT_COLOR = 'cyan';
+      const ColorCtx = React.createContext(DEFAULT_COLOR);
+
+      function App() {
+	const [color, setColor] = React.useState(COLORS[0]);
+	const colorOptions = COLORS.map(c => {
+	  const style = {color: c };
+	  return <option key={c} style={style}>{c}</option>
+	});
+	const style = {color: color};
+	return <React.Fragment>
+	  <h4>Color Selection</h4>
+	  <select onChange={ev => setColor(ev.target.value)}>
+  	    {colorOptions}
+          </select>
+	  <p>Selected <span style={style}>{color}</span></p>
+
+	  <h4>With Default Context Color</h4>
+	  <Dummy>
+	    <Dummy>
+            <Consumer/>
+	      <Dummy>
+                <Consumer/>
+	      </Dummy>
+	    </Dummy>
+	  </Dummy>
+
+	  <h4>With Selected Context Color</h4>
+	  <ColorCtx.Provider value={color}>
+	    <Dummy>
+	      <Dummy>
+	      <ColorCtx.Provider value={'green'}>
+                <Consumer/>
+   	        </ColorCtx.Provider>
+	        <Dummy>
+                  <Consumer/>
+	        </Dummy>
+	      </Dummy>
+	    </Dummy>
+	  </ColorCtx.Provider>
+        </React.Fragment>	  
+      }
+
+      function Dummy({children}) {
+	const style = {
+	  border: '2px solid green',
+	  margin: '10px',
+	  padding: '10px',
+	};
+	return <div style={style}><strong>Dummy</strong>{children}</div>
+      }
+
+      function Consumer({children}) {
+	const color = React.useContext(ColorCtx);
+	const style = { color };
+	return <div style={style}>
+	  <strong style={style}>Consumer</strong><br/>
+	  This text should use color {color}
+	  {children}
+	</div>;
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(
+          <React.StrictMode>    
+            <App/>
+          </React.StrictMode>
+       );
+
+    </script>
+  </body>
+</html>

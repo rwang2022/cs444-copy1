@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>DOM Only: Variable Delay Incrementing Counter</title>
+
+    <style>
+    .on { padding-left: 1em; border-top: 2px solid green; }
+    .off { padding-left: 1em; border-bottom: 2px solid red; }
+    </style>
+
+  </head>
+
+  <body>
+    <h1>DOM Only: Variable Delay Incrementing Counter</h1>
+
+    <p><strong>Count</strong>: <span id="count">0</span></p>
+
+    <p>
+      <label for="freq"><strong>Frequency</strong>:</label>
+      <input id="freq" type="range">
+      <span id="freqValue"></span> Hz.
+    </p>
+  
+    <p><strong>Clock</strong>: <span id="clock">&nbsp;</span>
+
+    <script>
+      (function() {
+	const FREQS = { min: 0.5, max: 5, step: 0.1 };
+	
+	function doFreqChange() {
+	  const freq = Number(this.value || FREQS.min);
+	  document.querySelector('#freqValue').innerHTML = String(freq);
+	  const period = 1000/freq;
+	  doClock(period, inc);
+	}
+
+	function inc() {
+	  document.querySelector('#count').innerHTML =
+	    Number(document.querySelector('#count').innerHTML) + 1;
+	}
+
+	//run fn every period millis, showing timer animation for period
+	let clock;
+	function doClock(period, fn) {
+	  if (clock) clearInterval(clock);
+	  clock = setInterval(() => { fn(); animateClock(); }, period);
+	  function animateClock() {
+            const clockAnim = document.querySelector('#clock');
+            clockAnim.setAttribute('class', 'on');
+            //use a new timeout animator for each clock tick
+            //instead of independent 2x animator interval clock
+            //to avoid clock skew
+	    const timeout = setTimeout(() => { //aux timer
+	      clockAnim.setAttribute('class', 'off');
+	      clearTimeout(timeout);
+	    }, period/2); //50% duty cycle
+	  }
+        }
+
+	function setup() {
+	  const freq = document.querySelector('#freq');
+	  for (const [k, v] of Object.entries(FREQS)) freq.setAttribute(k, v);
+	  freq.setAttribute('value', FREQS.min);
+	  freq.onchange = doFreqChange;
+	  doFreqChange();
+	}
+	setup();
+      })();
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="generator" content="HTML Tidy for HTML5 for Linux version 5.6.0">
+  <title>CS 444: Project 4</title>
+  <link href="/statics.f2c96dc9.css" rel="stylesheet">
+</head>
+<body>
+  <h1>CS 444: Project 4</h1>
+  <div id="app">
+    <h2 id="roomHead">JavaScript Chat</h2>
+    <ul id="errors"></ul>
+    <form id="chat-setup" name="chat-setup">
+      <div class="form-control">
+        <label for="chatName">Chat Name</label><select id="chatName" required="">
+          <option value="">
+            Select Chat Name
+          </option>
+          <option value="jane">
+            Jane
+          </option>
+          <option value="joe">
+            Joe
+          </option>
+          <option value="sue">
+            Sue
+          </option>
+        </select>
+      </div>
+      <div class="form-control">
+        <label for="roomName">Room Name</label><select id="roomName" required="">
+          <option value="">
+            Select Room Name
+          </option>
+          <option value="js">
+            JavaScript
+          </option>
+          <option value="ts">
+            TypeScript
+          </option>
+        </select>
+      </div>
+    </form>
+    <div id="chat-msgs">
+      <p><span class="chat-name">joe</span>It's a great day here; high of 70 and sunny</p>
+      <p><span class="chat-name">sue</span>It's freezing here!! Waht do you know about generators?</p>
+      <p><span class="chat-name">joe</span>Not too much ... helps implement iterators?</p>
+      <p><span class="chat-name">joe</span>Can one add types in JS?</p>
+      <p><span class="chat-name">sue</span>Sort of ... many current JS systems ignore (but do not check) type annotations</p>
+    </div>
+    <form>
+      <textarea id="msg" rows="5" cols="60" placeholder="Type Message"></textarea>
+    </form>
+  </div>
+  <script src="/statics.8f7f6845.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "prj4-sol",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "start": "parcel src/statics/index.html  --dist-dir=target --port 2346",
+    "clean": "shx rm -rf dist target .parcel-cache",
+    "dist-clean":
+      "shx rm -rf target .parcel-cache dist node_modules package-lock.json",
+    "build": "npx tsc --noEmit",
+    "watch": "tsc --watch --noEmit",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "browserslist": [
+    "since 2022-05"
+  ],
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/react": "^19.2.6",
+    "parcel": "^2.16.1",
+    "shx": "^0.4.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "cs444-js-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs444/lib/cs444-js-utils-0.0.2.tgz",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.1.12"
+  }
+}

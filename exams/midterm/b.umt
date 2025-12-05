@@ -1,0 +1,159 @@
+            C S  4 4 4 :  M i d t e r m   V a r i a n t   B 
+
+*Date*: Oct 21 .;
+*Max Points*: 100 .;
+*Time*: 90 minutes .;
+Open-book, open-notes, *no electronic devices*.
+
+Please write *Variant B* on the cover of your blue book.
+
+*Important Reminder* As per the course Academic Honesty
+Policy, cheating of any kind will minimally result in your
+letter grade for the entire course being lowered by one level.
+
+*Please justify all answers*.
+
+*There are a total of 6 questions*. 
+
+  .!questions!
+
+  # The type .~Employee~ is represented as JavaScript object having
+    properties .~id~ and .~name~. Given that .~employees~ is a list
+    containing at least two .~Employee~ objects, provide a *single*
+    .~const~ declaration which declares .~id0~ initialized to
+    .~employees[0].id~, and .~name1~ initialized to
+    .~employees[1].name~. Your declaration should not contain any
+    occurrences of the sub-expressions .~employees[0]~ or
+    .~employees[1]~. "10-points"
+
+    
+  # A MAC address consists of six groups of two hexadecimal digits.
+    The groups are separated by either `-` or by `:`, not by both.
+
+      # Give a regular expression which describes MAC addresses.
+
+      # Given a multi-line string `text` how would you write a
+        function to count the number of lines in `text` which start
+        with a MAC address.  Your answer should contain a brief
+        description of your method followed by rough code.
+
+    *Hint*: Use the `{`"n"`}` regex quantifier. "15-points"
+
+
+  # A grading application needs to display the maximum grade obtained
+    by a set of students for a particular assignment. The application
+    can fetch the numeric grade obtained by a specific student
+    `studentId` for an assignment `assignId` by making a call to an
+    external service using an `async` function `fetchGrade(assignId,
+    studentId)`.
+
+      # Use the `fetchGrade()` function to write a function
+        `maxGrade(assignId, studentIds)` which returns the maximum
+        grade for assignment `assignId` among all the students
+        identified by the IDs in the non-empty array `studentIds`.
+
+    	Your solution should be set up to maximize performance. "10-points"
+
+      # Critique the problem specification, assuming that the external
+        service is under control of the implementer. "5-points"
+
+  # Write a JavaScript function .~binaryIntegersSum(text)~ which
+    returns the sum of all the words in `string text` which are binary
+    number literals. A binary number literal starts with a `0b` or
+    `0B` prefix, followed by one-or-more bits `0` or `1`.
+
+    A word is defined to be a maximal sequence of `\w` word characters.
+
+    Examples:
+
+    ~~~~~
+    > binaryIntegersSum('The sum of 0b11 and 0B100 is 0b0111.')
+    14
+    > binaryIntegersSum('0b10 boys, 0B1 girl and 0B111 women')
+    10
+    > binaryIntegersSum('0b10boys, 0B1girl and 111 women')
+    0
+    > binaryIntegersSum('   ')
+    0
+    > binaryIntegersSum('')
+    0
+    ~~~~~
+
+    Your code is not allowed to make any use of mutation, iteration or
+    recursion; i.e. your code is subject to the same restrictions as
+    the programming exercises in Homework 1.
+
+    *Using mutation of any kind will result in a penalty of 10 points.*
+
+    *Hint*: If `str` is a string representing a binary number literal, then
+    `Number(n)` returns the numeric value of the binary literal. For
+    example, `Number('0b0101') == 5`. "15-points"
+
+
+  # Given the following *script*:
+
+    ~~~~~
+    a = 25;
+    b = 29;
+
+    const object1 = {
+      a: 10,
+      b: 41,
+      func1() { return this?.a; },
+      func2() { 'use strict'; return this?.b; },
+    };
+
+    const object2 = {
+      a: 75,
+      b: 3,
+      func3() { return this?.a; },
+      func4() { 'use strict'; return this?.b; },
+    };
+
+    const globFunc1 = object1.func1;
+    const globFunc2 = object1.func2;
+    const globFunc3 = object2.func4;
+    const globFunc4 = globFunc2.bind(object2);
+    ~~~~~
+
+    Explain precisely why
+
+      # .~globFunc2()~ evaluates to .~undefined~.
+
+      # .~object2.func3()~ evaluates to .~75~.
+
+      # .~globFunc1()~ evaluates to .~25~.
+
+      # .~globFunc3.call(object1)~ evaluates to .~41~.
+
+      # .~globFunc4.apply(object1)~ evaluates to .~3~. "25-points"
+
+
+
+  # *Discuss* the validity of the following statements. 
+
+      # It is possible to dynamically import a module whose name is not
+        known until runtime by using a statement like
+
+    	~~~~~
+    	import module from MODULE;
+    	~~~~~
+
+    	where .~MODULE~ is a variable containing the name of the module to
+    	be imported.
+
+      # The regex `aaa*` matches 2-or-more `a`'s.
+
+      # If a variable `v` is *nullish*, then `!v` is .~true~.
+
+      # It is possible to define two top-level JavaScript functions
+        having the same name but different number of arguments as
+        JavaScript uses overloading on the number of function
+        parameters to decide on the function to be called.
+
+      # All JavaScript array literals specifying an array of
+        integers are also JSON array literals.
+
+    You will loose 3 points for each part without an explanation.
+    "20-points"
+

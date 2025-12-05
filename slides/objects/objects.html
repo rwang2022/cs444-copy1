@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Objects</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Objects</h1><section data-level="h2"><h2>Overview</h2><ul><li><p>Review of object basics.
+</p></li><li><p>Prototypes and inheritance.
+</p></li><li><p>Use of <code>class</code> syntax.
+</p></li><li><p>Property meta-information.
+</p></li><li><p>Monkey patching.
+</p></li></ul></section><section data-level="h2"><h2>Review of Object Basics</h2><p>An object is merely a named collection of name-value pairs (which include
+functions).  Values are referred to as object <strong>properties</strong>.
+</p><pre class="hljs language-javascript">> x = { a: 9 }  //Object literal notation
+{ a: 9 }
+> x.a
+9
+> delete x.a
+true   
+> x
+{}
+> delete x.a   //false returned only for non-config
+true           //property in non-strict mode
+>
+</pre></section><section data-level="h2"><h2>Object Basics Continued</h2><pre class="hljs language-javascript">> x = { a: 9,   //anon function is value for f
+        f: function(a, b) { return a + b; },
+	g(a, b) { return a*b; }, //sugared syntax
+	neg: a => -a,
+      }
+> x.g(3, 4)
+12
+> x.neg(2)
+-2
+> x = 'a'
+'a'
+> { [x]: 42 }  //dynamic property name.
+{ a: 42 }
+> { x }  //prop named 'x' with value x
+{ x: 'a' }
+>
+</pre></section><section data-level="h2"><h2>Motivating Example for Prototypes: Complex Numbers</h2><pre class="hljs language-js">const c1 = {
+  x: 1,
+  y: 1,
+  toString: function() {
+    return `${this.x} + ${this.y}i`
+  },
+  magnitude: function() {
+    return Math.sqrt(this.x*this.x + this.y*this.y);
+  }
+}
+
+</pre></section><section data-level="h2"><h2>Motivating Example for Prototypes: Complex Numbers Continued</h2><pre class="hljs language-js">const c2 = {
+  x: 3,
+  y: 4,
+  toString: function() {
+    return `${this.x} + ${this.y}i`
+  },
+  magnitude: function() {
+    return Math.sqrt(this.x*this.x + this.y*this.y);
+  }
+}
+
+console.log(`${c1.toString()}: ${c1.magnitude()}`);
+console.log(`${c2.toString()}: ${c2.magnitude()}`);
+</pre></section><section data-level="h2"><h2>Motivating Example for Prototypes: Complex Numbers Continued</h2><pre>$ nodejs ./complex1.js
+1 + 1i: 1.4142135623730951
+3 + 4i: 5
+</pre><p>Note that each complex number has its own copy of the <code>toString()</code>
+and <code>magnitude()</code> functions.
+</p></section><section data-level="h2"><h2>Using a Prototype Object to Hold Common Functions</h2><pre class="hljs language-js">complexFns = {
+  toString: function() {
+    return `${this.x} + ${this.y}i`
+  },
+  magnitude: function() {
+    return Math.sqrt(this.x*this.x + this.y*this.y);
+  }
+}
+
+</pre></section><section data-level="h2"><h2>Using a Prototype Object to Hold Common Functions: Continued</h2><pre class="hljs language-js">//use complexFns as prototype for c1
+const c1 = Object.create(complexFns);  
+c1.x = 1; c1.y = 1;
+
+//use complexFns as prototype for c2
+const c2 = Object.create(complexFns);
+c2.x = 3; c2.y = 4;
+
+console.log(`${c1.toString()}: ${c1.magnitude()}`);
+console.log(`${c2.toString()}: ${c2.magnitude()}`);
+</pre><p><img src="figs/proto-inherit.png" width="700">
+</p></section><section data-level="h2"><h2>Prototype Chains</h2><ul><li><p>Each object has an internal <code>[[Prototype]]</code> property.
+</p></li><li><p>When looking up a property, the property is first looked
+    for in the object; if not found then it is looked for
+    in the object's prototype; if not found there, it is
+    looked for in the object's prototype's prototype.
+    The lookup continues up the prototype chain until
+    the property is found or the prototype is <code>null</code>.
+</p></li><li><p>Note that the prototype chain is only used for property
+    lookup.  When a property is assigned to, the assignment
+    is made directly in the object; the prototype is
+    not used at all.
+</p></li><li><p>Prototype can be accessed using <code>Object.getPrototypeOf()</code>
+    or <code>__proto__</code> property (supported by most browsers,
+    being officially blessed by standards, but is
+     <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/proto">no longer recommended</a>).
+</p></li></ul></section><section data-level="h2"><h2>Object Methods</h2><p>The <code>Object</code> class has many useful
+
+<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object">methods.</a>  Some particularly useful ones:
+</p><dl><dt>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/create">Object.create(proto)</a></dt><dd><p>    Returns new object with prototype <code>proto</code>.
+</p></dd><dt>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign">Object.assign(target,...sources)</a> </dt><dd><p>    Assign <code>source</code> properties to <code>target</code>, with later source properties
+    overwriting earlier ones.  Returns <code>target</code>.
+</p></dd><dt>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames">Object.getOwnPropertyNames(obj)</a></dt><dd><p>    All non-inherited property names.
+</p></dd><dt>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys">Object.keys(),</a>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/values">Object.values(),</a>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries">Object.entries(),</a>  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries">Object.fromEntries()</a></dt><dd><p>    Enumerable keys, values and key-value pairs.
+</p></dd></dl></section><section data-level="h2"><h2>Constructors</h2><ul><li><p>Every function has a <code>prototype</code> property.  The <code>Function</code> constructor
+    initializes it to something which looks like <code>{ constructor: this }</code>.
+</p></li><li><p>Any function which is invoked preceeded by the <code>new</code> prefix
+    operator is being used as a constructor.
+</p></li><li><p>Within the body of a function invoked as a constructor, <code>this</code>
+    refers to a newly created object instance with <code>[[prototype]]</code>
+    internal property set to the <code>prototype</code> property of the function.
+</p></li><li><p>Hence the <code>prototype</code> property of the function provides access to
+    the prototype for the object instance; specifically, assigning to
+    a property of the function <code>prototype</code> is equivalent to assigning
+    to the object prototype.
+</p></li><li><p><strong>By convention</strong>, constructor names start with an uppercase letter.
+</p></li></ul></section><section data-level="h2"><h2>Constructor Example</h2><pre class="hljs language-js">function Complex(x, y) {
+  this.x = x;
+  this.y = y;
+}
+
+Complex.prototype.toString = function() {
+  return `${this.x} + ${this.y}i`
+};
+Complex.prototype.magnitude = function() {
+  return Math.sqrt(this.x*this.x + this.y*this.y);
+};
+
+const c1 = new Complex(1, 1);
+const c2 = new Complex(3, 4);
+
+console.log(`${c1.toString()}: ${c1.magnitude()}`);
+console.log(`${c2.toString()}: ${c2.magnitude()}`);
+
+
+
+</pre></section><section data-level="h2"><h2>Constructor Return Value</h2><ul><li><p>Normally a constructor function does <strong>not</strong> explicitly return a value.
+    In that case, the return value is set to a reference to the newly
+    created object.
+</p></li><li><p>However, if the return value is explicitly set to an object (not a
+    primitive), then that object is return'd from the constructor.
+</p></li><li><p>Makes it possible to have constructor hide instance variables
+    using closure.  
+</p></li><li><p>Makes it possible to have a constructor share instances by not
+    returning the newly created instance.
+</p></li></ul></section><section data-level="h2"><h2>Sharing Instances</h2><p>Can use constructor return value to cache object instances to avoid
+creating a new instance unnecessarily.
+</p><pre class="hljs language-javascript">const cache = { };
+
+//... is pseudo-code, not rest
+function SomeInstance(id, ...) { 
+  if (cache[id]) return cache[id];
+  //construct new instance as usual
+  ...
+  cache[id] = this;
+}
+</pre></section><section data-level="h2"><h2>Classical Inheritance</h2><ul><li><p>We could implement classical inheritance using a pattern like
+    <code>Child.prototype = Object.create(Parent.prototype)</code>.  Hence
+    <code>Child</code> will inherit properties from <code>Parent</code>.
+</p></li><li><p>Older code may use a pattern like <code>Child.prototype = new
+    Parent()</code>.  Problems include the fact that the <code>Parent</code>
+    constructor is run (which may have undesirable side-effects)
+    and how do we handle arguments to the <code>Parent</code> constructor
+    if it expects arguments.
+</p></li><li><p>Note that we create a new object for Child's prototype rather than
+    simply <code>Parent</code> as we do not want assignments to <code>Child.prototype</code>
+    to affect <code>Parent</code>.
+</p></li><li><p>Since the constructor is stored in an object's prototype,
+    in both cases we need to fix up the constructor:
+    <code>Child.prototype.constructor = Child</code>.
+</p></li><li><p>Problematic in that we need to apply this pattern.  Could wrap
+    within a function <code>inherit()</code>, but still messy (see Crockford).
+</p></li><li><p>Also, classical inheritance is generally problematic.
+</p></li></ul></section><section data-level="h2"><h2>JavaScript Classes</h2><ul><li><p>Added in es6 to make programmers coming in from other languages
+    more comfortable.
+</p></li><li><p>Create a new class using a class declaration.
+</p></li><li><p>Create a new class using a class expression.
+</p></li><li><p>Inheritance using <code>extends</code>.
+</p></li><li><p>Static methods.
+</p></li><li><p>Can extend builtin classes.
+</p></li><li><p>Private instance and static fields and methods (since ES2022).
+</p></li><li><p>Static initialization blocks (since ES2022).
+</p></li><li><p>Very thin layer around prototype-based inheritance.
+    See  <a href="https://medium.com/@PitaJ/javascript-inheritance-patterns-179d8f6c143c">this</a> for tradeoffs.
+</p></li></ul></section><section data-level="h2"><h2>Shapes Example</h2><pre class="hljs language-js">class Shape {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+  }
+
+  //preferred over other alternative
+  static distance(s1, s2) {
+    const xDiff = s1.x - s2.x;
+    const yDiff = s1.y - s2.y;
+    return Math.sqrt(xDiff*xDiff + yDiff*yDiff);
+  }
+}
+
+</pre></section><section data-level="h2"><h2>Shapes Example Continued</h2><pre class="hljs language-js">class Rect extends Shape {
+  constructor(x, y, w, h) {
+    super(x, y);
+    this.width = w; this.height = h;
+  }
+  area() { return this.width*this.height; }
+}
+
+class Circle extends Shape {
+  constructor(x, y, r) {
+    super(x, y);
+    this.radius = r;
+  }
+  area() { return Math.PI*this.radius*this.radius; }
+}
+
+</pre></section><section data-level="h2"><h2>Shapes Example Driver and Log</h2><pre class="hljs language-js">const shapes = [
+  new Rect(3, 4, 5, 6),
+  new Circle(0, 0, 1),
+];
+
+shapes.forEach((s) => console.log(s.x, s.y, s.area()));
+
+console.log(Shape.distance(shapes[0], shapes[1]));
+
+</pre><pre>$ ./shapes.js 
+3 4 30
+0 0 3.141592653589793
+5
+$
+</pre></section><section data-level="h2"><h2>Property Attributes</h2><pre class="hljs language-javascript">> a = { x: 22 }
+{ x: 22 }
+> Object.getOwnPropertyDescriptors(a)
+{ x: 
+   { value: 22,
+     writable: true,
+     enumerable: true,         //loop for...in
+     configurable: true } }    //change descr; delete
+> Object.defineProperty(a, 'y', {})
+{ x: 22 }
+</pre></section><section data-level="h2"><h2>Property Attributes Continued</h2><pre class="hljs language-javascript">> Object.getOwnPropertyDescriptors(a)
+{ x: 
+   { value: 22,
+     writable: true,
+     enumerable: true,
+     configurable: true },
+  y: 
+   { value: undefined,
+     writable: false,
+     enumerable: false,
+     configurable: false } }
+</pre></section><section data-level="h2"><h2>Property Attributes Continued</h2><pre class="hljs language-javascript">> delete(a['x'])
+true
+> Object.getOwnPropertyDescriptors(a)
+{ y: 
+   { value: undefined,
+     writable: false,
+     enumerable: false,
+     configurable: false } }
+> delete(a['y'])
+false
+> Object.getOwnPropertyDescriptors(a)
+{ y: 
+   { value: undefined,
+     writable: false,
+     enumerable: false,
+     configurable: false } }
+>
+</pre></section><section data-level="h2"><h2>Property Getter</h2><pre class="hljs language-javascript">> obj = { get len() { return this.value.length; } }
+{ len: [Getter] }
+> obj.value = [1, 2]
+[ 1, 2 ]
+> obj.len
+2
+> obj.value = [1, 2, 3]
+[ 1, 2, 3 ]
+> obj.len
+3
+</pre></section><section data-level="h2"><h2>Property Setter</h2><p>Use property <code>x</code> as proxy for property <code>_x</code> while counting # of
+changes to property <code>x</code>.
+</p><pre class="hljs language-javascript">> obj = {
+  nChanges: 0, 
+  get x() { return this._x; },
+  set x(v) {
+     if (v !== this._x) this.nChanges++; 
+     this._x = v;
+  }
+}
+</pre></section><section data-level="h2"><h2>Property Setter Continued</h2><pre class="hljs language-javascript">> obj.x
+undefined
+> obj.x = 22
+22
+> obj.nChanges
+1
+> obj.x = 42
+42
+> obj.nChanges
+2
+> obj.x = 42
+42
+> obj.nChanges
+2
+> 
+</pre></section><section data-level="h2"><h2>Field Definitions and Private Fields/Methods</h2><p><code>#</code> prefixed names are private in JS.  Added in ES2022:
+</p><pre class="hljs language-javascript">> class C {
+    publicField = 22;
+    #privateField = 33;
+    static staticField;
+    static #privateStatic = 55;
+    #privateMethod() { return this.#privateField; }
+    get someField() { return this.#privateMethod(); }
+    static {
+      console.log('static initialization block');
+      C.staticField = 44;
+    }
+}
+static initialization block
+undefined
+</pre></section><section data-level="h2"><h2>Field Definitions and Private Fields/Methods: Continued</h2><pre class="hljs language-javascript">> c = new C()
+C { publicField: 22 }
+> c.someField
+33
+> c.staticField
+undefined
+> C.staticField
+44
+> C.#privateStatic;
+C.#privateStatic;
+ ^
+Uncaught:
+SyntaxError: Private field '#privateStatic'
+must be declared in an enclosing class
+>
+</pre><p>TypeScript has allowed <code>private</code> keyword in class declarations for
+many years.
+</p></section><section data-level="h2"><h2>Class Constants</h2><ul><li><p>Cannot define <code>const</code> within a <code>class</code>; following results in
+    a syntax error:
+</p><pre class="hljs language-javascript">    class C {
+      static const constant = 42;
+    }
+</pre></li><li><p>Use following pattern:
+</p><pre class="hljs language-js">class C {
+  static #C = 42;
+  static get constant() { return C.#C; }
+}
+
+console.log(C.constant);
+</pre></li></ul></section><section data-level="h2"><h2>Object Equality Examples</h2><p>For both <code>==</code> and <code>===</code>, objects are equal only if they have the same
+reference.
+</p><pre class="hljs language-javascript">> {} == {}
+false
+> {} === {}        
+false
+> x = {}
+{}
+> y = x
+{}
+> x == y
+true
+> x === y
+true
+> 
+</pre></section><section data-level="h2"><h2>Review Arrays</h2><p>Arrays are like objects except:
+</p><ul><li><p>It has an auto-maintained <code>length</code> property (always set to 1 greater
+    than the largest array index).
+</p></li><li><p>Arrays have their prototype set to <code>Array.prototype</code> (  <code>Array.prototype</code>
+    has its prototype set to <code>Object.prototype</code>, hence arrays inherit
+    object methods).
+</p></li></ul></section><section data-level="h2"><h2>Enumerating Object Properties using for-in</h2><p><code>for (let v in object) { ... }</code>
+</p><ul><li><p>Sets v to successive <strong>enumerable</strong> properties in object <strong>including
+    inherited properties</strong>.
+</p></li><li><p>No guarantee on ordering of properties; specifically, no guarantee
+    that it will go over array indexes in order.  Better to use plain
+    <code>for</code> or <code>for-of</code>.
+</p></li><li><p>Will loop over enumerable properties defined within the object
+    as well as those inherited through the prototype chain.
+</p></li><li><p>If we want to iterate only over local properties, use
+    <code>getOwnPropertyNames()</code> or <code>hasOwnProperty()</code> to filter.
+</p></li></ul></section><section data-level="h2"><h2>Enumerating Example</h2><pre class="hljs language-javascript">> a = { x: 1 }
+{ x: 1 }
+> b = Object.create(a) //a is b's prototype
+{}
+> b.y = 2
+2
+> for (let k in b) { console.log(k); }
+y
+x
+undefined
+> for (let k in b) {
+    if (b.hasOwnProperty(k)) console.log(k);
+   }
+y
+undefined
+</pre></section><section data-level="h2"><h2>Enumerating Example Continued</h2><pre class="hljs language-javascript">> names = Object.getOwnPropertyNames(b)
+[ 'y' ]
+> for (let k in names) { console.log(k); }
+0
+undefined
+for (k of names) { console.log(k); }
+y
+undefined
+>
+</pre></section><section data-level="h2"><h2>Another Enumerating Example</h2><pre class="hljs language-javascript">> x = {a : 1, b: 2 }
+{ a: 1, b: 2 }
+> Object.defineProperty(x, 'c',
+                        { value: 3}) //not enumerable
+{ a: 1, b: 2 }
+> x.c
+3
+> for (let k in x) { console.log(k); }
+a
+b
+undefined
+> x.c
+3
+>
+</pre></section><section data-level="h2"><h2>Monkey Patching to Add a New Function</h2><p>Built-in types can be changed at runtime: <strong>monkey-patching</strong>.
+</p><pre class="hljs language-javascript">> '  abcd  '.trim()
+'abcd'
+> '  abcd  '.ltrim()  //trim only on left
+TypeError: &quot;  abcd  &quot;.ltrim is not a function
+> String.prototype.ltrim =
+    String.prototype.ltrim || //do not change
+    function() { return this.replace(/^\s+/, ''); }
+[Function]
+> '  abcd  '.ltrim()
+'abcd  '
+>
+</pre></section><section data-level="h2"><h2>Monkey Patching to Modify an Existing Function</h2><pre class="hljs language-javascript">> const oldFn = String.prototype.replace
+undefined
+> String.prototype.replace = function(a1, a2) {
+    const v = oldFn.call(this, a1, a2);
+    console.log(`${this}.replace(${a1}, ${a2})=>${v}`);
+    return v;
+   }
+[Function]
+> ' aabcaca'.replace(/aa+/, 'x')
+ aabcaca.replace(/aa+/, x)=> xbcaca
+' xbcaca'
+> ' aabcaca'.replace(/a/g, (x, i) => String(i))
+ aabcaca.replace(/a/g, (x, i) => String(i))=> 12bc5c7
+' 12bc5c7'
+> 
+</pre></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

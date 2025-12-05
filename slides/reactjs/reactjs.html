@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>React</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-slides>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>React</h1><section data-level="h2"><h2>Overview</h2><ul><li><p>Front-end tool to render interactive web user interfaces.
+</p></li><li><p>Declarative immutable views.
+</p></li><li><p>Component-based: embed HTML-like markup within JavaScript using
+    JSX XML-like syntax (violates separation of concerns).
+</p></li><li><p>From Facebook.
+</p></li><li><p>Note that updated docs on are on  <a href="https://react.dev">react.dev.</a>
+    Watch out for 
+    <a href="https://legacy.reactjs.org/docs/getting-started.html">legacy docs</a>.
+</p></li></ul></section><section data-level="h2"><h2>React Hello World</h2><p> <a href="code/hello.html">Hello World</a> react app.
+Code in  <a href="code/hello.html?lang=html">hello.html.</a>
+</p><ul><li><p><code>&lt;h1>Hello, world!&lt;/h1></code> is an example of JSX embedded within
+    JavaScript.
+</p></li><li><p><code>text/babel</code> mime-type used to specify use of Babel, which
+    allows supporting newer JavaScript features in browsers
+    using syntax transformers.  Used for translating embedded JSX.
+</p></li></ul></section><section data-level="h2"><h2>Building JavaScript for the Browser</h2><ul><li><p>Example uses a self-contained HTML file which translates at runtime.
+    <strong>Not recommended for production</strong>.
+</p></li><li><p>Modern JavaScript development for the browser typically uses
+    a <strong>build</strong> step on the server to build the artifacts deployed
+    in the browser.
+</p><dl><dt>Package Manager</dt><dd><p>       Examples are  <a href="https://www.npmjs.com/">npm</a> or
+        <a href="https://yarnpkg.com/en/">yarn</a> (yarn is from Facebook; better
+       reproducibility and performance than npm).
+</p></dd><dt>Bundler</dt><dd><p>       Allows writing modular code with module inclusion directives
+       like <code>require</code>.  Bundle everything together to minimize
+       HTTP requests.  Examples:  <a href="https://webpack.js.org/">webpack,</a>
+       <a href="http://browserify.org/">browserify</a> and 
+       <a href="https://parceljs.org/">parceljs.</a>
+</p></dd><dt>Compiler</dt><dd><p>       Allows writing code in more modern (or alternate) dialects
+       of JavaScript and have it compiled to dialect supported
+       by browser.  Examples: <a href="https://babeljs.io/">babel,</a>
+        <a href="https://www.typescriptlang.org/">typescript</a> (from MS, used
+       in angular),  <a href="https://www.dartlang.org/">dart</a> (from Google, in ng2),
+        <a href="https://elm-lang.org/">Elm.</a>
+</p></dd></dl></li></ul></section><section data-level="h2"><h2>JSX</h2><pre>const element = &lt;h1>hello world&lt;/h1>;
+</pre><ul><li><p><code>&lt;h1>...&lt;/h1></code> represents JSX, an extension to JavaScript syntax.
+    It is not a JavaScript string; it is not HTML.
+</p></li><li><p>JSX is syntactically a JavaScript <strong>expression</strong>.
+</p></li><li><p>A single JSX expression can be written over multiple lines; recommend
+    wrapping in parentheses to avoid automatic semicolon insertion pitfalls.
+</p></li><li><p>Can embed JavaScript within braces inside JSX: <code class="hljs language-javascript">const msg =
+    &lt;h2>hello {user.firstName}&lt;/h2></code>.
+</p></li><li><p>JSX elements can have <code>props</code> properties (look similar to HTML
+    attributes, but can also have non-string-values like <code>Object</code>
+    or <code>Function</code>):
+</p><pre class="hljs language-javascript">    const msg = &lt;h2>hello {user.firstName}
+                  &lt;img src={user.avatarUrl}/>
+		&lt;/h2>
+</pre></li></ul></section><section data-level="h2"><h2>Components</h2><p> <a href="code/welcome.html">Welcome.</a>
+Code in  <a href="code/welcome.html?lang=html">welcome.html.</a>
+</p><ul><li><p>Can define JSX components using a JavaScript function which
+    takes a single argument <code>props</code> object representing the properties
+    the component is called with.
+</p></li><li><p>Properties are <strong>immutable</strong> during the lifetime of a component.
+</p></li><li><p>User-defined component names must start with upper-case character.
+</p></li><li><p>We are rendering a <strong>list</strong> of JSX elements.
+</p></li><li><p>Each JSX element in a list must have a <code>key</code> attribute which
+    makes it easy for react to identify it.
+</p></li></ul></section><section data-level="h2"><h2>Clashes between HTML and JavaScript Identifiers</h2><p>Since React JSX attempts to look like HTML, but is actually merely
+syntactic sugar for JavaScript code, it is necessary to replace
+HTML identifiers which are identical to JavaScript reserved words:
+</p><ul><li><p>Instead of the HTML <code>class</code> attribute, use the JSX/DOM
+    
+    <a href="https://react.dev/reference/react-dom/components/common#applying-css-styles">className</a> prop.
+</p></li><li><p>Instead of the HTML <code>for</code> attribute, use the JSX/DOM
+    
+    <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/htmlFor">htmlFor</a> prop.
+</p></li></ul><p>See  <a href="https://react.dev/reference/react-dom/components/common#common-props">Props</a> for more information about the props available for built-in components 
+</p></section><section data-level="h2"><h2>Static Course Schedule Example</h2><p> <a href="code/course-schedule/schedule1.html">Static Course Schedule Display</a>
+Code in  <a href="code/course-schedule/schedule1.html?lang=html">schedule1.html.</a>
+</p><ul><li><p>Top-level <code>&lt;App schedule></code> component which renders a <code>&lt;Schedule
+    schedule></code> component.
+</p></li><li><p><code>&lt;Schedule schedule></code> component renders a table with a heading and
+    rows of <code>&lt;CourseSchedule></code> components.
+</p></li><li><p>A <code>&lt;CourseSchedule schedule></code> renders a single course schedule
+    row.
+</p></li></ul></section><section data-level="h2"><h2>Static Schedule Form Example</h2><p> <a href="code/course-schedule/schedule2.html">Static Course Schedule + Form</a>.
+Code in  <a href="code/course-schedule/schedule2.html?lang=html">schedule2.html.</a>
+</p><ul><li><p>Top-level <code>&lt;App schedule></code> component now renders a <code>&lt;SearchableSchedule
+    schedule></code> component instead.
+</p></li><li><p><code>&lt;SearchableSchedule schedule></code> component renders a <code>&lt;SearchForm></code>
+    component followed by a <code>&lt;Schedule></code> component.
+</p></li><li><p><code>&lt;SearchForm schedule></code> component renders a select control for selecting
+    a <code>dept</code> department and an input control to allow filtering by
+    <code>descr</code> course description.  The select control is pre-populated
+    with <code>All</code> plus all unique <code>dept</code> in <code>schedule</code>.
+</p></li><li><p><code>&lt;Schedule schedule></code> component is as in previous slide.
+</p></li></ul></section><section data-level="h2"><h2>Course Schedule Filtering Example</h2><p> <a href="code/course-schedule/schedule3.html">Static Filtered Schedule</a>
+Code in  <a href="code/course-schedule/schedule3.html?lang=html">schedule3.html.</a>
+</p><ul><li><p>No change in example rendering, but <code>&lt;Schedule schedule dept
+    descr></code> code now allows filtering schedules based on added <code>dept</code>
+    and <code>descr</code> <code>props</code>.
+</p></li></ul></section><section data-level="h2"><h2>Form Values Example</h2><p> <a href="code/course-schedule/schedule4.html">Schedule with Form Values Initialized</a>.
+Code in  <a href="code/course-schedule/schedule4.html?lang=html">schedule4.html.</a>
+</p><ul><li><p>Added <code>value</code> prop to <code>&lt;select></code> and <code>&lt;input></code> widgets.
+</p></li><li><p>Cannot change <code>&lt;input></code> widget.
+</p></li><li><p>Note warning from react in console.
+</p></li></ul></section><section data-level="h2"><h2> <span id="course-schedule">Dynamic</span> Course Schedule Example</h2><p> <a href="code/course-schedule/schedule5.html">Fully Working Dynamic Schedule</a>.
+Code in  <a href="code/course-schedule/schedule5.html?lang=html">schedule5.html.</a>
+</p><ul><li><p>Added <code>dept</code> and <code>descr</code> state to <code>&lt;SearchableSchedule></code>
+    component.
+</p></li><li><p>Pass value of <code>dept</code> and <code>descr</code> as props to both
+    <code>&lt;SearchForm></code> and <code>&lt;Schedule></code> components.
+</p></li><li><p>Pass state change handlers <code>deptChange</code> and <code>descChange</code>
+    down to <code>&lt;SearchForm></code> component.
+</p></li><li><p>The <code>&lt;SearchForm></code> component renders both the
+    <code>&lt;select></code> and <code>&lt;input></code> widgets with a <code>onChange</code>
+    handler which calls the change handler props with
+    the target value.
+</p></li></ul></section><section data-level="h2"><h2>React Components</h2><ul><li><p>A react component is not the same as a DOM element; the
+    react component <strong>wraps</strong> the DOM element.
+</p></li><li><p>A react event is not the same as a DOM event; the
+    react event <strong>wraps</strong> the DOM event.
+</p></li><li><p>With the react hooks API, <strong>all</strong> react components can be
+    implemented using functions.
+</p><p>    <strong>Note</strong>: before hooks were added to the react API, stateful react
+    components were implemented using JS classes, but such code is now
+    regarded as legacy and will not be covered in this course.
+</p></li><li><p>The function for a component is called each time the component
+    is rendered.
+</p></li><li><p>A component is rendered when first mounted in the DOM and re-rendered
+    when any of its props or state constituents change.
+</p></li><li><p>The function implementing a component is simply a function with a
+    Pascal-cased (AKA upper-camel-cased) name which takes a single
+    props parameter and returns a rendering (usually JSX, but can also
+    be a string or array of JSX) of the component.
+</p></li></ul></section><section data-level="h2"><h2>React Hooks</h2><ul><li><p>The function implementing a component can access and update the
+    state of a stateful component using the <code>useState()</code> hook.
+</p></li><li><p>The function can respond to side-effects using the
+    <code>useEffect()</code> hook.
+</p></li><li><p>Other hooks include <code>useContext()</code>, <code>useReducer()</code>,
+    <code>useCallback()</code>, <code>useMemo()</code> and <code>useRef()</code>.
+</p></li><li><p>It is also possible to have user-defined hooks.
+</p></li></ul></section><section data-level="h2"><h2>The useState() Hook</h2><ul><li><p>The  <a href="https://react.dev/reference/react/useState">hook</a> is called
+    with either an initial state value <code>initValue</code> or a function
+    <code>initFn</code> which should return the initial state value when called.
+</p><pre class="hljs language-javascript">    useState(initValue)
+    useState(initFn)
+</pre></li><li><p>Returns a pair <code>[value, setValue]</code> where <code>value</code>
+    is the current value of the state constituent and
+    <code>setValue()</code> is a function for updating the constituent.
+</p></li><li><p>The initial value <code>initValue</code> is used for initializing the state
+    before the first render of the component; it is ignored for
+    subsequent renders.  Hence if <code>initValue</code> is expensive to
+    compute, the computation can be done lazily by using
+    the <code>useState(initFn)</code> form; <code>initFn()</code> will be called only
+    before the first render.
+</p></li><li><p>The state can be updated using the second element <code>setValue()</code>
+    of the return value.
+</p></li><li><p>Updating the state will re-render the component; without care,
+    this could result in an infinite loop.
+</p></li></ul></section><section data-level="h2"><h2>A Counter</h2><p> <a href="code/counter.html">Counter.</a>
+Code in  <a href="code/counter.html?lang=html">counter.html.</a>
+</p><ul><li><p>Initial render will set <code>count</code> to 0.
+</p></li><li><p>Clicking on <code>+</code> or <code>-</code> button will <code>setCount(count + 1)</code> or
+    <code>setCount(count - 1)</code>.
+</p></li><li><p>The <code>setCount()</code> call results in the component's state changing.
+</p></li><li><p>The state change results in a re-render.
+</p></li><li><p>In the re-render, the <code>useState()</code> call returns the current
+    value of <code>count</code>.
+</p></li></ul></section><section data-level="h2"><h2>An Async Counter</h2><p>Update counter after a delay in 
+<a href="code/bad-async-counter.html">Bad Async Counter</a>.
+Code in  <a href="code/bad-async-counter.html?lang=html">bad-async-counter.html.</a>
+</p><ul><li><p>Each render gets its own copy of event handlers.
+</p></li><li><p>Each event handler captures its current environment in a closure.
+</p></li><li><p>Closure captures environment when function is <strong>defined</strong>, not
+    when it is <strong>executed</strong>.
+</p></li><li><p>Counter is not updated until the timeout expires.
+</p></li><li><p>But <code>update()</code> handler captures <code>count</code> value at time the
+    counter was last rendered; i.e. the <code>update()</code> handler is
+    a <strong>stale closure</strong>.
+</p></li><li><p>Result is a sequence of multiple clicks between timeouts reduced
+    to a single click.
+</p></li><li><p>Fix by using a functional argument to <code>setCount()</code> in
+     <a href="code/fixed-async-counter.html">Fixed Async Counter</a>
+    (code:  <a href="code/fixed-async-counter.html?lang=html">fixed-async-counter.html</a><code></code>).
+    Function argument is current value of <code>count</code> within state.
+</p></li></ul></section><section data-level="h2"><h2>Another Stale Closure Example</h2><p>Display alert containing counter value after a delay in
+ <a href="code/alert-counter.html">Alert Counter</a>.
+Code in  <a href="code/alert-counter.html?lang=html">alert-counter.html.</a>
+</p><ul><li><p>Because <code>doAlert()</code> captures its environment at the time
+    it is defined, the <code>alert()</code> shows the <code>count</code> at the time
+    when the <code>Show Delayed Alert</code> button is clicked, not the
+    value at the time the <code>alert()</code> is displayed.
+</p></li><li><p>Problem occurs because the <code>doAlert()</code> is using a
+    
+    <a href="https://dmitripavlutin.com/react-hooks-stale-closures/">stale closure</a>.
+</p></li></ul></section><section data-level="h2"><h2>Multiple Select and Add/Remove Components</h2><p> <a href="code/multi-cities.html">Multiple Select and Add/Remove</a>;
+<a href="code/multi-cities.html?lang=html">multi-cities.html.</a>
+</p></section><section data-level="h2"><h2>State vs Props</h2><ul><li><p>Component props are like immutable function arguments.
+</p></li><li><p>Component state is like the component's memory.  It keeps
+    track of the dynamic state of the component.
+</p></li><li><p>Keep a logical state constituent in only one place, usually
+    in a common parent of all components which set/use it.
+</p></li><li><p>If state can be derived from props, then it is not state.
+    (if the computation is expensive, then it can be cached
+    using the 
+    <a href="https://react.dev/reference/react/useMemo">useMemo()</a> hook).
+</p></li><li><p>If a value can be derived from a combination of state
+    and props, then it is not state.
+</p></li></ul></section><section data-level="h2"><h2> <span id="pie-chart">Pie</span> Chart Form Demo</h2><p> <a href="code/pie-chart-form.html">Pie Chart Form Demo</a>;
+<a href="code/pie-chart-form.html?lang=html">pie-chart-form.html.</a>
+</p><ul><li><p>Uses an API from <code>image-charts.com</code> to draw a pie chart
+    with pie slice labels and values input from a dynamic
+    form.
+</p></li><li><p>Illustrates the migration of widget values to parent
+    component via a handler passed down from the parent.
+</p></li></ul></section><section data-level="h2"><h2>The useEffect() Hook</h2><ul><li><p>The  <a href="https://react.dev/reference/react/useEffect">useEffect()</a>
+    hook can be used to run an <code>Effect</code> after a render:
+</p><pre class="hljs language-javascript">    useEffect(fn, depArray)
+</pre></li><li><p>If <code>useEffect()</code> is called without <code>depArray</code>, then react will
+    call function <code>fn()</code> after every render.
+</p></li><li><p>If <code>depArray</code> is empty, then <code>fn()</code> is called only after first
+    render (similar to legacy <code>componentDidMount()</code> lifecycle handler
+    for class-based components).
+</p></li><li><p>If <code>depArray</code> is specified as an array of values, then <code>fn()</code> is
+    called only if some value in <code>depArray</code> is different from its
+    value in the previous render.
+</p></li><li><p>If <code>fn()</code> returns a function, then that function is called before
+    each subsequent render and when the component is unmounted.
+    The returned function can specify cleanup.
+</p></li><li><p><code>useEffect()</code> can be used to perform asynchronous tasks like
+    fetching data, setting up a subscription, etc.
+</p></li></ul></section><section data-level="h2"><h2>A Clock</h2><ul><li><p>Use an effect to set an interval timer which updates count
+    state every second.
+</p></li><li><p> <a href="code/broken-clock.html">Broken Clock</a>
+    (code in  <a href="code/broken-clock.html?lang=html">broken-clock.html):</a> new
+    interval timer created for every render!!
+</p></li><li><p> <a href="code/still-broken-clock.html">Still Broken Clock</a> (code in
+     <a href="code/still-broken-clock.html?lang=html">still-broken-clock.html):</a>
+    Use [] dependency array to create interval timer only after first
+    render.  However, stale closure means that <code>count</code> only updates
+    from 0 to 1.
+</p></li><li><p> <a href="code/fixed-clock.html">Fixed Clock</a> (code in
+     <a href="code/fixed-clock.html?lang=html">fixed-clock.html):</a> avoid stale
+    closure problem by using function argument to <code>setCount()</code>.
+</p></li></ul></section><section data-level="h2"><h2>Unmounted Clock</h2><ul><li><p>Remove clock from DOM when button clicked:
+     <a href="code/broken-unmount-clock.html">Broken Unmount Clock</a>
+    (code in 
+    <a href="code/broken-unmount-clock.html?lang=html">broken-unmount-clock.html).</a>
+</p></li><li><p>Interval timer continues to run after clock removed from DOM
+    and attempts to update state.
+</p></li><li><p>Fix in  <a href="code/fixed-unmount-clock.html">Fixed Unmount Clock</a>
+    (code in 
+    <a href="code/fixed-unmount-clock.html?lang=html">fixed-unmount-clock.html)</a> by returning a clean-up handler from
+    <code>useEffect()</code> function.
+</p></li></ul></section><section data-level="h2"><h2>React Principles</h2><ul><li><p>Single source of truth.  Do not maintain state of component
+    in DOM as well as in react.  Typically for <strong>managed components</strong>,
+    DOM state is reflected immediately into react state using
+    a <code>onChange()</code> handler.
+</p></li><li><p>Migrate state to common ancestor component.  Pass down change
+    handlers to component which will change the state.
+</p></li><li><p> <a href="https://react.dev/learn/thinking-in-react#step-3-find-the-minimal-but-complete-representation-of-ui-state">Distinguish between props and state</a>.
+</p></li><li><p>Asynchronous initialization should be done using <code>useEffect()</code>.
+</p></li><li><p>Prefer composition over inheritance; i.e., do not make
+    <code>DangerButton</code> a subclass of <code>Button</code>; instead have it
+    contain a <code>Button</code> component.
+</p></li></ul></section><section data-level="h2"><h2> <span id="rules-of-hooks">Rules</span> of Hooks</h2><p>Only call hooks from the top-level of React function components or
+from the top-level of custom hooks.
+</p><ul><li><p>Do not call hooks from inside loops, conditions or nested
+    functions.
+</p></li><li><p>Do not call from regular JavaScript functions.
+</p></li><li><p>Implementation depends on hooks always being called in the
+    exact <strong>same order</strong>.
+</p></li></ul><p>These rules follow from the fact that React identifies hooks based
+on their <strong>static order</strong> within a function component.
+</p></section><section data-level="h2"><h2>Custom Hooks</h2><ul><li><p>Custom hooks can be used to encapsulate some code.
+</p></li><li><p>Custom hooks must have names starting with <code>use</code>
+    followed by an upper case letter.
+</p></li><li><p>Custom hooks can call other hooks, but must follow the
+     <a href="#rules-of-hooks">Rules of Hooks</a>.    
+</p></li><li><p> <a href="code/multi-cities-custom-hook.html">Multiple Select and Add/Delete</a>
+    components.
+</p></li><li><p> <a href="code/multi-cities-custom-hook.html?lang=html">Code</a> uses a custom
+    hook to factor out the commonality between <code>citiesUpdate()</code> and
+    <code>selUpdate()</code> in  <a href="code/multi-cities.html?lang=html">multi-cities.html.</a>
+</p></li></ul></section><section data-level="h2"><h2>Multiple Select and Add/Delete Components using Effects</h2><p> <a href="code/multi-cities-effects.html">Multiple Select and Add/Remove Components
+using Effects</a>;
+<a href="code/multi-cities-effects.html?lang=html">code</a>
+</p><ul><li><p>Uses effect to resolve earlier bug.
+</p></li><li><p>Uses a custom hook containing an effect to log component lifecycle
+    events.
+</p></li></ul></section><section data-level="h2"><h2>React Context</h2><ul><li><p>A common problem with functional programming is that a function
+    deep in the call tree needs access to a particular piece of data.
+    Consequently, all intermediate functions will need to pass in that
+    data even though they have no interest in that data.
+</p><p>    React has a similar problems with props, referred to as 
+     <a href="https://react.dev/learn/passing-data-deeply-with-context#the-problem-with-passing-props">prop drilling</a>.
+</p></li><li><p>Using react
+    
+    <a href="https://react.dev/learn/passing-data-deeply-with-context">Contexts</a> provide a solution.
+</p></li><li><p>Contexts allow a nested component to access data from an enclosing
+    component without needing to drill the data through intervening
+    components using props.  That is, we can avoid <strong>props drilling</strong>.
+</p></li></ul></section><section data-level="h2"><h2>The Context API</h2><ol><li><p>Create a context using 
+    <a href="https://react.dev/reference/react/createContext">createContext(defaultValue).</a>
+</p><pre class="hljs language-javascript">    const ColorCtx = React.createContext('cyan');
+</pre></li><li><p>Specify the context as the context provider when rendering a
+    subtree.
+</p><pre class="hljs language-javascript">    &lt;ColorCtx.Provider value={color}>
+      ...
+    &lt;/ColorCtx.Provider>
+</pre></li><li><p>Access the context in the consumer component:
+</p><pre class="hljs language-javascript">    const value = React.useContext(ColorCtx);
+    //use value in component
+</pre><p>    The value will be that set by the enclosing context provider (if any).
+    If there is no enclosing context provider, then it will be
+    the <code>defaultValue</code> specified when creating the context.
+</p></li></ol></section><section data-level="h2"><h2>Context Example</h2><ul><li><p>Pass color via context.
+</p></li><li><p> <a href="code/context.html">Context Example</a>; 
+     <a href="code/context.html?lang=html">code.</a>
+</p></li><li><p>Example illustrates the use of React's special
+    
+    <a href="https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children">children</a> prop.
+</p></li></ul></section><section data-level="h2"><h2>Element References</h2><ul><li><p>A <code>Ref</code> is a wrapper object which contains a mutable <code>current</code> field.
+    This can be used to track mutable state across renders.  Unlike
+    component state, changes to the ref state does not cause a re-render.
+</p></li><li><p>A React component is not an HTML element.  It is possible to get a
+    reference to the underlying element using
+     <a href="https://react.dev/reference/react/useRef">useRef().</a>
+</p></li><li><p> <a href="code/canvas.html">Canvas Example</a> with
+    code in  <a href="code/canvas.html?lang=html">canvas.html.</a>
+</p><ol><li><p>Use a <code>Ref</code> variable with initial value <code>init</code> using
+        <code>useRef(init)</code>.
+</p><pre class="hljs language-javascript">	const canvasRef = React.useRef(null);
+</pre></li><li><p>Initialize the <code>Ref</code> variable by referring to it using
+        a <code>ref</code> prop when rendering the component.
+</p><pre class="hljs language-jsx">	//set canvasRef.current to refer to
+	//&lt;canvas> DOM element
+        &lt;canvas ref={canvasRef}...>...&lt;/canvas>
+</pre></li><li><p>Use the <code>.current</code> property to access the actual element:
+</p><pre class="hljs language-javascript">        const ctx =
+	  canvasRef.current.getContext('2d');
+</pre></li></ol></li></ul></section><section data-level="h2"><h2> <span id="clocked-counter">Clocked</span> Counter</h2><p> <a href="code/clocked-counter/">React Hooks Clocked Counter</a>.
+Run using <code>npm install</code> followed by <code>npm start</code>; then
+point browser to <code>http://localhost:2346/entry.html</code>.
+</p><p>Sources:
+</p><ul><li><p>
+    <a href="code/clocked-counter/src/components/app.tsx?lang=ts">app.tsx Application Component</a>,
+</p></li><li><p>
+    <a href="code/clocked-counter/src/components/counter.tsx?lang=ts">counter.tsx Counter Component</a>,
+</p></li><li><p>
+    <a href="code/clocked-counter/src/components/range.tsx?lang=ts">range.tsx Range Component</a>,
+</p></li><li><p>
+    <a href="code/clocked-counter/src/components/clock.tsx?lang=ts">clock.tsx Clock Component</a>,
+</p></li></ul></section><section data-level="h2"><h2>React Elements</h2><p> <a href="https://reactjs.org/blog/2015/12/18/react-components-elements-and-instances.html">Blog entry</a>.
+</p><ul><li><p>An element is a plain object providing an immutable description of
+    &quot;a component instance or DOM node and its desired properties<code></code>&quot;.
+</p></li><li><p><strong>An element is not an instance</strong>. Instances are described by
+    elements.  React takes care of creating, updating and destroying
+    instances.
+</p></li><li><p>JSX is merely 
+    <a href="https://reactjs.org/docs/react-without-jsx.html">syntactic sugar</a> for
+    
+    <a href="https://react.dev/reference/react/createElement">React.createElement().</a>
+</p></li><li><p>Element merely contains a <code>type</code> which is a <code>String</code>, <code>Function</code>
+    or subclass of a <code>React.Component</code> or a react
+     <a href="https://reactjs.org/docs/react-api.html#reactfragment">Fragment,</a>
+    <code>props</code> which is an <code>Object</code> and <code>Children</code> which is a list of
+    elements.
+</p></li></ul></section><section data-level="h2"><h2>React Component Lifecycle Events</h2><p>   <a href="https://wavez.github.io/react-hooks-lifecycle/">React Hooks
+  Lifecycle Diagram</a>
+</p></section><section data-level="h2"><h2>Some Notable Technologies for React</h2><ul><li><p><strong>TanStack Query</strong> (aka <em>React Query</em>):  Abstract away complexities
+    associated with practical uses of <code>fetch()</code>.
+</p></li><li><p><strong>Redux</strong>: Managing global state.
+</p></li></ul></section><section data-level="h2"><h2>References</h2><ul><li><p> <a href="https://react.dev">React Website</a>.
+</p></li><li><p>Sebastian Weber,
+     <a href="https://blog.logrocket.com/guide-to-react-useeffect-hook/">A
+    complete guide to the useEffect React Hook</a>, Oct 2023.
+</p></li><li><p> <a href="https://www.developerway.com/">developerway.</a>  Deep React articles.
+</p></li></ul></section></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+

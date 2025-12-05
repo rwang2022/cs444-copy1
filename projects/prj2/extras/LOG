@@ -1,0 +1,1209 @@
+# This is a FAKE log, produced using the command:
+#
+#   ~/44/bin/do-cmd-log.mjs log-cmds.mjs 
+
+# Assume server started earlier with chat-data preloaded using command:
+# ./dist/index.js config.mjs data/chat-data.json
+
+# show contents of data/chat-data.json file which was loaded
+# into server on startup.
+$ cat 'data/chat-data.json'
+{
+  "users": [
+    { "firstName": "joe",
+      "lastName": "doe",
+      "email": "joe@zzz.com",
+      "chatName": "joe"
+    },
+    { "firstName": "jane",
+      "lastName": "doe",
+      "email": "jane@zzz.com",
+      "chatName": "jane"
+    }
+  ],
+  "rooms": [
+    { "roomName": "typescript",
+      "descr": "All things typescript"
+    }
+  ],
+  "msgs": [
+    { "roomName": "typescript",
+      "chatName": "joe",
+      "msg": "It's a great day here; high of 70 and sunny"
+    },
+    { "roomName": "typescript",
+      "chatName": "jane",
+      "msg": "It's freezing here!! Waht do you know about type narrowing?"
+    },
+    { "roomName": "typescript",
+      "chatName": "joe",
+      "msg": "Not too much ... conditions help the compiler infer types?"
+    },
+    { "roomName": "typescript",
+      "chatName": "joe",
+      "msg": "Do you understand how one can program with types in TS?"
+    },
+    { "roomName": "typescript",
+      "chatName": "jane",
+      "msg": "Functional programming with types as fns and generics as params"
+    }    
+  ]
+}
+
+
+# get user with chatName "joe"
+#
+# curl options:
+#  -s:  silent, avoids progress indicators
+#  -k:  accept self-signed certificates
+#  -D /dev/stderr: print response headers on stderr
+#  -H HEADER: send HTTP request header HEADER
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/users?chatName=joe' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 299
+ETag: W/"12b-jKVaRdtSQFzkhAiBYcLrX0cdpP8"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/api/users/1_08"
+      }
+    },
+    "chatName": "joe",
+    "firstName": "joe",
+    "lastName": "doe",
+    "email": "joe@zzz.com",
+    "creationTime": "2025-10-24T20:28:14.601Z",
+    "lastUpdateTime": "2025-10-24T20:28:14.601Z",
+    "id": "1_08"
+  }
+}
+
+# get user with with id 1_08 from previous result
+#
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/users/1_08' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 299
+ETag: W/"12b-jKVaRdtSQFzkhAiBYcLrX0cdpP8"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/api/users/1_08"
+      }
+    },
+    "chatName": "joe",
+    "firstName": "joe",
+    "lastName": "doe",
+    "email": "joe@zzz.com",
+    "creationTime": "2025-10-24T20:28:14.601Z",
+    "lastUpdateTime": "2025-10-24T20:28:14.601Z",
+    "id": "1_08"
+  }
+}
+
+# get room with roomName "typescript"
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-rooms?roomName=typescript' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 290
+ETag: W/"122-LCfrUzP+0gDY0j986W5jncu6PfM"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "chatRoom",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/api/chat-rooms/3_13"
+      }
+    },
+    "roomName": "typescript",
+    "descr": "All things typescript",
+    "creationTime": "2025-10-24T20:28:14.604Z",
+    "lastUpdateTime": "2025-10-24T20:28:14.604Z",
+    "id": "3_13"
+  }
+}
+
+# get room with with id 3_13 from previous result
+#
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-rooms/3_13' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 290
+ETag: W/"122-LCfrUzP+0gDY0j986W5jncu6PfM"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "chatRoom",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/api/chat-rooms/3_13"
+      }
+    },
+    "roomName": "typescript",
+    "descr": "All things typescript",
+    "creationTime": "2025-10-24T20:28:14.604Z",
+    "lastUpdateTime": "2025-10-24T20:28:14.604Z",
+    "id": "3_13"
+  }
+}
+
+# add chat-msg for user with chatName joe in roomName "typescript"
+#
+# curl options:
+#  -d @PATH: sends contents of @PATH as request body
+#  -H HEADER: send HTTP request header HEADER
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/msg-joe-typescript-1.json' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /api/chat-msgs/9_08
+Content-Type: application/json; charset=utf-8
+Content-Length: 77
+ETag: W/"4d-YCZj7EcttJIko9AyUbDd69r6u1U"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 201,
+  "baseType": "chatMsgId",
+  "result": "9_08"
+}
+
+# update first and last name of user joe having id 1_08
+$ curl -s -k -X PATCH -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{"firstName": "Joe", "lastName": "Doe"}' \
+       'https://localhost:2345/api/users/1_08' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 299
+ETag: W/"12b-T174nwj+gbfK2/Ue0uLjCvLwFAI"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "selfLinkedResult",
+  "status": 200,
+  "baseType": "user",
+  "result": {
+    "_links": {
+      "self": {
+        "rel": "self",
+        "href": "/api/users/1_08"
+      }
+    },
+    "chatName": "joe",
+    "firstName": "Joe",
+    "lastName": "Doe",
+    "email": "joe@zzz.com",
+    "creationTime": "2025-10-24T20:28:14.601Z",
+    "lastUpdateTime": "2025-10-24T21:05:29.691Z",
+    "id": "1_08"
+  }
+}
+
+# add user bill from @data/user-bill.json
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/user-bill.json' \
+       'https://localhost:2345/api/users' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /api/users/10_18
+Content-Type: application/json; charset=utf-8
+Content-Length: 75
+ETag: W/"4b-zFY8xz0S3ZW0XZitHMRAPKKx5oo"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 201,
+  "baseType": "userId",
+  "result": "10_18"
+}
+
+# add room js from @data/room-js.json
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/room-js.json' \
+       'https://localhost:2345/api/chat-rooms' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /api/chat-rooms/11_08
+Content-Type: application/json; charset=utf-8
+Content-Length: 79
+ETag: W/"4f-z/SlG7NKxtlGXV5xy9ntn9/+EMg"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 201,
+  "baseType": "chatRoomId",
+  "result": "11_08"
+}
+
+# add chat-msg for user with chatName bill in roomName "js"
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/msg-bill-js-1.json' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /api/chat-msgs/12_04
+Content-Type: application/json; charset=utf-8
+Content-Length: 78
+ETag: W/"4e-SswhLmFz2u1/B7LpuA8X70FD1IU"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 201,
+  "baseType": "chatMsgId",
+  "result": "12_04"
+}
+
+# add chat-msg for user with chatName joe in roomName "js"
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/msg-joe-js-2.json' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Location: /api/chat-msgs/13_78
+Content-Type: application/json; charset=utf-8
+Content-Length: 78
+ETag: W/"4e-VGnkGcuDGoCdsZQE04ZTza6Xl2Q"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "unlinkedResult",
+  "status": 201,
+  "baseType": "chatMsgId",
+  "result": "13_78"
+}
+
+# get chat-msgs for roomName "js"
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/js' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 537
+ETag: W/"219-msF3KqEiG6n0WfF3Djc6huHUH3E"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/js"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/js/13_78"
+        }
+      },
+      "msg": "Don't use ==, use === instead.  Actually JS rocks!",
+      "creationTime": "2025-10-24T21:05:29.740Z",
+      "id": "13_78",
+      "roomName": "js",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/js/12_04"
+        }
+      },
+      "msg": "JavaScript sucks: 0 == null!!",
+      "creationTime": "2025-10-24T21:05:29.728Z",
+      "id": "12_04",
+      "roomName": "js",
+      "chatName": "bill"
+    }
+  ]
+}
+
+# get chat-msgs for roomName "typescript" (should have 5 + next link)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 1355
+ETag: W/"54b-3FpLNchwRgNCKB6ge2ZBzGOkxPQ"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/api/chat-msgs/typescript?offset=5&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/9_08"
+        }
+      },
+      "msg": "This is a test",
+      "creationTime": "2025-10-24T21:05:29.680Z",
+      "id": "9_08",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/8_21"
+        }
+      },
+      "msg": "Functional programming with types as fns and generics as params",
+      "creationTime": "2025-10-24T20:28:14.623Z",
+      "id": "8_21",
+      "roomName": "typescript",
+      "chatName": "jane"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/7_09"
+        }
+      },
+      "msg": "Do you understand how one can program with types in TS?",
+      "creationTime": "2025-10-24T20:28:14.620Z",
+      "id": "7_09",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/6_76"
+        }
+      },
+      "msg": "Not too much ... conditions help the compiler infer types?",
+      "creationTime": "2025-10-24T20:28:14.616Z",
+      "id": "6_76",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/5_91"
+        }
+      },
+      "msg": "It's freezing here!! Waht do you know about type narrowing?",
+      "creationTime": "2025-10-24T20:28:14.613Z",
+      "id": "5_91",
+      "roomName": "typescript",
+      "chatName": "jane"
+    }
+  ]
+}
+
+# use next link from previous output (should have 1 + prev link)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript?offset=5&limit=5' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 448
+ETag: W/"1c0-Foh7XDYutGLYQKsTAUTw2uQY4qU"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript?offset=5&limit=5"
+    },
+    "prev": {
+      "rel": "prev",
+      "href": "/api/chat-msgs/typescript?offset=0&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/4_53"
+        }
+      },
+      "msg": "It's a great day here; high of 70 and sunny",
+      "creationTime": "2025-10-24T20:28:14.610Z",
+      "id": "4_53",
+      "roomName": "typescript",
+      "chatName": "joe"
+    }
+  ]
+}
+
+# use prec link from previous output (should again have 5 + next link)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript?offset=0&limit=5' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 1372
+ETag: W/"55c-8G1ovYsfsEAPfMxo3yjB3Nwu868"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript?offset=0&limit=5"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/api/chat-msgs/typescript?offset=5&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/9_08"
+        }
+      },
+      "msg": "This is a test",
+      "creationTime": "2025-10-24T21:05:29.680Z",
+      "id": "9_08",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/8_21"
+        }
+      },
+      "msg": "Functional programming with types as fns and generics as params",
+      "creationTime": "2025-10-24T20:28:14.623Z",
+      "id": "8_21",
+      "roomName": "typescript",
+      "chatName": "jane"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/7_09"
+        }
+      },
+      "msg": "Do you understand how one can program with types in TS?",
+      "creationTime": "2025-10-24T20:28:14.620Z",
+      "id": "7_09",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/6_76"
+        }
+      },
+      "msg": "Not too much ... conditions help the compiler infer types?",
+      "creationTime": "2025-10-24T20:28:14.616Z",
+      "id": "6_76",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/5_91"
+        }
+      },
+      "msg": "It's freezing here!! Waht do you know about type narrowing?",
+      "creationTime": "2025-10-24T20:28:14.613Z",
+      "id": "5_91",
+      "roomName": "typescript",
+      "chatName": "jane"
+    }
+  ]
+}
+
+# get chat-msgs for with offset 2 limit 2
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript?offset=2&limit=2' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 771
+ETag: W/"303-wFU5mXMleMLdRxnrNAx0mr5Wcmo"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript?offset=2&limit=2"
+    },
+    "next": {
+      "rel": "next",
+      "href": "/api/chat-msgs/typescript?offset=4&limit=2"
+    },
+    "prev": {
+      "rel": "prev",
+      "href": "/api/chat-msgs/typescript?offset=0&limit=2"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/7_09"
+        }
+      },
+      "msg": "Do you understand how one can program with types in TS?",
+      "creationTime": "2025-10-24T20:28:14.620Z",
+      "id": "7_09",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/6_76"
+        }
+      },
+      "msg": "Not too much ... conditions help the compiler infer types?",
+      "creationTime": "2025-10-24T20:28:14.616Z",
+      "id": "6_76",
+      "roomName": "typescript",
+      "chatName": "joe"
+    }
+  ]
+}
+
+# use next link from previous output (should have 1 + prev link)
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript?offset=5&limit=5' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 448
+ETag: W/"1c0-Foh7XDYutGLYQKsTAUTw2uQY4qU"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript?offset=5&limit=5"
+    },
+    "prev": {
+      "rel": "prev",
+      "href": "/api/chat-msgs/typescript?offset=0&limit=5"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/4_53"
+        }
+      },
+      "msg": "It's a great day here; high of 70 and sunny",
+      "creationTime": "2025-10-24T20:28:14.610Z",
+      "id": "4_53",
+      "roomName": "typescript",
+      "chatName": "joe"
+    }
+  ]
+}
+
+# get chat-msgs for roomName "typescript" and chatName "joe"
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/typescript?chatName=joe' \
+    | jq .
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 1034
+ETag: W/"40a-WES4/FWfSSAEhkm/vBmcm3Hiagg"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "pagedResult",
+  "status": 200,
+  "baseType": "chatMsg",
+  "_links": {
+    "self": {
+      "rel": "self",
+      "href": "/api/chat-msgs/typescript?chatName=joe"
+    }
+  },
+  "result": [
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/9_08"
+        }
+      },
+      "msg": "This is a test",
+      "creationTime": "2025-10-24T21:05:29.680Z",
+      "id": "9_08",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/7_09"
+        }
+      },
+      "msg": "Do you understand how one can program with types in TS?",
+      "creationTime": "2025-10-24T20:28:14.620Z",
+      "id": "7_09",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/6_76"
+        }
+      },
+      "msg": "Not too much ... conditions help the compiler infer types?",
+      "creationTime": "2025-10-24T20:28:14.616Z",
+      "id": "6_76",
+      "roomName": "typescript",
+      "chatName": "joe"
+    },
+    {
+      "_links": {
+        "self": {
+          "rel": "self",
+          "href": "/api/chat-msgs/typescript/4_53"
+        }
+      },
+      "msg": "It's a great day here; high of 70 and sunny",
+      "creationTime": "2025-10-24T20:28:14.610Z",
+      "id": "4_53",
+      "roomName": "typescript",
+      "chatName": "joe"
+    }
+  ]
+}
+
+# *** ERRORS ****
+
+# Add user with duplicate chat-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/user-bill.json' \
+       'https://localhost:2345/api/users' \
+    | jq .
+HTTP/1.1 409 Conflict
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 128
+ETag: W/"80-PnkB6KvntGEWvTJClsgTvZxbszw"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 409,
+  "errors": [
+    {
+      "message": "user email or chatName already exists",
+      "options": {
+        "code": "E_EXISTS"
+      }
+    }
+  ]
+}
+
+# Add user with missing chat-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "email": "a@a.com", "firstName": "sue", "lastName": "yeh" }' \
+       'https://localhost:2345/api/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 132
+ETag: W/"84-QneL2+AkuS0cIKyhm4Q1eGoJBo0"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "chatName is required",
+      "options": {
+        "code": "E_MISSING",
+        "widget": "chatName"
+      }
+    }
+  ]
+}
+
+# Add user with bad email
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "email": "aa", "chatName": "x",
+                "firstName": "sue", "lastName": "yeh" }' \
+       'https://localhost:2345/api/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 130
+ETag: W/"82-qpr4gRTnXnRap7hIgUQJItP6+So"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Invalid email address",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "email"
+      }
+    }
+  ]
+}
+
+# Add user with forbidden creation-time field
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "email": "a@a.com", "chatName": "x", "creationTime": "2025",
+                "firstName": "sue", "lastName": "yeh" }' \
+       'https://localhost:2345/api/users' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 141
+ETag: W/"8d-98Njgr2y+Vu/Hp9vmU5czv8qL40"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "creationTime is forbidden",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "creationTime"
+      }
+    }
+  ]
+}
+
+# add room with duplicate room-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '@data/room-js.json' \
+       'https://localhost:2345/api/chat-rooms' \
+    | jq .
+HTTP/1.1 409 Conflict
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 118
+ETag: W/"76-s2tPqWn0K+P2GIkM2nYaJ2ZZIzI"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 409,
+  "errors": [
+    {
+      "message": "chat room js already exists",
+      "options": {
+        "code": "E_EXISTS"
+      }
+    }
+  ]
+}
+
+# add room with missing room-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{"descr": "missing room-name"}' \
+       'https://localhost:2345/api/chat-rooms' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 132
+ETag: W/"84-Z2EwrCwTSoPN6kxWysvbMrpl1TA"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "roomName is required",
+      "options": {
+        "code": "E_MISSING",
+        "widget": "roomName"
+      }
+    }
+  ]
+}
+
+# add room with forbidden id field
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{"roomName": "id", "id": "1.23", "descr": "forbidden id"}' \
+       'https://localhost:2345/api/chat-rooms' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 121
+ETag: W/"79-g2imRYZomrClHLo9mIBjqwJ3DbQ"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "id is forbidden",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "id"
+      }
+    }
+  ]
+}
+
+# add chat-msg with missing msg
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "chatName": "joe", "roomName": "js" }' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 122
+ETag: W/"7a-u1StLVZjSTMh3mpSZqYiVae1C7M"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "msg is required",
+      "options": {
+        "code": "E_MISSING",
+        "widget": "msg"
+      }
+    }
+  ]
+}
+
+# add chat-msg with unknown chat-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "chatName": "joex", "roomName": "js", "msg": "hello" }' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 142
+ETag: W/"8e-dneu7u6jjKLWldDYdK1X+YPslko"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 404,
+  "errors": [
+    {
+      "message": "no user with chatName 'joex'",
+      "options": {
+        "code": "E_NOT_FOUND",
+        "widget": "chatName"
+      }
+    }
+  ]
+}
+
+# add chat-msg with unknown room-name
+$ curl -s -k -X POST -D /dev/stderr \
+       -H 'Content-Type: application/json' -d '{ "chatName": "joe", "roomName": "jsx", "msg": "hello" }' \
+       'https://localhost:2345/api/chat-msgs' \
+    | jq .
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 143
+ETag: W/"8f-nXg0XYAbgPdJfYujwrVHSqgnXJE"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 404,
+  "errors": [
+    {
+      "message": "no room having roomName 'jsx'",
+      "options": {
+        "code": "E_NOT_FOUND",
+        "widget": "roomName"
+      }
+    }
+  ]
+}
+
+# get chat-msgs with bad offset
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/js?offset=2x' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 154
+ETag: W/"9a-tYHirlAsY5/mGLh1p7M/ONGp8L0"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Invalid input: expected number, received NaN",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "offset"
+      }
+    }
+  ]
+}
+
+# get chat-msgs with bad limit
+$ curl -s -k -D /dev/stderr \
+       'https://localhost:2345/api/chat-msgs/js?limit=2x' \
+    | jq .
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Expose-Headers: Location,Content-Type
+Content-Type: application/json; charset=utf-8
+Content-Length: 153
+ETag: W/"99-P8njqYp0z0D/xtY9KzPP7sdl9sk"
+Date: Fri, 24 Oct 2025 21:05:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{
+  "kind": "errorResult",
+  "status": 400,
+  "errors": [
+    {
+      "message": "Invalid input: expected number, received NaN",
+      "options": {
+        "code": "E_BAD_VAL",
+        "widget": "limit"
+      }
+    }
+  ]
+}
+

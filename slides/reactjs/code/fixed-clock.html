@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>React: useEffect() Fixed Clock</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>React: useEffect() Fixed Clock</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+      function Clock(props) {
+	const [count, setCount] = React.useState(0);
+	React.useEffect(() => {
+	  //avoid stale closure
+	  const interval = setInterval(() => setCount(c => c + 1), 1000);
+	}, []);  //empty depArray [] runs effect only after first render
+	return String(count);
+      }
+      
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(<Clock />);
+    
+    </script>
+
+  </body>
+</html>
+

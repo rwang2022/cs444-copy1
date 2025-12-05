@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Multiple Selection and Add/Delete Components</title>
+    <link href="../../../assets/styles/article.css" rel="stylesheet"
+	  type="text/css" /> 
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- do not use in production -->
+    <script src="https://unpkg.com/babel-standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <h1>Multiple Selection and Add/Delete Components</h1>
+
+    <p>This <code>App</code> allows the user to select a subset of
+    a set <em>S</em> of cities; it also allows adding/removing arbitrary
+    cities to/from <em>S</em>.</p>
+
+    <p>This <code>App</code> illustrates that state migrates upwards
+    to the lowests common parent.</p>
+    
+
+    <h2>App</h2>
+    <div id="root"></div>
+    <script type="text/babel">
+      const INIT_CITIES = [ 'Binghamton', 'Chicago', 'New York' ];
+
+      function App() { return <CitiesSelect/> }
+
+      function CitiesSelect() {
+	const [cities, setCities] = React.useState(INIT_CITIES);
+	const [selCities, setSelCities] = React.useState([]);
+
+	//very similar to selUpdate
+	const citiesUpdate = (value, doAdd) => {
+	  const sel = new Set(cities);
+	  if (doAdd) sel.add(value); else sel.delete(value);
+	  setCities([...sel].sort());
+	};
+	
+	//very similar to citiesUpdate
+	const selUpdate = (value, doAdd) => {
+	  const sel = new Set(selCities);
+	  if (doAdd) sel.add(value); else sel.delete(value);
+	  setSelCities([...sel].sort());
+	};
+
+	//could use <>...</> but not accepted by babel
+	return <React.Fragment>
+	  <h4>Cities</h4>
+	  <MultiSelect choices={cities} updateFn={selUpdate}/>
+
+	  <h4>Add Delete Cities</h4>
+          <AddDelete updateFn={citiesUpdate}/>
+
+          <h4>Selected Cities</h4>
+          {[...selCities].sort().join(', ')}
+        </React.Fragment>;
+      }
+
+      function AddDelete({updateFn}) {
+	const [isAdd, setIsAdd] = React.useState(true);
+	const label = (isAdd) ? 'Add' : 'Remove';
+	const [value, setValue] = React.useState('');
+	return <React.Fragment>
+	  <label>
+     	     <input type="checkbox" checked={isAdd}
+	            onChange={ev => setIsAdd(!!ev.target.checked)}/>
+            {label}
+ 	  </label>
+	  <input onChange={ev => setValue(ev.target.value)}/>
+	  <button onClick={() => updateFn(value, isAdd)}>Do {label}</button>
+          <br/>
+        </React.Fragment>
+      }
+
+      function MultiSelect({choices, updateFn}) {
+	return <React.Fragment>
+	  {choices.map(c => <SingleSelect key={c} label={c}
+        		                  updateFn={updateFn}/>)}
+	</React.Fragment>
+      }
+	
+      function SingleSelect({label, value, updateFn}) {
+	const onChange = ev => updateFn(ev.target.value, !!ev.target.checked);
+	return <React.Fragment>
+	  <label>
+     	    <input type="checkbox" value={value || label} onChange={onChange}/>
+   	    {label}
+          </label>
+	  <br/>
+        </React.Fragment>;
+      }
+
+      ReactDOM.createRoot(document.querySelector('#root'))
+       .render(
+          <React.StrictMode>    
+            <App/>
+          </React.StrictMode>
+       );
+
+    </script>
+  </body>
+</html>

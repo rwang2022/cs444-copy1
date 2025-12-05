@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Homework  3   Solution</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+  <script type="text/javascript"
+          src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <link href="../../assets/styles/article.css" rel="stylesheet" type="text/css" /> 
+</head>
+
+<body class=umt-article>
+
+    <nav id="course-nav">
+      <ul>
+      </ul>
+    </nav>
+    
+    <div class="umt-content">
+      <div><section data-level="h1"><h1>Homework  3   Solution</h1><p><strong>Due</strong>: 11/18 before midnight;				<strong>Max. Points</strong>: 100 <br>
+</p><p>To be turned in as a <strong>single PDF</strong> via submission link on gradescope.
+Specifically, when you access the submission link on gradescope, you
+will need to upload a single PDF and indicate the page within your
+upload where your answer to each question is located.
+</p><p><strong>Important Reminder</strong>: As per the course
+
+<a href="../../misc/academic-honesty/academic-honesty-policy.html">Academic Honesty Policy</a>, cheating of any kind will minimally
+result in your letter grade for the entire course being reduced by one
+level.
+</p><p><strong>Please justify all answers</strong>.
+</p><p><strong>It may be the case that some questions cannot be answered as
+ requested.</strong>
+</p><p>[Note that the homework specified <strong>No Late Submissions</strong>.  However, it
+was clarified in class that this was a mistake and the normal up to
+3 late days are allowed.]
+</p><ol><li><p>Speculate on how the TypeScript playground implements links to
+    programs typed in by its users.  For example, the following
+    
+    <a href="https://www.typescriptlang.org/play?#code/PTAqGUAIEMBsHMCmAjATtAlgY0gE2gC7SQECeADogM6QBmA9qnvQLaYB2kL9uissGdvACwAKDEgqAVxYkKiMWUqQACtFItE7AqHmQAvJADkAYQCC4ABJHIAH2PmASgBEb905YCiJgNJGA3GJBokqIkABC0FSIahpaBAaQAN6QANaCuABcquqa2rrKAL6BIXom0Ki4BWGGRgCyUQSIqOWVbsYAahhU0AHBIIJNqNFYBBj0nNDsuJDkqDxSo3KUVIplqIi4GAStM4aR0bF5CQBkyWKQaRnZpmYuRgA0F5BYFVXy2bvVT6KXr5UAORkyGa2SoBFQghEomKwVCkBMAAtEFhUokDjFcvFICdnkksMjUUCWCDUNl2MDmpBCjjkulpjcTF5fI9qSU1spylREeiopi4tpaUl6VkHBZrA82f1gNJZKEOWEjvE6ogCIieIkTBstjs3nYEYS0fYuYj2aIQHMFkt5aVlErBYYkpo1TxsvaCCqXbhJdBuFJtOTKahYeJzcAAHQARnDEmAADcKngUbAKoRxuwxFgJuCXlFEe63ViHedflxVerRcLrmKrEZCj9Lr76P6CNlIwBOcMAJi7PxDsYTTF4WBT6DGE0z2YSBNSBZyAoSjuezor2SrDIczL8koJKNSxNJbYADEfI-Xnk2W9kACwAZi73d7Yn7ofhjmoUlgi7xkHBhCkVBghCULUkKkDdJ4qDzGSdBwNEoG2D+mhUD0SBAZCQigWcKQQVBjDZBCUhhC+w6jmEtD+qM6azOoAAU5BFq287HAAlJA2TvtIX5mkAA">link</a> accesses the ADT example used in the
+    
+    <a href="../../slides/js-ts-overview/js-ts-overview.html">JavaScript/TypeScript Overview</a> slides to illustrate the use of
+    TypeScript for modeling. <em>5-points</em>
+</p><p>    Changing the program slightly causes the associated URL to change.
+    Hence it appears that the URL contains some kind of encoding of the
+    entire program (it doesn't appear to be Base-64).
+</p><p>    The advantage of such a scheme is not needing any server storage
+    for the program, simplifying the server architecture tremendously.
+    Obviously, this can be done for only limited size programs, but
+    those are precisely the kind of programs expected for a playground.
+</p><p>    Incidentally, the same idea is used for answers to the
+     <a href="../../exercises/">exercises</a> for this course.  In that case, the
+    answer to an exercises is represented using URL-encoded JSON;
+    having the link corresponding to the URL is sufficient to
+    reproduce the randomly generated exercise and its answer.
+</p></li><li><p>A programming library needs to export a large object to its
+    clients.  This object contains a property whose value is sensitive
+    and should not be exposed to clients.  Unfortunately other
+    constraints make it impossible for the library to export another
+    copy of the object without a sensitive property.
+</p><p>    How can the library set up the property in the object so as to be
+    able to export the object to clients while making it impossible
+    for clients to access that property within JavaScript. <em>10-points</em>
+</p><p>    Two methods come to mind:
+</p><ol><li><p>Making the property private using JavaScript's relatively
+        new <code>#prop</code> syntax.
+</p></li><li><p>Specifying the property name as a JavaScript <code>Symbol</code>
+        and ensuring that no references to the symbol are
+	exported from the library.
+</p></li></ol><p>    (a) has the disadvantage of the library itself being unable
+    to access the property from outside the class.  (b) will
+    allow access from any code in the library which has access
+    to the <code>Symbol</code>.
+</p><p>    Note that using JavaScript's property descriptors or getter
+    methods won't quite cut it.  The former would allow us to
+    hide the property (by making it non-configurable) but that
+    sort of security-by-obscurity is not recommended.  Hiding
+    access to the property within a getter would simply shift
+    the problem to the getter.
+</p></li><li><p>The <em>RE</em> in <em>REST</em> stands for <em>REpresentational</em>.  Discuss the suitability
+    of using HTML as a representational format for a REST API.  Specifically,
+</p><ol><li><p>Discuss how each JSON data type can be mapped into HTML.
+        For each mapping, identify whether the mapping is natural
+	or forced.
+</p></li><li><p>Illustrate your mapping by showing your HTML equivalent for the
+        following JSON:
+</p><pre class="hljs language-json">        { &quot;name&quot;: &quot;Homer Simpson&quot;,
+          &quot;kids&quot;: [ &quot;bart&quot;, &quot;lisa&quot;, &quot;maggie&quot; ],
+	  &quot;age&quot;: 42,
+	  &quot;skills&quot;: null,
+	  &quot;isAss&quot;: true
+        }
+</pre></li><li><p>Discuss how well HTML supports HATEOAS compared to JSON. <em>15-points</em>
+</p></li></ol><ol><li><p>According to  <a href="https://www.json.org/json-en.html">json.org,</a> a JSON
+        value is one of:
+</p><pre>	object
+	array
+	string
+	number
+	&quot;true&quot;
+	&quot;false&quot;
+	&quot;null&quot;
+</pre><ul><li><p>An <code>object</code> can be represented naturally in HTML as a
+	    definition list using <code>&lt;dl></code>, <code>&lt;dt></code> and <code>&lt;dd></code> tags.
+</p></li><li><p>An <code>array</code> can be represented naturally in HTML as an
+	    ordered list using <code>&lt;ol></code> and <code>&lt;li></code> tags.
+</p></li><li><p>A <code>string</code> can be represented naturally in HTML as text.
+	    When necessary, we would wrap the contents within a
+	    <code>&lt;pre></code> tag to ensure that whitespace is preserved.  Note
+	    that instead of the escape sequences used within a JSON
+	    string, we will need to use HTML escapes like <code>&amp;lt;</code>,
+	    <code>&amp;quot;</code> and <code>&amp;amp;</code>.
+</p></li><li><p>Unfortunately, there is no natural representation for
+	    <code>number</code> in HTML.  We would need to represent it
+	    using something like <code>&lt;span class=&quot;number&quot;>1.23&lt;/span></code>
+	    or <code>&lt;span data-json-type=&quot;number&quot;>1.23&lt;/span></code>.
+</p></li><li><p>Unfortunately, there is no natural representation for
+	    <code>&quot;true&quot;</code> or <code>&quot;false&quot;</code> in HTML.  We would need to represent them
+	    using something like <code>&lt;span class=&quot;boolean&quot;>true&lt;/span></code>
+	    or <code>&lt;span data-json-type=&quot;boolean&quot;>false&lt;/span></code>.
+</p></li><li><p>Unfortunately, there is no natural representation for
+	    <code>&quot;null&quot;</code> in HTML.  We would need to represent it
+	    using something like <code>&lt;span class=&quot;null&quot;>null&lt;/span></code>
+	    or <code>&lt;span data-json-type=&quot;null&quot;>null&lt;/span></code>.
+</p></li></ul></li><li><p>Hence JSON data like:
+</p><pre class="hljs language-json">        { &quot;name&quot;: &quot;Homer Simpson&quot;,
+          &quot;kids&quot;: [ &quot;bart&quot;, &quot;lisa&quot;, &quot;maggie&quot; ],
+	  &quot;age&quot;: 42,
+	  &quot;skills&quot;: null,
+	  &quot;isAss&quot;: true
+        }
+</pre><p>      	would be represented in HTML as:
+</p><pre class="hljs language-html">      	&lt;dl>
+          &lt;dt>name&lt;/dt>&lt;dd>&lt;pre>Homer Simpson&lt;/pre>&lt;/dd>
+	  &lt;dt>kids&lt;/dt>
+	  &lt;dd>
+	    &lt;ol>
+	      &lt;li>bart&lt;/li>
+	      &lt;li>lisa&lt;/li>
+	      &lt;li>maggie&lt;/li>
+	    &lt;/ol>
+	  &lt;/dd>
+	  &lt;dt>age&lt;/dt>&lt;dd>&lt;span data-json-type=&quot;number&quot;>42&lt;/span>&lt;/dd>  
+  	  &lt;dt>skill&lt;/dt>&lt;dd>&lt;span data-json-type=&quot;null&quot;>null&lt;/span>&lt;/dd>  
+	  &lt;dt>isAss&lt;/dt>&lt;dd>&lt;span data-json-type=&quot;boolean&quot;>true&lt;/span>&lt;/dd>  
+        &lt;dl>
+</pre></li><li><p>Plain JSON has absolutely no support for HATEOAS, which is why
+        there is a  <a href="https://m.xkcd.com/927/">proliferation of
+        standards</a> like
+         <a href="https://stateless.group/hal_specification.html">HAL,</a>
+         <a href="https://json-ld.org/">JSON-LD,</a>
+         <a href="https://github.com/kevinswiber/siren">siren,</a> among many.
+        OTOH, HTML has very good support fo HATEOAS with <code>&lt;a></code> link
+        tags as well as <code>&lt;form></code> tags.  Validations for parameters
+        could be included using attributes like <code>type</code>, <code>pattern</code>,
+        <code>min</code> and <code>max</code> for the <code>&lt;input></code> tag.  Semantics can be
+        linked to using
+        
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/itemscope">itemscope</a> and friends.
+</p><p>        Besides having a lot of built-in support for HATEOAS, another
+        advantage of HTML as a representation is that it makes it
+        possible to surf an API using a browser, rather than
+        describing it using external documentations.
+</p><p>        The disadvantages of HTML as a representation include:
+</p><ul><li><p>HTML is normally thought of as a text markup language rather
+  	    than being suitable for representing data.
+</p></li><li><p>HTML markup is verbose and can lead to larger payloads.  This
+  	    can be avoided using compression.
+</p></li><li><p>Another problem is that the only submission <code>method</code>'s
+            allow for forms in HTML are <code>GET</code> and <code>POST</code>.  This could
+            be remedied by using a <code>hidden</code> HTML widget:
+</p><pre class="hljs language-html">      	    &lt;input type=&quot;hidden&quot; name=&quot;method&quot; value=&quot;DELETE&quot;>
+</pre></li><li><p>The most serious issue with HTML is that it is not used
+	    traditionally as a REST representation.        
+</p></li></ul></li></ol></li><li><p>A restaurant chain is building web services to support its
+    business.  The requirements state that the web services support
+    the following:
+</p><ol><li><p>Searching for restaurants in the chain.
+</p></li><li><p>Making a reservation at a particular restaurant.
+</p></li><li><p>Searching for reservations.
+</p></li><li><p>Modifying an existing reservation.
+</p></li><li><p>Canceling a reservation.
+</p></li></ol><p>    For this proposed system, spec-out each of the above web services
+    using a <strong>REST</strong>ful approach.  For each service discuss:
+</p><ul><li><p>Suitable HTTP methods.
+</p></li><li><p>Possible URLs for that service.
+</p></li><li><p>A description of the input parameters for the service,
+	     including whether those parameters would be specified as
+	     query parameters or in the request body.
+</p></li><li><p>A description of the response, including links which can
+             be included in the output in order to implement HATEOS.
+</p></li></ul><p>    <em>20-points</em>
+</p><p>    Possible methods and URLs:
+</p><dl><dt> <strong>search-restaurants</strong> <code>GET /api/restaurants</code> </dt><dd><p>        This method would require query parameters like <code>zipcode</code> or
+        <code>loc</code> (which would be a latitude/longitude typically obtained
+        off a map).  Either of these parameters could be provided.
+</p><p>        The JSON result would provide the <code>N</code> closest restaurants in
+        the chain to the specified location.  If the chain is a large
+        chain, then the results could allow paging using additional
+        optional <code>count</code> and <code>index</code> query parameters.
+</p><p>        The information for each restaurant would include an internal
+        restaurant ID plus user-facing information like its address
+        and hours of operation.
+</p></dd><dt> <strong>make-reservation</strong> <code>POST /api/reservations</code> </dt><dd><p>        This method would require a body specifying the details for
+        the requested reservation.  These details would include a
+        restaurant ID, the name of the party making the reservation,
+        the number of people in the party and the date-time for the
+        reservation.
+</p><p>        If the reservation is successful, the service should respond
+        with a <code>200 Okay</code> or <code>201 Created</code> response containing a
+        reservation ID in the body and/or <code>Location</code> header.  If a
+        parameter is invalid (like a badly formatted time), then it
+        would repond with a <code>400 Bad Request</code> error.  If the
+        reservation cannot be made because no tables are available at
+        the requested time, then the response status code could be
+        <code>409 Conflict</code> (using this status code may not be particularly
+        standard).
+</p><p>        In the sequel, we assume that the reservation ID is scoped to
+        the entire restaurant chain.  If it is only scoped to an
+        individual restaurant, then we can simply prepend the
+        restaurant ID to the reservation ID.
+</p><p>        Note that we use a <code>POST</code> instead of a <code>PUT</code> because the
+        service decides the ID for a reservation.
+</p></dd><dt> <strong>search-reservations</strong> <code>GET /api/reservations</code></dt><dd><p>        Search for reservations based on query parameters which should
+        always include a restaurant ID.  It should also include at
+        least one of the reservation ID, the name of the party who
+        made the reservation, the date-time of the reservation.
+        Matching for the last two query parameters could be fuzzy.
+</p><p>        The response would be a list of the reservations matching the
+        parameters.  Since we expect the size of this list to be
+        limited, there is probably no use having any parameters for
+        scrolling.
+</p></dd><dt> <strong>get-reservation</strong> <code>GET /api/reservations/</code><em>RESERVATION_ID</em>. </dt><dd><p>          Return the reservation specified by <em>RESERVATION_ID</em>.
+</p></dd><dt> <strong>modify-reservation</strong> <code>PATCH /api/reservations/</code><em>RESERVATION_ID</em>. </dt><dd><p>          The body of the reservation should specify the parameters
+          being changed.
+</p><p>          A successful response should merely return the complete
+          modified reservation with a <code>200 Okay</code> status.  If the
+          request fails because there is no reservation for
+          <em>RESERVATION_ID</em>, then it should fail with a <code>404 NOT FOUND</code>
+          status.  If the request fails because no reservation is
+          available at the modified date-time, then it should fail
+          witha <code>409 Conflict</code>.  If there is a bad parameter, then
+          fail with a <code>400 BAD REQUEST</code> status.
+</p></dd><dt> <strong>cancel-reservation</strong> <code>DELETE /api/reservations/</code><em>RESERVATION_ID</em>. </dt><dd><p>         The body of the reservation should specify the parameters
+         being changed.
+</p><p>         A successful response should no content with a <code>200 Okay</code> or
+         <code>204 No Content</code> status.  If the request fails because there
+         is no reservation for <em>RESERVATION_ID</em>, then it should fail
+         with a <code>404 NOT FOUND</code> status.
+</p></dd></dl><p>    Of course, all requests will fail with a <code>404 NOT FOUND</code> if the URL
+    is invalid and  a <code>500 Server Error</code> if there is any kind of server error.
+</p><p>    <strong>Caching Considerations</strong> (not required):
+</p><ul><li><p>Reponses to the <code>GET</code> requests can be cached.
+</p></li><li><p>The <strong>search-restaurants</strong> service can be cached on public
+        caches with a large timeout (at least one day, possibly weeks
+        or months) depending on the size of the restaurant chain and
+        how often restaurants and opened or closed.
+</p></li><li><p>The <strong>get-reservation</strong> and <strong>search-reservations</strong> requests can
+        be cached in private caches, possibly required revalidation
+        before serving up a cached response.
+</p></li></ul></li><li><p>Discuss which HTML control you would use for each of the following
+    form controls:
+</p><ol><li><p>A control which allows the user to specify the percentage
+        of children within a school district who are classified
+	as <em>special needs</em> children.
+</p></li><li><p>A control which allows the user to schedule the date and time
+        for a pickup for a ride service like Uber.
+</p></li><li><p>A control which allows the user to specify the name
+        of a New York City Borough.
+</p></li><li><p>A control which allows the user to select an arbitrary color.
+</p></li><li><p>A control which allows the user to select several predefined
+        colors to be mixed together.
+</p></li></ol><p>    Your answers should:
+</p><ul><li><p>Be set up to maximally constrain the user's input to legal
+        values and minimize the opportunity for error.
+</p></li><li><p>Specify at most a single HTML control for each of the above
+        and should provide the actual HTML code for each control (if a
+        control allows only certain discrete values not specified
+        above, then your HTML code can contain some typical values).
+</p></li><li><p>If there are multiple candidates for a specific control,
+        discuss the trade-offs between the candidates. <em>20-points</em>
+</p></li></ul><p>    The answers follow:
+</p><ol><li><p>The most appropriate control may be:
+</p><pre>	&lt;input type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; name=&quot;specialNeeds&quot;>
+</pre><p>	Another possibility (which may be more appropriate on mobile
+	devices where typing is clumsy) would be a <code>range</code> input. Some
+	may argue that a range control does not allow precise input,
+	but the push back for that argument is that even though the
+	data may specify something <strong>precise</strong> like <code>7.55%</code>, such precision
+	may not	really be required within this context.
+</p><p>	If a <code>range</code> input is acceptable, the HTML code would simply
+	be something like
+</p><pre>	&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot;
+	       name=&quot;specialNeeds&quot;>
+</pre></li><li><p>The date-time control seems ideal:
+</p><pre>        &lt;input name=&quot;pickup-time&quot; type=&quot;datetime-local&quot;>
+</pre></li><li><p>A select box should be fine:
+</p><pre>	&lt;select name=&quot;state&quot;>
+	  &lt;option value=&quot;bronx&quot;>Bronx&lt;/option>
+	  ...
+	  &lt;option value=&quot;staten&quot;>Staten Island&lt;/option>
+	&lt;/select>
+</pre></li><li><p>The best control would be <code>&lt;input type=&quot;color&quot;></code>.
+</p></li><li><p>Since we need to select among multiple predefined colors,
+        a color-picker would not be appropriate, since a color-picker
+	allows a user to specify an aribitrary color.  Because of
+	the multiple constraint a radio button is out.  That leaves
+	the alternatives of a checkbox or multi-select.  Since most
+	users are unfamiliar with the use of a multi-select, that
+	leaves a checkbox as the only viable candidate with markup
+	like:
+</p><pre>	&lt;input name=&quot;colors&quot; value=&quot;#ff0000&quot; type=&quot;checkbox&quot;> Red
+	...
+	&lt;input name=&quot;colors&quot; value=&quot;#0000ff&quot; type=&quot;checkbox&quot;> Blue	
+</pre></li></ol><p>    Note that the newer <code>type</code>'s will display as plain text boxes in
+    browsers which do not support the specified type.  If those older
+    browsers are among the browsers being targeted, then it is
+    imperative to give the user sufficient context so that they can
+    still manually provide the correct input.
+</p></li><li><p>Given the following HTML fragment:
+</p><pre class="hljs language-html">     &lt;table id=&quot;day-pressures&quot;>
+       &lt;tr>
+         &lt;th class=&quot;time&quot;>Time&lt;/th>
+	 &lt;th class=&quot;mercury&quot;>Mercury (Inches)&lt;/th>
+	 &lt;th class=&quot;psi&quot;>PSI&lt;/th>
+       &lt;/tr>
+       &lt;tr class=&quot;morning&quot;>
+         &lt;td class=&quot;time&quot;>08:00&lt;/td>
+	 &lt;td class=&quot;mercury&quot;>29.921 in&lt;/td>
+	 &lt;td class=&quot;psi&quot;>14.696 psi&lt;/td>
+       &lt;/tr>
+       &lt;tr class=&quot;afternoon&quot;>
+         &lt;td class=&quot;time&quot;>13:00&lt;/td>
+	 &lt;td class=&quot;mercury&quot;>30.12 in &lt;/td>
+	 &lt;td class=&quot;psi&quot;>14.793 psi&lt;/td>
+       &lt;/tr>
+       &lt;tr class=&quot;evening&quot;>
+         &lt;td class=&quot;time&quot;>18:00&lt;/td>
+	 &lt;td class=&quot;mercury&quot;>30.164 in&lt;/td>
+	 &lt;td class=&quot;psi&quot;>14.815 psi&lt;/td>
+       &lt;/tr>
+     &lt;/table>
+</pre><p>    For each of the following, provide a JavaScript function which
+    take a single <code>id</code> argument specifying the id of a table formatted
+    as above and returns:
+</p><ol><li><p>The <code>&lt;tr></code> DOM element for the afternoon row.
+</p></li><li><p>The <code>&lt;td></code> DOM element for the afternoon mercury pressure.
+</p></li><li><p>The JavaScript <code>Number</code> giving the value for the
+        afternoon mercury pressure.
+</p></li><li><p>A JavaScript list containing all the mercury pressure <code>Number</code> values.
+</p></li><li><p>A JavaScript array containing all the <code>&lt;td></code> DOM elements 
+        for the afternoon row.
+</p></li></ol><p>    <strong>Hint</strong>: consider using <code>querySelector()</code> and <code>querySelectorAll()</code>.
+     <em>15-points</em>
+</p><p>    Running code (not required) in  <a href="code/pressures.html">pressures.html:</a>
+</p><ol><li><p>Afternoon row DOM element.
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} .afternoon`;
+	     return document.querySelector(sel);
+	   },
+</pre></li><li><p>Afternoon mercury pressure <code>&lt;td></code> element:
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} .afternoon .mercury`;
+	     return document.querySelector(sel);
+	   },
+</pre></li><li><p>Afternoon mercury pressures number:
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} .afternoon .mercury`;
+	     return document.querySelector(sel);
+	   },
+</pre></li><li><p>Value for the afternoon mercury pressure.
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} .afternoon .mercury`;
+	     const html = document.querySelector(sel).innerHTML;
+	     return Number(html.match(/[\d\.]+/)[0]);
+	   },
+</pre></li><li><p>A list of all the mercury pressure number values.
+</p><p>        Note that a HTMLCollection is not a JavaScript array
+      	but is sufficiently array-like that it can be converted
+	using the <code>[...]</code> idiom:
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} td.mercury`;
+	     return [ ...document.querySelectorAll(sel) ]
+	       .map(td => Number(td.innerHTML.match(/[\d\.]+/)[0]));
+	   },
+</pre></li><li><p>JS array containing all <code>&lt;td></code> elements for the
+        afternoon row.
+</p><pre class="hljs language-js">           code: id => {
+	     const sel = `#${id} .afternoon td`;
+	     return [ ...document.querySelectorAll(sel) ];
+	   },
+</pre></li></ol></li><li><p>With modern web applications, it is preferable to validate all
+    user input as soon as possible once a user provides the input.
+    Discuss how you would validate each of the following user inputs:
+</p><ol><li><p>A US zipcode.
+</p></li><li><p>A US address.
+</p></li><li><p>A credit card number.
+</p></li></ol><p>    Your answer should provide:
+</p><ul><li><p>The details of the validation performed.
+</p></li><li><p>The DOM events you would use to trigger validation.
+</p></li><li><p>A discussion of what validations can be performed within a browser
+        and which validations should be performed on the server.
+</p></li></ul><p>    <strong>Hint</strong>: Do a web search to understand the necessary validation
+    requirements. <em>15-points</em>
+</p><p>    There is no guarantee that data received by a server originated
+    within the official application running in the browser.  Hence it
+    is important to emphasize that <strong>all</strong> browser validations <strong>must
+    always</strong> be repeated on the server when the data is finally
+    submitted to the server.  This is one advantage of using
+    JavaScript as a full-stack implementation language as it is
+    not necessary to implement the same validations in two different
+    programming languages.
+</p><ol><li><p>To validate a zip-code it is sufficient to use a regex:
+        <code>/\d{5}(-\d{4})?/</code> which allows a regular 5 digit zip
+	code optionally enhanced with the 4 extra digits for
+	a zip+4 enhanced zip code.
+</p></li><li><p>A typical US address would be represented using two address
+        line fields, a city, state and zip code field.  The state
+        would typically be represented by a drop-down where the user
+        can only choose a legal state.  All fields except the second
+        address line would be required and validation should ensure
+        that the required fields have been completed.
+</p><ul><li><p>The address lines should be validated to ensure
+	    that they do not contain crazy characters.  So
+	    a regex along the lines of <code>/^[\w\s\-\.\;\,\:\&amp;]$/</code>
+	    could be used.
+</p></li><li><p>The city would be validated using a regex
+	    like <code>/^[\w\s\-]+$/</code>.
+</p></li><li><p>Assuming that the state is specified by a drop-down,
+	    it is not necessary to validate it on the client.
+	    However, it must be validated on the server.
+</p></li><li><p>The zip code as in the previous part.
+</p></li><li><p>Consistency between the zip code and state.  It turns
+	    out that there is a reasonably simple mapping from
+	    US states to legal zip codes.  Shipping such data
+	    to the browser would not be unreasonable, but if that
+	    is too heavy, the validation could be done using
+	    an asynchronous request to the server when the
+	    data in both fields have been filled out.
+</p><p>	    If the mapping data is complete then a validation failure
+	    here would result in a hard failure with the user not
+	    allowed to proceed.  However, if the data does not take
+	    care of exceptional situations (for example, Fisher's
+	    Island off Staten Island in NY has what would normally be
+	    regarded as a CT zip code), then it is probably a good
+	    idea to allow the user to override validation failures.
+</p></li><li><p>There are address validation services which can be used to
+	    validate the entire address.  This would definitely not be
+	    done within the client.  Typically, these services would
+	    be called only once all the address fields have been
+	    completed.
+</p><p>	    It is possible that address validation services produce
+	    false negatives.  Hence it may be a good idea to allow
+	    the user to override validation failures.
+</p></li></ul><p>        A business may decide that the cost of developing and maintaining
+	code to allow a user to override validation failures is too high,
+	but as programmers we should provide the business with the option
+	of making that decision.
+</p></li><li><p>A credit card number should first be validated using a regex
+        along the lines of <code>/^[\d\s\-]+$/</code>; note that this regex is
+        purposely lenient to allow a pleasant UX by permitting the
+        user to group the digits as they please using both whitespace
+        or <code>-</code>'s.  Then the digits (with all non-digits removed should
+        be run through the
+         <a href="https://en.wikipedia.org/wiki/Luhn_algorithm">Luhn
+        checksum</a>.  Both these validations are simple enough that they
+        can be carried out on the client.
+</p><p>        Checking that the credit card number is actually a valid card
+	number would only be done using a server.  The card number
+	would be submitted along with other fields (like expiration
+	date, CVV, possibly charge amount) to a commercial payment
+	service like  <a href="https://docs.stripe.com/api">Stripe.</a>
+</p></li></ol></li></ol></section></div>
+    </div>
+
+    <script type="module" src="../../assets/scripts/slide-controls.mjs"></script>
+    <script type="module" src="../../assets/scripts/nav.mjs"></script> 
+    <script type="module" src="../../assets/scripts/highlight.mjs"></script>
+</body>
+</html>
+
